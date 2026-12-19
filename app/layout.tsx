@@ -6,7 +6,7 @@ const marcellus = Marcellus({ weight: "400", subsets: ["latin"], variable: "--fo
 
 export const metadata: Metadata = {
   title: "EVEHOLM",
-  description: "In-ear monitors, tuned true. Better than the buds in your pocket.",
+  description: "Eveholm Companion. Coming soon.",
   metadataBase: new URL("https://eveholm.com"),
 };
 

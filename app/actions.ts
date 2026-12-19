@@ -7,5 +7,5 @@ export async function joinWaitlist(_: unknown, form: FormData): Promise<{ ok: bo
   const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!);
   const { error } = await sb.from("waitlist").insert({ email, source: "landing" });
   if (error && error.code !== "23505") return { ok: false, msg: "Something went wrong. Try again." };
-  return { ok: true, msg: "You're on the list. First drop is yours." };
+  return { ok: true, msg: "You're on the list. We will email you first." };
 }

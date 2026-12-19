@@ -1,14 +1,16 @@
 "use client";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { joinWaitlist } from "./actions";
 
 export default function Waitlist() {
+  const [open, setOpen] = useState(false);
   const [state, action, pending] = useActionState(joinWaitlist, null);
   if (state?.ok) return <p className="wl-done">{state.msg}</p>;
+  if (!open) return <button className="pill" onClick={() => setOpen(true)}>Join the Waitlist</button>;
   return (
     <form action={action} className="wl">
-      <input name="email" type="email" required placeholder="Email address" aria-label="Email address" />
-      <button disabled={pending}>{pending ? "…" : "Get first access"}</button>
+      <input name="email" type="email" required autoFocus placeholder="Email address" aria-label="Email address" />
+      <button className="pill" disabled={pending}>{pending ? "…" : "Join"}</button>
       {state && !state.ok && <p className="wl-err">{state.msg}</p>}
     </form>
   );
