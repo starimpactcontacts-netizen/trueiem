@@ -13,7 +13,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .nav-l,.nav-r{display:flex;align-items:center;gap:14px}
 .nav-r{justify-content:flex-end}
 .nav-l>*,.nav-r>*{display:flex;padding:2px}
-.logo{font-family:var(--font-display),Georgia,serif;-webkit-text-stroke:.03em currentColor;font-size:28px;letter-spacing:.01em;line-height:1}
+.logo{display:flex;align-items:center;color:var(--ink)}
+.logo svg,.logo img{height:17px;width:auto;display:block}
 
 .drawer{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.25)}
 .drawer-in{position:absolute;inset:0 auto 0 0;width:min(86vw,380px);background:var(--bg);padding:72px 28px;display:flex;flex-direction:column;gap:22px;font-size:20px}
@@ -70,7 +71,7 @@ h2{font-size:clamp(30px,7.4vw,44px);font-weight:600;line-height:1.15;letter-spac
 .copy{margin-top:48px;font-family:var(--font-display),Georgia,serif;-webkit-text-stroke:.02em currentColor;font-size:16px}
 
 @media (min-width:900px){
-  .nav{height:80px;padding:0 32px}.logo{font-size:36px}
+  .nav{height:80px;padding:0 32px}.logo svg,.logo img{height:22px}
   .card{flex-basis:46vw}.rail{padding:0 27vw}
   .feat-head,.specs{margin:0 auto;text-align:left}
   .fine,.foot-links,.foot-social{padding-left:max(24px,calc(50vw - 380px));padding-right:max(24px,calc(50vw - 380px))}
@@ -95,6 +96,7 @@ h2{font-size:clamp(30px,7.4vw,44px);font-weight:600;line-height:1.15;letter-spac
 .adm-list button{height:44px;border-radius:12px;background:#f2f3f5;font-size:15px}
 .adm-list .danger{color:#c0392b}
 .adm-msg{margin-top:12px;font-size:14px;color:#555;text-align:center}
+.adm-login .logo svg{height:22px}
 .adm-login{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:16px}
 .adm-login form{display:flex;flex-direction:column;align-items:center;width:100%;max-width:340px}
 .adm-login input{width:100%;height:52px;padding:0 20px;border:1px solid var(--line);border-radius:999px;font-size:16px;background:#fff}

@@ -5,6 +5,7 @@ export type Section = { kicker: string; title: string; cards: Card[] };
 export type Doc = {
   announce: string;
   brand: string;
+  logo?: Media;
   hero: { media: Media; title: string; sub: string; cta: string };
   sections: Section[];
   design: { title: string; body: string; cards: { media: Media; name: string }[]; cta: string };

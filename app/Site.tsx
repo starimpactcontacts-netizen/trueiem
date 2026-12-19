@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Doc, Media } from "@/lib/content";
 import Waitlist from "./Waitlist";
+import Logo from "./Logo";
 
 export type EditKind = "text" | "long" | "media" | "link";
 export type EditTarget = { p: string; t: EditKind; list?: string; i?: number };
@@ -169,7 +170,7 @@ export default function Site({ doc, editing, onEdit }: Props) {
           <button aria-label="Menu" onClick={() => setMenu(true)}>{Icon.menu}</button>
           <button aria-label="Search" onClick={() => setMenu(true)}>{Icon.search}</button>
         </div>
-        <a href="/" className="logo" {...ed(editing, "brand", "text")}>{doc.brand}</a>
+        <a href="/" className="logo" aria-label={doc.brand} {...ed(editing, "logo", "media")}>{doc.logo ? <img src={doc.logo.url} alt={doc.brand} /> : <Logo />}</a>
         <div className="nav-r">
           <a href="/admin" aria-label="Account">{Icon.user}</a>
           <a href={joinHref} aria-label="Waitlist">{Icon.bag}</a>

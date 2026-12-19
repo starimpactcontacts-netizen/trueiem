@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Site, { type EditTarget } from "../Site";
+import Logo from "../Logo";
 import { type Doc, type Media, SB_URL, SB_KEY, getAt, setAt, templateFor } from "@/lib/content";
 
 const H = { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` };
@@ -73,7 +74,7 @@ export default function Admin({ initial }: { initial: Doc }) {
   if (!key) {
     return (
       <div className="adm-login">
-        <p className="logo">EVEHOLM</p>
+        <p className="logo"><Logo /></p>
         <form onSubmit={(e) => { e.preventDefault(); login(String(new FormData(e.currentTarget).get("pw") || "")); }}>
           <input name="pw" type="password" placeholder="Password" autoFocus aria-label="Password" />
           <button className="pill" disabled={busy}>{busy ? "…" : "Log in"}</button>
