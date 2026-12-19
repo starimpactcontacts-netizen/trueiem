@@ -1,0 +1,126 @@
+export type Media = { url: string; kind: "image" | "video" } | null;
+export type Link = { label: string; href: string };
+export type Card = { media: Media; caption: string };
+export type Section = { kicker: string; title: string; cards: Card[] };
+export type Doc = {
+  announce: string;
+  brand: string;
+  hero: { media: Media; title: string; sub: string; cta: string };
+  sections: Section[];
+  design: { title: string; body: string; cards: { media: Media; name: string }[]; cta: string };
+  specs: { title: string; body: string; items: { value: string; label: string }[]; moreLabel: string; more: string };
+  fine: string[];
+  footer: { links: Link[]; socialNote: string; socials: Link[]; copy: string };
+};
+
+export const DEFAULT_DOC: Doc = {
+  announce: "Join the waitlist for first access to Eveholm Companion.",
+  brand: "EVEHOLM",
+  hero: { media: null, title: "COMPANION", sub: "Coming soon", cta: "Join the Waitlist" },
+  sections: [
+    {
+      kicker: "Conversation",
+      title: "Someone to talk to",
+      cards: [
+        { media: null, caption: "Add a caption for this picture." },
+        { media: null, caption: "Add a caption for this picture." },
+        { media: null, caption: "Add a caption for this picture." },
+      ],
+    },
+    {
+      kicker: "Explore the Tech",
+      title: "Built to be near you",
+      cards: [
+        { media: null, caption: "Add a caption for this picture." },
+        { media: null, caption: "Add a caption for this picture." },
+        { media: null, caption: "Add a caption for this picture." },
+      ],
+    },
+  ],
+  design: {
+    title: "Companion Design",
+    body: "Eveholm Companion is designed as an object you want in the room: sculptural, quiet and made to last.",
+    cards: [
+      { media: null, name: "Eveholm Companion - 01" },
+      { media: null, name: "Eveholm Companion - 02" },
+      { media: null, name: "Eveholm Companion - 03" },
+    ],
+    cta: "Join the Waitlist",
+  },
+  specs: {
+    title: "Everything You Need to Know",
+    body: "Full specifications will be published before release.",
+    items: [
+      { value: "00", label: "Height" },
+      { value: "00", label: "Weight" },
+      { value: "00", label: "Battery" },
+      { value: "00", label: "Microphones" },
+      { value: "00", label: "Cameras" },
+    ],
+    moreLabel: "Learn More",
+    more: "Add more details here.",
+  },
+  fine: [
+    "Images are for illustrative purposes. Design and specifications may change before release.",
+  ],
+  footer: {
+    links: [
+      { label: "Contact Us", href: "mailto:hello@eveholm.com" },
+      { label: "Customer Service", href: "#" },
+      { label: "Legal Notice", href: "#" },
+      { label: "About", href: "#" },
+      { label: "Subscribe", href: "#join" },
+    ],
+    socialNote: "Follow our official social accounts.",
+    socials: [
+      { label: "Instagram", href: "#" },
+      { label: "TikTok", href: "#" },
+      { label: "X", href: "#" },
+    ],
+    copy: "© 2026 EVEHOLM",
+  },
+};
+
+export const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+export const SB_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
+
+export async function loadDoc(): Promise<Doc> {
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/eve_content?id=eq.home&select=doc`, {
+      headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` },
+      cache: "no-store",
+    });
+    if (!r.ok) return DEFAULT_DOC;
+    const rows = await r.json();
+    return rows?.[0]?.doc ? { ...DEFAULT_DOC, ...rows[0].doc } : DEFAULT_DOC;
+  } catch {
+    return DEFAULT_DOC;
+  }
+}
+
+export function getAt(obj: unknown, path: string): any {
+  return path.split(".").reduce((o: any, k) => (o == null ? o : o[k]), obj);
+}
+
+export function setAt<T>(obj: T, path: string, value: unknown): T {
+  const keys = path.split(".");
+  const clone = (o: any) => (Array.isArray(o) ? [...o] : { ...o });
+  const root: any = clone(obj);
+  let cur = root;
+  for (let i = 0; i < keys.length - 1; i++) {
+    cur[keys[i]] = clone(cur[keys[i]]);
+    cur = cur[keys[i]];
+  }
+  cur[keys[keys.length - 1]] = value;
+  return root;
+}
+
+export function templateFor(listPath: string): unknown {
+  if (listPath === "sections") return { kicker: "New", title: "New section", cards: [{ media: null, caption: "Add a caption for this picture." }] };
+  if (/^sections\.\d+\.cards$/.test(listPath)) return { media: null, caption: "Add a caption for this picture." };
+  if (listPath === "design.cards") return { media: null, name: "Product name" };
+  if (listPath === "specs.items") return { value: "00", label: "Label" };
+  if (listPath === "fine") return "Fine print.";
+  if (listPath === "footer.links" || listPath === "footer.socials") return { label: "Link", href: "#" };
+  return null;
+}

@@ -2,11 +2,11 @@
 import { useActionState, useState } from "react";
 import { joinWaitlist } from "./actions";
 
-export default function Waitlist() {
+export default function Waitlist({ label = "Join the Waitlist" }: { label?: string }) {
   const [open, setOpen] = useState(false);
   const [state, action, pending] = useActionState(joinWaitlist, null);
   if (state?.ok) return <p className="wl-done">{state.msg}</p>;
-  if (!open) return <button className="pill" onClick={() => setOpen(true)}>Join the Waitlist</button>;
+  if (!open) return <button type="button" className="pill" onClick={() => setOpen(true)}>{label}</button>;
   return (
     <form action={action} className="wl">
       <input name="email" type="email" required autoFocus placeholder="Email address" aria-label="Email address" />
