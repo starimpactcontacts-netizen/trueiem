@@ -5,9 +5,9 @@ import "./globals.css";
 const marcellus = Marcellus({ weight: "400", subsets: ["latin"], variable: "--font-display" });
 
 export const metadata: Metadata = {
-  title: "TRUEIEM",
+  title: "EVEHOLM",
   description: "In-ear monitors, tuned true. Better than the buds in your pocket.",
-  metadataBase: new URL("https://trueiem.com"),
+  metadataBase: new URL("https://eveholm.com"),
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
