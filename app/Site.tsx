@@ -39,6 +39,7 @@ function HeroReel({ clips, editing, onActive }: { clips: Media[]; editing?: bool
       const d = v && isFinite(v.duration) && v.duration > 1.5 ? v.duration : 3.2;
       t = setTimeout(next, (d - 0.45) * 1000);
     };
+    if (n === 1) { if (m?.kind === "video" && v) v.play().catch(() => {}); return; }
     if (m?.kind === "video" && v) {
       try { v.currentTime = 0; } catch {}
       v.play().catch(() => {});
@@ -52,7 +53,7 @@ function HeroReel({ clips, editing, onActive }: { clips: Media[]; editing?: bool
       {clips.map((m, i) => (
         <div key={i} className={`reel${i === active ? " on" : ""}`}>
           {m?.kind === "video"
-            ? <video ref={(el) => { refs.current[i] = el; if (el) { el.muted = true; el.defaultMuted = true; } }} className="fill" src={m.url} poster={m.poster} muted playsInline preload="auto" />
+            ? <video ref={(el) => { refs.current[i] = el; if (el) { el.muted = true; el.defaultMuted = true; } }} className="fill" src={m.url} poster={m.poster} muted playsInline loop={n === 1} preload="auto" />
             : <MediaView m={m} editing={editing} className="fill" />}
         </div>
       ))}
