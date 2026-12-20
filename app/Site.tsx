@@ -20,6 +20,46 @@ function MediaView({ m, editing, className }: { m: Media; editing?: boolean; cla
   return <div className={`${className ?? ""} m-empty`}>{editing && <span>Double-tap to add photo or video</span>}</div>;
 }
 
+
+function HeroReel({ clips, editing, onActive }: { clips: Media[]; editing?: boolean; onActive?: (i: number) => void }) {
+  const [active, setActive] = useState(0);
+  const refs = useRef<(HTMLVideoElement | null)[]>([]);
+  const n = clips.length;
+  useEffect(() => { onActive?.(active); }, [active, onActive]);
+  useEffect(() => {
+    const v = refs.current[active];
+    const m = clips[active];
+    let t: ReturnType<typeof setTimeout> | undefined;
+    let armed = false;
+    const next = () => setActive((a) => (a + 1) % n);
+    const arm = () => {
+      if (armed) return;
+      armed = true;
+      if (t) clearTimeout(t);
+      const d = v && isFinite(v.duration) && v.duration > 1.5 ? v.duration : 3.2;
+      t = setTimeout(next, (d - 0.45) * 1000);
+    };
+    if (m?.kind === "video" && v) {
+      try { v.currentTime = 0; } catch {}
+      v.play().catch(() => {});
+      if (v.readyState >= 1) arm();
+      else { v.addEventListener("loadedmetadata", arm, { once: true }); t = setTimeout(arm, 1500); }
+    } else if (n > 1) t = setTimeout(next, 3000);
+    return () => { if (t) clearTimeout(t); v?.removeEventListener("loadedmetadata", arm); };
+  }, [active, n, clips]);
+  return (
+    <>
+      {clips.map((m, i) => (
+        <div key={i} className={`reel${i === active ? " on" : ""}`}>
+          {m?.kind === "video"
+            ? <video ref={(el) => { refs.current[i] = el; if (el) { el.muted = true; el.defaultMuted = true; } }} className="fill" src={m.url} poster={m.poster} muted playsInline preload="auto" />
+            : <MediaView m={m} editing={editing} className="fill" />}
+        </div>
+      ))}
+    </>
+  );
+}
+
 function useActive(ref: React.RefObject<HTMLDivElement | null>) {
   const [active, setActive] = useState(0);
   useEffect(() => {
@@ -140,6 +180,7 @@ const Icon = {
 export default function Site({ doc, editing, onEdit }: Props) {
   const [bar, setBar] = useState(true);
   const [menu, setMenu] = useState(false);
+  const [reelIdx, setReelIdx] = useState(0);
   const last = useRef<{ el: Element | null; t: number }>({ el: null, t: 0 });
 
   function onClickCapture(e: React.MouseEvent) {
@@ -189,9 +230,15 @@ export default function Site({ doc, editing, onEdit }: Props) {
 
       <main>
         <section className="hero">
-          <div className="hero-m" {...ed(editing, "hero.media", "media")}>
-            <MediaView m={doc.hero.media} editing={editing} className="fill" />
-          </div>
+          {doc.hero.clips?.length ? (
+            <div className="hero-m" {...ed(editing, `hero.clips.${reelIdx}`, "media", "hero.clips", reelIdx)}>
+              <HeroReel clips={doc.hero.clips} editing={editing} onActive={setReelIdx} />
+            </div>
+          ) : (
+            <div className="hero-m" {...ed(editing, "hero.media", "media")}>
+              <MediaView m={doc.hero.media} editing={editing} className="fill" />
+            </div>
+          )}
           <div className="hero-t" id="join">
             <h1 {...ed(editing, "hero.title", "text")}>{doc.hero.title}</h1>
             <p className="hero-sub" {...ed(editing, "hero.sub", "text")}>{doc.hero.sub}</p>

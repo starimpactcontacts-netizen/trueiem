@@ -1,4 +1,4 @@
-export type Media = { url: string; kind: "image" | "video" } | null;
+export type Media = { url: string; kind: "image" | "video"; poster?: string } | null;
 export type Link = { label: string; href: string };
 export type Card = { media: Media; caption: string };
 export type Section = { kicker: string; title: string; cards: Card[] };
@@ -6,7 +6,7 @@ export type Doc = {
   announce: string;
   brand: string;
   logo?: Media;
-  hero: { media: Media; title: string; sub: string; cta: string };
+  hero: { media: Media; clips?: Media[]; title: string; sub: string; cta: string };
   sections: Section[];
   design: { title: string; body: string; cards: { media: Media; name: string }[]; cta: string };
   specs: { title: string; body: string; items: { value: string; label: string }[]; moreLabel: string; more: string };
@@ -93,7 +93,8 @@ export async function loadDoc(): Promise<Doc> {
     });
     if (!r.ok) return DEFAULT_DOC;
     const rows = await r.json();
-    return rows?.[0]?.doc ? { ...DEFAULT_DOC, ...rows[0].doc } : DEFAULT_DOC;
+    const d = rows?.[0]?.doc;
+    return d ? { ...DEFAULT_DOC, ...d, hero: { ...DEFAULT_DOC.hero, ...(d.hero || {}) } } : DEFAULT_DOC;
   } catch {
     return DEFAULT_DOC;
   }
@@ -119,6 +120,7 @@ export function setAt<T>(obj: T, path: string, value: unknown): T {
 export function templateFor(listPath: string): unknown {
   if (listPath === "sections") return { kicker: "New", title: "New section", cards: [{ media: null, caption: "Add a caption for this picture." }] };
   if (/^sections\.\d+\.cards$/.test(listPath)) return { media: null, caption: "Add a caption for this picture." };
+  if (listPath === "hero.clips") return null;
   if (listPath === "design.cards") return { media: null, name: "Product name" };
   if (listPath === "specs.items") return { value: "00", label: "Label" };
   if (listPath === "fine") return "Fine print.";
