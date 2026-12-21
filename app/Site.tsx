@@ -181,6 +181,18 @@ const Icon = {
 export default function Site({ doc, editing, onEdit }: Props) {
   const [bar, setBar] = useState(true);
   const [menu, setMenu] = useState(false);
+  const [solid, setSolid] = useState(false);
+  useEffect(() => {
+    const on = () => {
+      const h = document.querySelector(".hero-m") as HTMLElement | null;
+      const nav = document.querySelector(".nav") as HTMLElement | null;
+      setSolid(!!h && !!nav && h.getBoundingClientRect().bottom <= nav.offsetHeight);
+    };
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    window.addEventListener("resize", on);
+    return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); };
+  }, []);
   const [reelIdx, setReelIdx] = useState(0);
   const last = useRef<{ el: Element | null; t: number }>({ el: null, t: 0 });
 
@@ -207,7 +219,7 @@ export default function Site({ doc, editing, onEdit }: Props) {
           <button aria-label="Close" onClick={() => setBar(false)}>{Icon.x}</button>
         </div>
       )}
-      <header className="nav">
+      <header className={`nav${solid ? " solid" : ""}`}>
         <div className="nav-l">
           <button aria-label="Menu" onClick={() => setMenu(true)}>{Icon.menu}</button>
           <button aria-label="Search" onClick={() => setMenu(true)}>{Icon.search}</button>
