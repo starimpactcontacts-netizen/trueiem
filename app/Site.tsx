@@ -61,6 +61,22 @@ function HeroReel({ clips, editing, onActive }: { clips: Media[]; editing?: bool
   );
 }
 
+function Ticker({ items }: { items: string[] }) {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (items.length < 2) return;
+    const t = setInterval(() => setI((x) => (x + 1) % items.length), 4000);
+    return () => clearInterval(t);
+  }, [items.length]);
+  return (
+    <div className="tick" aria-live="polite">
+      {items.map((t, k) => (
+        <p key={k} className={k === i ? "on" : k === (i - 1 + items.length) % items.length ? "out" : ""} aria-hidden={k !== i}>{t}</p>
+      ))}
+    </div>
+  );
+}
+
 function useActive(ref: React.RefObject<HTMLDivElement | null>) {
   const [active, setActive] = useState(0);
   useEffect(() => {
@@ -215,7 +231,9 @@ export default function Site({ doc, editing, onEdit }: Props) {
     <div className={`site${editing ? " editing" : ""}`} onClickCapture={onClickCapture}>
       {bar && doc.announce && (
         <div className="announce">
-          <p {...ed(editing, "announce", "text")}>{doc.announce}</p>
+          {editing
+            ? <p {...ed(editing, "announce", "text")}>{doc.announce}</p>
+            : <Ticker items={doc.announce.split("|").map((t) => t.trim()).filter(Boolean)} />}
           <button aria-label="Close" onClick={() => setBar(false)}>{Icon.x}</button>
         </div>
       )}
