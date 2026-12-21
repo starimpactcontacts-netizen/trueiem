@@ -61,6 +61,18 @@ function HeroReel({ clips, editing, onActive }: { clips: Media[]; editing?: bool
   );
 }
 
+function HeroOver({ doc, editing }: { doc: Doc; editing?: boolean }) {
+  const o = doc.hero.over;
+  return (
+    <div className="hero-o">
+      <h2 {...ed(editing, "hero.over.title", "text")}>{o.title}</h2>
+      <p className="hero-o-b" {...ed(editing, "hero.over.body", "long")}>{o.body}</p>
+      <div {...ed(editing, "hero.over.cta", "text")}><Waitlist label={o.cta} hero /></div>
+      <p className="hero-o-n" {...ed(editing, "hero.over.note", "text")}>{o.note}</p>
+    </div>
+  );
+}
+
 function Ticker({ items }: { items: string[] }) {
   const [i, setI] = useState(0);
   useEffect(() => {
@@ -264,10 +276,12 @@ export default function Site({ doc, editing, onEdit }: Props) {
           {doc.hero.clips?.length ? (
             <div className="hero-m" {...ed(editing, `hero.clips.${reelIdx}`, "media", "hero.clips", reelIdx)}>
               <HeroReel clips={doc.hero.clips} editing={editing} onActive={setReelIdx} />
+              <HeroOver doc={doc} editing={editing} />
             </div>
           ) : (
             <div className="hero-m" {...ed(editing, "hero.media", "media")}>
               <MediaView m={doc.hero.media} editing={editing} className="fill" />
+              <HeroOver doc={doc} editing={editing} />
             </div>
           )}
           <div className="hero-t" id="join">

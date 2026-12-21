@@ -6,7 +6,7 @@ export type Doc = {
   announce: string;
   brand: string;
   logo?: Media;
-  hero: { media: Media; clips?: Media[]; title: string; sub: string; cta: string };
+  hero: { media: Media; clips?: Media[]; title: string; sub: string; cta: string; over: { title: string; body: string; cta: string; note: string } };
   sections: Section[];
   design: { title: string; body: string; cards: { media: Media; name: string }[]; cta: string };
   specs: { title: string; body: string; items: { value: string; label: string }[]; moreLabel: string; more: string };
@@ -17,7 +17,7 @@ export type Doc = {
 export const DEFAULT_DOC: Doc = {
   announce: "Join the waitlist for first access to Eveholm Companion.",
   brand: "EVEHOLM",
-  hero: { media: null, title: "COMPANION", sub: "Coming soon", cta: "Join the Waitlist" },
+  hero: { media: null, title: "COMPANION", sub: "Coming soon", cta: "Join the Waitlist", over: { title: "Meet the Eveholm AI Companion", body: "Designed for real, everyday connection. Coming soon.", cta: "Join the Waitlist", note: "Free to join. Waitlist members hear first when orders open." } },
   sections: [
     {
       kicker: "Conversation",
@@ -94,7 +94,7 @@ export async function loadDoc(): Promise<Doc> {
     if (!r.ok) return DEFAULT_DOC;
     const rows = await r.json();
     const d = rows?.[0]?.doc;
-    return d ? { ...DEFAULT_DOC, ...d, hero: { ...DEFAULT_DOC.hero, ...(d.hero || {}) } } : DEFAULT_DOC;
+    return d ? { ...DEFAULT_DOC, ...d, hero: { ...DEFAULT_DOC.hero, ...(d.hero || {}), over: { ...DEFAULT_DOC.hero.over, ...(d.hero?.over || {}) } } } : DEFAULT_DOC;
   } catch {
     return DEFAULT_DOC;
   }

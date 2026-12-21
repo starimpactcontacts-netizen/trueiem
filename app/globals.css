@@ -118,3 +118,16 @@ h2{font-size:clamp(30px,7.4vw,44px);font-weight:600;line-height:1.15;letter-spac
 .adm-login{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:16px}
 .adm-login form{display:flex;flex-direction:column;align-items:center;width:100%;max-width:340px}
 .adm-login input{width:100%;height:52px;padding:0 20px;border:1px solid var(--line);border-radius:999px;font-size:16px;background:#fff}
+
+.hero-o{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:96px 20px 22px;color:#fff;background:linear-gradient(to top,rgba(17,17,17,.62) 0%,rgba(17,17,17,.38) 55%,rgba(17,17,17,0) 100%)}
+.hero-o h2{font-size:clamp(34px,10vw,56px);line-height:1.02;font-weight:400;letter-spacing:-.025em;max-width:12ch}
+.hero-o-b{margin-top:14px;font-size:17px;line-height:1.45;max-width:30ch;color:rgba(255,255,255,.92)}
+.hero-o .pill-go{position:relative;width:100%;max-width:520px;margin-top:20px;height:56px;background:#fff;color:var(--ink);font-size:17px;padding:0 60px}
+.pill-go .go{position:absolute;right:5px;top:5px;width:46px;height:46px;border-radius:50%;background:#ececee;display:flex;align-items:center;justify-content:center}
+.hero-o-n{margin-top:12px;font-size:13px;line-height:1.4;color:rgba(255,255,255,.75)}
+.wl-hero{justify-content:flex-start;max-width:520px;flex-wrap:nowrap}
+.wl-hero input{flex:1 1 0;min-width:0;height:56px;margin-top:20px;border-color:transparent}
+.wl-hero .pill{flex:none;height:56px;margin-top:20px;background:#fff;color:var(--ink)}
+.wl-hero .wl-err{width:auto}
+.hero-o .wl-done,.hero-o .wl-err{color:#fff;margin-top:20px}
+@media (min-width:700px){.hero-o{padding:120px 48px 36px}}
