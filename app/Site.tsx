@@ -254,7 +254,11 @@ export default function Site({ doc, editing, onEdit }: Props) {
           )}
           <div className="hero-t" id="join">
             <h1 {...ed(editing, "hero.title", "text")}>{doc.hero.title}</h1>
-            <p className="hero-sub" {...ed(editing, "hero.sub", "text")}>{doc.hero.sub}</p>
+            <p className="hero-sub" {...ed(editing, "hero.sub", "text")}>
+              {doc.hero.sub.split("|").map((t, i) => (
+                <span key={i} className={i ? "by by-b" : "by"}>{i > 0 && <i className="by-div" aria-hidden />}{t.trim()}</span>
+              ))}
+            </p>
             <div className="center" {...ed(editing, "hero.cta", "text")}>
               <Waitlist label={doc.hero.cta} />
             </div>

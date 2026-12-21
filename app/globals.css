@@ -32,7 +32,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .m-empty{display:flex;align-items:center;justify-content:center;background:#e9eaed;color:#9a9ca1;font-size:14px}
 .hero-t{text-align:center;padding:30px 16px 64px;scroll-margin-top:80px}
 h1{font-family:var(--font-display),Georgia,serif;-webkit-text-stroke:.03em currentColor;font-weight:400;font-size:clamp(30px,8vw,52px);line-height:1.05;letter-spacing:.01em}
-.hero-sub{margin-top:12px;font-size:17px}
+.hero-sub{margin-top:14px;display:flex;align-items:center;justify-content:center;font-size:19px;letter-spacing:-.01em}
+.by{display:inline-flex;align-items:center}
+.by-div{display:inline-block;width:1px;height:30px;background:var(--ink);margin:0 16px}
+.by-b{font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:17px}
+.hero-t h1{-webkit-text-stroke:.045em currentColor;letter-spacing:0}
+.hero-t>.center>.pill{margin-top:26px;height:56px;min-width:168px;padding:0 26px;background:#dfe0e3;color:#fff;font-size:17px}
 
 .pill{display:inline-flex;align-items:center;justify-content:center;margin-top:28px;height:52px;min-width:200px;padding:0 30px;border-radius:999px;background:var(--ink);color:#fff;font-size:16px}
 .pill:disabled{opacity:.45}
