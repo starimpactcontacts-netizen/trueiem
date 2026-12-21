@@ -10,7 +10,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .announce button{position:absolute;right:16px;top:50%;transform:translateY(-50%);display:flex;padding:4px}
 
 .nav{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:64px;padding:0 16px;background:transparent;transition:background .25s ease}
-.nav:not(.solid) svg,.nav:not(.solid) img{filter:drop-shadow(0 0 1px rgba(255,255,255,.9)) drop-shadow(0 0 6px rgba(255,255,255,.7))}
 .nav.solid{background:var(--bg)}
 .hero{margin-top:-64px}
 .hero-m{--navh:64px}
