@@ -151,7 +151,7 @@ function Design({ doc, editing }: { doc: Doc; editing?: boolean }) {
       <div className="rail" ref={ref}>
         {d.cards.map((c, i) => (
           <div className="card white" key={i} {...ed(editing, `design.cards.${i}.media`, "media", "design.cards", i)}>
-            <MediaView m={c.media} editing={editing} className="card-m contain" />
+            <MediaView m={c.media} editing={editing} className="card-m" />
           </div>
         ))}
       </div>
@@ -297,8 +297,8 @@ export default function Site({ doc, editing, onEdit }: Props) {
           </div>
         </section>
 
-        {doc.sections.map((_, si) => <Carousel key={si} doc={doc} si={si} editing={editing} />)}
         <Design doc={doc} editing={editing} />
+        {doc.sections.map((_, si) => <Carousel key={si} doc={doc} si={si} editing={editing} />)}
         <Specs doc={doc} editing={editing} />
 
         <section className="fine">
