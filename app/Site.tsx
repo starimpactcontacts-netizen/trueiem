@@ -145,7 +145,7 @@ function Design({ doc, editing }: { doc: Doc; editing?: boolean }) {
   return (
     <section className="feat">
       <div className="feat-head">
-        <h2 {...ed(editing, "design.title", "text")}>{d.title}</h2>
+        <FillText text={d.title} editing={editing} edp={ed(editing, "design.title", "text") as Record<string, string>} />
         <p className="body" {...ed(editing, "design.body", "long")}>{d.body}</p>
       </div>
       <div className="rail" ref={ref}>
@@ -230,7 +230,7 @@ function Shop({ doc, editing }: { doc: Doc; editing?: boolean }) {
   if (!m) return null;
   return (
     <section className="shop" id="shop">
-      <h2 {...ed(editing, "shop.title", "text")}>{s.title}</h2>
+      <FillText text={s.title} editing={editing} edp={ed(editing, "shop.title", "text") as Record<string, string>} />
       <div className="grid">
         {models.map((x, i) => (
           <button key={x.name} className={`tile${x === m ? " on" : ""}`} onClick={() => setSel(i)} aria-pressed={x === m}>
@@ -270,27 +270,35 @@ const WhyIcon: Record<string, React.ReactNode> = {
   bell: <svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M14 32V22a10 10 0 0120 0v10l3 4H11l3-4zM20 40a4 4 0 008 0" /></svg>,
 };
 
-function Why({ doc, editing }: { doc: Doc; editing?: boolean }) {
-  const w = doc.why;
-  const faces = (w.faces?.length ? w.faces : modelsOf(doc).map((x) => x.photos[0])).filter((p) => p?.kind === "image");
-  const words = w.title.replace(/\|/g, " ").split(/\s+/).filter(Boolean);
-  const tRef = useRef<HTMLHeadingElement>(null);
-  const [lit, setLit] = useState(0);
+function FillText({ text, className, editing, edp }: { text: string; className?: string; editing?: boolean; edp?: Record<string, string> }) {
+  const words = text.replace(/\|/g, " ").split(/\s+/).filter(Boolean);
+  const ref = useRef<HTMLHeadingElement>(null);
+  const [lit, setLit] = useState(editing ? words.length : 0);
   useEffect(() => {
-    const el = tRef.current;
-    if (!el) return;
+    const el = ref.current;
+    if (!el || editing) { setLit(words.length); return; }
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setLit(words.length); return; }
     const on = () => {
       const r = el.getBoundingClientRect();
       const vh = window.innerHeight;
-      const p = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (vh * 0.45)));
+      const p = Math.min(1, Math.max(0, (vh * 0.9 - r.top) / (vh * 0.4)));
       setLit(Math.round(p * words.length));
     };
     on();
     window.addEventListener("scroll", on, { passive: true });
     window.addEventListener("resize", on);
     return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); };
-  }, [words.length]);
+  }, [words.length, editing]);
+  return (
+    <h2 ref={ref} className={`fillt${className ? " " + className : ""}`} {...(edp || {})}>
+      {words.map((t, i) => <span key={i} className={i < lit ? "on" : ""}>{t}{i < words.length - 1 ? " " : ""}</span>)}
+    </h2>
+  );
+}
+
+function Why({ doc, editing }: { doc: Doc; editing?: boolean }) {
+  const w = doc.why;
+  const faces = (w.faces?.length ? w.faces : modelsOf(doc).map((x) => x.photos[0])).filter((p) => p?.kind === "image");
   return (
     <section className="why">
       {faces.length > 0 && (
@@ -298,9 +306,7 @@ function Why({ doc, editing }: { doc: Doc; editing?: boolean }) {
           {faces.map((p, i) => <span key={i} style={{ backgroundImage: `url(${p!.url})` }} />)}
         </div>
       )}
-      <h2 ref={tRef} className="why-t" {...ed(editing, "why.title", "long")}>
-        {words.map((t, i) => <span key={i} className={editing || i < lit ? "on" : ""}>{t}{i < words.length - 1 ? " " : ""}</span>)}
-      </h2>
+      <FillText text={w.title} className="why-t" editing={editing} edp={ed(editing, "why.title", "long") as Record<string, string>} />
       <div className="why-items">
         {w.items.map((it, i) => (
           <div key={i} className="why-i">
@@ -321,7 +327,7 @@ function Demos({ doc, editing }: { doc: Doc; editing?: boolean }) {
   return (
     <section className="demos">
       <div className="feat-head">
-        <h2 {...ed(editing, "demos.title", "text")}>{d.title}</h2>
+        <FillText text={d.title} editing={editing} edp={ed(editing, "demos.title", "text") as Record<string, string>} />
         {(d.body || editing) && <p className="body" {...ed(editing, "demos.body", "long")}>{d.body || "Add a line about the demos."}</p>}
       </div>
       <div className={`demo-row n${Math.min(items.length, 3)}`}>
@@ -346,7 +352,7 @@ function Specs({ doc, editing }: { doc: Doc; editing?: boolean }) {
   const [open, setOpen] = useState(false);
   return (
     <section className="specs">
-      <h2 {...ed(editing, "specs.title", "text")}>{s.title}</h2>
+      <FillText text={s.title} editing={editing} edp={ed(editing, "specs.title", "text") as Record<string, string>} />
       <p className="body" {...ed(editing, "specs.body", "long")}>{s.body}</p>
       <dl>
         {s.items.map((it, i) => (
@@ -390,6 +396,22 @@ export default function Site({ doc, editing, onEdit }: Props) {
     window.addEventListener("resize", on);
     return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); };
   }, []);
+  useEffect(() => {
+    if (editing || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+    const sel = ".feat-head .body, .rail, .thumbs, .pname, .feat .center, .grid .tile, .shop-buy, .why .faces, .why-i, .demo-row figure, .specs dl .spec, .specs .center, .fine p, .foot-links a, .foot-social";
+    const vh = window.innerHeight;
+    const els = Array.from(document.querySelectorAll<HTMLElement>(sel)).filter((el) => el.getBoundingClientRect().top > vh * 0.92);
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    els.forEach((el) => {
+      const sib = el.parentElement ? Array.from(el.parentElement.children).indexOf(el) : 0;
+      el.style.transitionDelay = `${Math.min(sib % 4, 3) * 90}ms`;
+      el.classList.add("rv");
+      io.observe(el);
+    });
+    return () => io.disconnect();
+  }, [editing]);
   const [reelIdx, setReelIdx] = useState(0);
   const last = useRef<{ el: Element | null; t: number }>({ el: null, t: 0 });
 
