@@ -115,7 +115,8 @@ h2{font-size:clamp(30px,7.4vw,44px);font-weight:600;line-height:1.15;letter-spac
 .faces span{width:72px;height:72px;border-radius:50%;border:3px solid #fff;margin-left:-14px;background-color:#f2f3f5;background-size:cover;background-position:center;background-repeat:no-repeat}
 .faces span:first-child{margin-left:0}
 .why-t{margin:28px auto 0;max-width:15ch;font-size:clamp(34px,9vw,60px);font-weight:400;line-height:1.08;letter-spacing:-.03em}
-.why-t span{color:#8f8f8f}
+.why-t span{color:#b4b4b4;transition:color .25s ease}
+.why-t span.on{color:var(--ink)}
 .why-items{display:grid;gap:52px;margin:64px auto 0;max-width:980px}
 .why-i svg{display:block;margin:0 auto 20px}
 .why-i h3{font-size:24px;font-weight:600;letter-spacing:-.01em}

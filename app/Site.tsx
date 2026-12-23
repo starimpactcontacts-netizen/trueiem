@@ -227,7 +227,24 @@ const WhyIcon: Record<string, React.ReactNode> = {
 function Why({ doc, editing }: { doc: Doc; editing?: boolean }) {
   const w = doc.why;
   const faces = (w.faces?.length ? w.faces : modelsOf(doc).map((x) => x.photos[0])).filter((p) => p?.kind === "image");
-  const [a, b] = w.title.split("|");
+  const words = w.title.replace(/\|/g, " ").split(/\s+/).filter(Boolean);
+  const tRef = useRef<HTMLHeadingElement>(null);
+  const [lit, setLit] = useState(0);
+  useEffect(() => {
+    const el = tRef.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setLit(words.length); return; }
+    const on = () => {
+      const r = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const p = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (vh * 0.45)));
+      setLit(Math.round(p * words.length));
+    };
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    window.addEventListener("resize", on);
+    return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); };
+  }, [words.length]);
   return (
     <section className="why">
       {faces.length > 0 && (
@@ -235,7 +252,9 @@ function Why({ doc, editing }: { doc: Doc; editing?: boolean }) {
           {faces.map((p, i) => <span key={i} style={{ backgroundImage: `url(${p!.url})` }} />)}
         </div>
       )}
-      <h2 className="why-t" {...ed(editing, "why.title", "long")}>{a?.trim()}{b && <> <span>{b.trim()}</span></>}</h2>
+      <h2 ref={tRef} className="why-t" {...ed(editing, "why.title", "long")}>
+        {words.map((t, i) => <span key={i} className={editing || i < lit ? "on" : ""}>{t}{i < words.length - 1 ? " " : ""}</span>)}
+      </h2>
       <div className="why-items">
         {w.items.map((it, i) => (
           <div key={i} className="why-i">
