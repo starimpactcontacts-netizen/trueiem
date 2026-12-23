@@ -142,6 +142,13 @@ function Design({ doc, editing }: { doc: Doc; editing?: boolean }) {
   const d = doc.design;
   const ref = useRef<HTMLDivElement>(null);
   const active = Math.min(useActive(ref), d.cards.length - 1);
+  const tref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const box = tref.current;
+    const t = box?.children[active] as HTMLElement | undefined;
+    if (!box || !t || box.scrollWidth <= box.clientWidth) return;
+    box.scrollTo({ left: t.offsetLeft - box.clientWidth / 2 + t.offsetWidth / 2, behavior: "smooth" });
+  }, [active]);
   return (
     <section className="feat">
       <div className="feat-head">
@@ -155,7 +162,7 @@ function Design({ doc, editing }: { doc: Doc; editing?: boolean }) {
           </div>
         ))}
       </div>
-      <div className="thumbs">
+      <div className="thumbs" ref={tref}>
         {d.cards.map((c, i) => (
           <button key={i} className={`thumb${i === active ? " on" : ""}`} onClick={() => goTo(ref.current, i)} aria-label={c.name}>
             {c.media?.kind === "image" ? <img src={c.media.url} alt="" /> : c.media?.kind === "video" ? <video src={c.media.url} muted playsInline /> : <span />}

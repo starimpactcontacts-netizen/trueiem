@@ -66,8 +66,9 @@ h2{font-size:clamp(30px,7.4vw,44px);font-weight:600;line-height:1.15;letter-spac
 .card-m{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .card-m.contain{object-fit:contain}
 .cap{padding:28px 56px 0;font-size:17px;line-height:1.5;color:#555;white-space:pre-line;max-width:720px;margin:0 auto}
-.thumbs{display:flex;gap:10px;justify-content:center;padding:24px 16px 0;flex-wrap:wrap}
-.thumb{width:62px;height:40px;border-radius:8px;overflow:hidden;opacity:.45;background:#e4e5e8}
+.thumbs{display:flex;gap:10px;justify-content:safe center;padding:24px 28px 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,transparent,#000 48px,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(to right,transparent,#000 48px,#000 calc(100% - 48px),transparent)}
+.thumbs::-webkit-scrollbar{display:none}
+.thumb{flex:none;width:62px;height:40px;border-radius:8px;overflow:hidden;opacity:.45;background:#e4e5e8}
 .thumb.on{opacity:1}
 .thumb img,.thumb video{width:100%;height:100%;object-fit:contain}
 .pname{text-align:center;margin-top:20px;font-size:17px;color:#444}
