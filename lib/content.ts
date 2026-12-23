@@ -10,7 +10,7 @@ export type Doc = {
   hero: { media: Media; clips?: Media[]; title: string; sub: string; cta: string; over: { title: string; body: string; cta: string; note: string } };
   sections: Section[];
   design: { title: string; body: string; cards: { media: Media; name: string }[]; cta: string };
-  shop: { title: string; status: string; note: string; cta: string };
+  shop: { title: string; status: string; note: string; cta: string; price?: string; addon?: { title: string; name: string; body: string; price: string; status: string } };
   products?: Record<string, Product>;
   why: { title: string; faces?: Media[]; items: { icon: string; title: string; body: string }[] };
   demos: { title: string; body: string; items: { media: Media; caption: string }[] };

@@ -151,6 +151,13 @@ h2{font-size:clamp(30px,7.4vw,44px);font-weight:600;line-height:1.15;letter-spac
 .pspecs dd{text-align:right;color:var(--ink)}
 .pinfo+.body{margin-top:32px}
 
+.shop-price{margin-top:6px;font-size:20px;color:var(--ink)}
+.addon{display:flex;align-items:flex-start;gap:14px;background:#fff;border-radius:14px;padding:16px 18px;opacity:.55;cursor:not-allowed}
+.addon-box{flex:none;width:20px;height:20px;margin-top:1px;border:1.5px solid #9a9a9a;border-radius:6px}
+.addon-txt{flex:1;min-width:0}
+.addon-st{margin-top:6px;font-size:14px;color:#c0392b}
+.addon-pr{flex:none;font-size:16px;font-weight:600}
+
 /* admin */
 .editing [data-p]{outline:1px dashed rgba(0,0,0,.18);outline-offset:3px;cursor:pointer}
 .editing{padding-bottom:84px}
