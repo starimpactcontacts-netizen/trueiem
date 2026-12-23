@@ -2,6 +2,7 @@ export type Media = { url: string; kind: "image" | "video"; poster?: string } | 
 export type Link = { label: string; href: string };
 export type Card = { media: Media; caption: string };
 export type Section = { kicker: string; title: string; cards: Card[] };
+export type Product = { summary: string; buildsTitle: string; builds: { name: string; body: string }[]; specsTitle: string; specs: { label: string; value: string }[] };
 export type Doc = {
   announce: string;
   brand: string;
@@ -10,6 +11,7 @@ export type Doc = {
   sections: Section[];
   design: { title: string; body: string; cards: { media: Media; name: string }[]; cta: string };
   shop: { title: string; status: string; note: string; cta: string };
+  products?: Record<string, Product>;
   why: { title: string; faces?: Media[]; items: { icon: string; title: string; body: string }[] };
   demos: { title: string; body: string; items: { media: Media; caption: string }[] };
   specs: { title: string; body: string; items: { value: string; label: string }[]; moreLabel: string; more: string };
@@ -148,6 +150,8 @@ export function templateFor(listPath: string): unknown {
   if (/^sections\.\d+\.cards$/.test(listPath)) return { media: null, caption: "Add a caption for this picture." };
   if (listPath === "hero.clips") return null;
   if (listPath === "design.cards") return { media: null, name: "Product name" };
+  if (/^products\.[a-z0-9-]+\.builds$/.test(listPath)) return { name: "Build", body: "Description" };
+  if (/^products\.[a-z0-9-]+\.specs$/.test(listPath)) return { label: "Label", value: "Value" };
   if (listPath === "why.items") return { icon: "wave", title: "Title", body: "Text" };
   if (listPath === "demos.items") return { media: null, caption: "" };
   if (listPath === "specs.items") return { value: "00", label: "Label" };

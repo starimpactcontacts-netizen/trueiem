@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import type { Doc, Media } from "@/lib/content";
+import type { Doc, Media, Product } from "@/lib/content";
 import Waitlist from "./Waitlist";
 import Logo from "./Logo";
 
@@ -188,6 +188,40 @@ function modelsOf(doc: Doc): Model[] {
   return out;
 }
 
+function ProductInfo({ p, base, editing }: { p: Product; base: string; editing?: boolean }) {
+  return (
+    <div className="pinfo">
+      <p className="pinfo-sum" {...ed(editing, `${base}.summary`, "long")}>{p.summary}</p>
+      {p.builds?.length > 0 && (
+        <div className="pinfo-blk">
+          <h3 {...ed(editing, `${base}.buildsTitle`, "text")}>{p.buildsTitle}</h3>
+          <ul className="builds">
+            {p.builds.map((b, i) => (
+              <li key={i}>
+                <p className="b-n" {...ed(editing, `${base}.builds.${i}.name`, "text", `${base}.builds`, i)}>{b.name}</p>
+                <p className="b-d" {...ed(editing, `${base}.builds.${i}.body`, "long", `${base}.builds`, i)}>{b.body}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {p.specs?.length > 0 && (
+        <div className="pinfo-blk">
+          <h3 {...ed(editing, `${base}.specsTitle`, "text")}>{p.specsTitle}</h3>
+          <dl className="pspecs">
+            {p.specs.map((x, i) => (
+              <div key={i}>
+                <dt {...ed(editing, `${base}.specs.${i}.label`, "text", `${base}.specs`, i)}>{x.label}</dt>
+                <dd {...ed(editing, `${base}.specs.${i}.value`, "text", `${base}.specs`, i)}>{x.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Shop({ doc, editing }: { doc: Doc; editing?: boolean }) {
   const s = doc.shop;
   const models = modelsOf(doc);
@@ -208,6 +242,7 @@ function Shop({ doc, editing }: { doc: Doc; editing?: boolean }) {
       </div>
       <div className="shop-buy">
         <p className="shop-sel">{m.name}</p>
+        {doc.products?.[m.slug] && <ProductInfo p={doc.products[m.slug]} base={`products.${m.slug}`} editing={editing} />}
         <p className="body" {...ed(editing, "shop.note", "long")}>{s.note}</p>
         <div className="center" {...ed(editing, "shop.cta", "text")}>
           <Waitlist key={m.slug} label={`${s.cta} ${m.short}`} source={m.slug} />
