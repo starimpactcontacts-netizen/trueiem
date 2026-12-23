@@ -303,7 +303,7 @@ function Why({ doc, editing }: { doc: Doc; editing?: boolean }) {
     <section className="why">
       {faces.length > 0 && (
         <div className="faces" aria-hidden>
-          {faces.map((p, i) => <span key={i} style={{ backgroundImage: `url(${p!.url})` }} />)}
+          {faces.map((p, i) => <span key={i} style={{ backgroundImage: `url(${p!.url})`, ["--i" as string]: i }} />)}
         </div>
       )}
       <FillText text={w.title} className="why-t" editing={editing} edp={ed(editing, "why.title", "long") as Record<string, string>} />
