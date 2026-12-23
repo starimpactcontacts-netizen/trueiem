@@ -152,11 +152,12 @@ h2{font-size:clamp(30px,7.4vw,44px);font-weight:600;line-height:1.15;letter-spac
 .pinfo+.body{margin-top:32px}
 
 .shop-price{margin-top:6px;font-size:20px;color:var(--ink)}
-.addon{display:flex;align-items:flex-start;gap:14px;background:#fff;border-radius:14px;padding:16px 18px;opacity:.55;cursor:not-allowed}
-.addon-box{flex:none;width:20px;height:20px;margin-top:1px;border:1.5px solid #9a9a9a;border-radius:6px}
-.addon-txt{flex:1;min-width:0}
-.addon-st{margin-top:6px;font-size:14px;color:#c0392b}
-.addon-pr{flex:none;font-size:16px;font-weight:600}
+.addon{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:560px;margin:28px auto 0;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);text-align:left;font-size:15px}
+.addon-l{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px}
+.addon-pr{color:#6b6b6b}
+.addon-st{width:100%;font-size:13px;color:#8a8a8a}
+.sw{flex:none;position:relative;width:44px;height:26px;border-radius:999px;background:#e3e4e8;opacity:.6;cursor:not-allowed}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}
 
 /* admin */
 .editing [data-p]{outline:1px dashed rgba(0,0,0,.18);outline-offset:3px;cursor:pointer}
@@ -194,3 +195,5 @@ h2{font-size:clamp(30px,7.4vw,44px);font-weight:600;line-height:1.15;letter-spac
 .wl-hero .wl-err{width:auto}
 .hero-o .wl-done,.hero-o .wl-err{color:#fff;margin-top:20px}
 @media (min-width:700px){.hero-o{padding:120px 48px 36px}}
+.pinfo+.addon{margin-top:0;border-top:0}
+.addon+.body{margin-top:28px}

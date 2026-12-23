@@ -245,19 +245,13 @@ function Shop({ doc, editing }: { doc: Doc; editing?: boolean }) {
         {s.price && <p className="shop-price" {...ed(editing, "shop.price", "text")}>{s.price}</p>}
         {doc.products?.[m.slug] && <ProductInfo p={doc.products[m.slug]} base={`products.${m.slug}`} editing={editing} />}
         {s.addon && (
-          <div className="pinfo">
-            <div className="pinfo-blk">
-              <h3 {...ed(editing, "shop.addon.title", "text")}>{s.addon.title}</h3>
-              <div className="addon" aria-disabled="true">
-                <span className="addon-box" aria-hidden />
-                <div className="addon-txt">
-                  <p className="b-n"><span {...ed(editing, "shop.addon.name", "text")}>{s.addon.name}</span></p>
-                  <p className="b-d" {...ed(editing, "shop.addon.body", "long")}>{s.addon.body}</p>
-                  <p className="addon-st" {...ed(editing, "shop.addon.status", "text")}>{s.addon.status}</p>
-                </div>
-                <span className="addon-pr" {...ed(editing, "shop.addon.price", "text")}>{s.addon.price}</span>
-              </div>
-            </div>
+          <div className="addon" aria-disabled="true">
+            <span className="addon-l">
+              <span {...ed(editing, "shop.addon.name", "text")}>{s.addon.name}</span>{" "}
+              <span className="addon-pr" {...ed(editing, "shop.addon.price", "text")}>{s.addon.price}</span>
+              <span className="addon-st" {...ed(editing, "shop.addon.status", "text")}>{s.addon.status}</span>
+            </span>
+            <span className="sw" role="switch" aria-checked="false" aria-disabled="true" aria-label={`${s.addon.name}, ${s.addon.status}`} />
           </div>
         )}
         <p className="body" {...ed(editing, "shop.note", "long")}>{s.note}</p>
