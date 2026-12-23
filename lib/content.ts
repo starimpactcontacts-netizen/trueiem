@@ -9,6 +9,9 @@ export type Doc = {
   hero: { media: Media; clips?: Media[]; title: string; sub: string; cta: string; over: { title: string; body: string; cta: string; note: string } };
   sections: Section[];
   design: { title: string; body: string; cards: { media: Media; name: string }[]; cta: string };
+  shop: { title: string; status: string; note: string; cta: string };
+  why: { title: string; faces?: Media[]; items: { icon: string; title: string; body: string }[] };
+  demos: { title: string; body: string; items: { media: Media; caption: string }[] };
   specs: { title: string; body: string; items: { value: string; label: string }[]; moreLabel: string; more: string };
   fine: string[];
   footer: { links: Link[]; socialNote: string; socials: Link[]; copy: string };
@@ -47,6 +50,29 @@ export const DEFAULT_DOC: Doc = {
       { media: null, name: "Eveholm Companion - 03" },
     ],
     cta: "Join the Waitlist",
+  },
+  shop: {
+    title: "Shop Series 1",
+    status: "Coming soon",
+    note: "Pick your model and join the waitlist. You hear first when orders open.",
+    cta: "Join the Waitlist for",
+  },
+  why: {
+    title: "Every Series 1 companion is made for conversation,|company and everyday connection.",
+    items: [
+      { icon: "wave", title: "Real conversation", body: "Talk in your own words, the way you would with anyone." },
+      { icon: "face", title: "Lifelike presence", body: "A humanlike face and form, not a screen or a metal machine." },
+      { icon: "sliders", title: "Make it yours", body: "Choose the model that suits you. More models are on the way." },
+      { icon: "bell", title: "First access", body: "Waitlist members hear first when orders open." },
+    ],
+  },
+  demos: {
+    title: "See it up close",
+    body: "",
+    items: [
+      { media: null, caption: "" },
+      { media: null, caption: "" },
+    ],
   },
   specs: {
     title: "Everything You Need to Know",
@@ -122,6 +148,8 @@ export function templateFor(listPath: string): unknown {
   if (/^sections\.\d+\.cards$/.test(listPath)) return { media: null, caption: "Add a caption for this picture." };
   if (listPath === "hero.clips") return null;
   if (listPath === "design.cards") return { media: null, name: "Product name" };
+  if (listPath === "why.items") return { icon: "wave", title: "Title", body: "Text" };
+  if (listPath === "demos.items") return { media: null, caption: "" };
   if (listPath === "specs.items") return { value: "00", label: "Label" };
   if (listPath === "fine") return "Fine print.";
   if (listPath === "footer.links" || listPath === "footer.socials") return { label: "Link", href: "#" };

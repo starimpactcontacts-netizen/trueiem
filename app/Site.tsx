@@ -172,6 +172,110 @@ function Design({ doc, editing }: { doc: Doc; editing?: boolean }) {
   );
 }
 
+type Model = { name: string; short: string; slug: string; photos: Media[] };
+
+function modelsOf(doc: Doc): Model[] {
+  const out: Model[] = [];
+  for (const c of doc.design.cards) {
+    let m = out.find((x) => x.name === c.name);
+    if (!m) {
+      const short = c.name.replace(/^eveholm\s+/i, "").trim() || c.name;
+      m = { name: c.name, short, slug: short.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30), photos: [] };
+      out.push(m);
+    }
+    if (c.media) m.photos.push(c.media);
+  }
+  return out;
+}
+
+function Shop({ doc, editing }: { doc: Doc; editing?: boolean }) {
+  const s = doc.shop;
+  const models = modelsOf(doc);
+  const [sel, setSel] = useState(0);
+  const m = models[Math.min(sel, models.length - 1)];
+  if (!m) return null;
+  return (
+    <section className="shop" id="shop">
+      <h2 {...ed(editing, "shop.title", "text")}>{s.title}</h2>
+      <div className="grid">
+        {models.map((x, i) => (
+          <button key={x.name} className={`tile${x === m ? " on" : ""}`} onClick={() => setSel(i)} aria-pressed={x === m}>
+            <div className="tile-m">{x.photos[0]?.kind === "image" ? <img src={x.photos[0].url} alt={x.name} /> : x.photos[0]?.kind === "video" ? <video src={x.photos[0].url} muted playsInline /> : null}</div>
+            <p className="tile-n">{x.name}</p>
+            <p className="tile-p" {...ed(editing, "shop.status", "text")}>{s.status}</p>
+          </button>
+        ))}
+      </div>
+      <div className="shop-buy">
+        <p className="shop-sel">{m.name}</p>
+        <p className="body" {...ed(editing, "shop.note", "long")}>{s.note}</p>
+        <div className="center" {...ed(editing, "shop.cta", "text")}>
+          <Waitlist key={m.slug} label={`${s.cta} ${m.short}`} source={m.slug} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const WhyIcon: Record<string, React.ReactNode> = {
+  wave: <svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M8 20v8M14 16v16M20 10v28M26 16v16M32 20v8M38 14v20" /></svg>,
+  face: <svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><circle cx="24" cy="24" r="15" /><path d="M18 21h.01M30 21h.01M18 29c3.5 3 8.5 3 12 0" /></svg>,
+  sliders: <svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M8 14h12M28 14h12M28 10v8M8 24h20M36 24h4M36 20v8M8 34h6M22 34h18M22 30v8" /></svg>,
+  bell: <svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M14 32V22a10 10 0 0120 0v10l3 4H11l3-4zM20 40a4 4 0 008 0" /></svg>,
+};
+
+function Why({ doc, editing }: { doc: Doc; editing?: boolean }) {
+  const w = doc.why;
+  const faces = (w.faces?.length ? w.faces : modelsOf(doc).map((x) => x.photos[0])).filter((p) => p?.kind === "image");
+  const [a, b] = w.title.split("|");
+  return (
+    <section className="why">
+      {faces.length > 0 && (
+        <div className="faces" aria-hidden>
+          {faces.map((p, i) => <span key={i} style={{ backgroundImage: `url(${p!.url})` }} />)}
+        </div>
+      )}
+      <h2 className="why-t" {...ed(editing, "why.title", "long")}>{a?.trim()}{b && <> <span>{b.trim()}</span></>}</h2>
+      <div className="why-items">
+        {w.items.map((it, i) => (
+          <div key={i} className="why-i">
+            {WhyIcon[it.icon] || WhyIcon.wave}
+            <h3 {...ed(editing, `why.items.${i}.title`, "text", "why.items", i)}>{it.title}</h3>
+            <p {...ed(editing, `why.items.${i}.body`, "long", "why.items", i)}>{it.body}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Demos({ doc, editing }: { doc: Doc; editing?: boolean }) {
+  const d = doc.demos;
+  if (!editing && !d.items.some((x) => x.media)) return null;
+  const items = editing ? d.items : d.items.filter((x) => x.media);
+  return (
+    <section className="demos">
+      <div className="feat-head">
+        <h2 {...ed(editing, "demos.title", "text")}>{d.title}</h2>
+        {(d.body || editing) && <p className="body" {...ed(editing, "demos.body", "long")}>{d.body || "Add a line about the demos."}</p>}
+      </div>
+      <div className={`demo-row n${Math.min(items.length, 3)}`}>
+        {items.map((x) => {
+          const i = d.items.indexOf(x);
+          return (
+            <figure key={i}>
+              <div className="demo-m" {...ed(editing, `demos.items.${i}.media`, "media", "demos.items", i)}>
+                <MediaView m={x.media} editing={editing} className="card-m" />
+              </div>
+              {(x.caption || editing) && <figcaption {...ed(editing, `demos.items.${i}.caption`, "text", "demos.items", i)}>{x.caption || "Caption"}</figcaption>}
+            </figure>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 function Specs({ doc, editing }: { doc: Doc; editing?: boolean }) {
   const s = doc.specs;
   const [open, setOpen] = useState(false);
@@ -257,7 +361,7 @@ export default function Site({ doc, editing, onEdit }: Props) {
         <a href="/" className="logo" aria-label={doc.brand} {...ed(editing, "logo", "media")}>{doc.logo ? <img src={doc.logo.url} alt={doc.brand} /> : <Logo />}</a>
         <div className="nav-r">
           <a href="/admin" aria-label="Account">{Icon.user}</a>
-          <a href={joinHref} aria-label="Waitlist">{Icon.bag}</a>
+          <a href="#shop" aria-label="Shop">{Icon.bag}</a>
         </div>
       </header>
 
@@ -265,6 +369,7 @@ export default function Site({ doc, editing, onEdit }: Props) {
         <div className="drawer" onClick={() => setMenu(false)}>
           <div className="drawer-in" onClick={(e) => e.stopPropagation()}>
             <button className="drawer-x" aria-label="Close" onClick={() => setMenu(false)}>{Icon.x}</button>
+            <a href="#shop" onClick={() => setMenu(false)}>{doc.shop.title}</a>
             <a href={joinHref} onClick={() => setMenu(false)}>{doc.hero.cta}</a>
             {doc.footer.links.map((l, i) => <a key={i} href={l.href} onClick={() => setMenu(false)}>{l.label}</a>)}
           </div>
@@ -298,7 +403,10 @@ export default function Site({ doc, editing, onEdit }: Props) {
         </section>
 
         <Design doc={doc} editing={editing} />
-        {doc.sections.map((_, si) => <Carousel key={si} doc={doc} si={si} editing={editing} />)}
+        <Shop doc={doc} editing={editing} />
+        <Why doc={doc} editing={editing} />
+        <Demos doc={doc} editing={editing} />
+        {doc.sections.map((s, si) => (editing || s.cards.some((c) => c.media)) && <Carousel key={si} doc={doc} si={si} editing={editing} />)}
         <Specs doc={doc} editing={editing} />
 
         <section className="fine">
