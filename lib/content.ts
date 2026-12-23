@@ -159,3 +159,20 @@ export function templateFor(listPath: string): unknown {
   if (listPath === "footer.links" || listPath === "footer.socials") return { label: "Link", href: "#" };
   return null;
 }
+
+export type Model = { name: string; short: string; slug: string; photos: Media[] };
+
+export function modelsOf(doc: Doc): Model[] {
+  const out: Model[] = [];
+  for (const c of doc.design.cards) {
+    let m = out.find((x) => x.name === c.name);
+    if (!m) {
+      const short = c.name.replace(/^eveholm\s+/i, "").trim() || c.name;
+      m = { name: c.name, short, slug: short.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30), photos: [] };
+      out.push(m);
+    }
+    if (c.media) m.photos.push(c.media);
+  }
+  return out;
+}
+

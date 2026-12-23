@@ -1,13 +1,13 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import type { Doc, Media, Product } from "@/lib/content";
+import { modelsOf, type Doc, type Media, type Product } from "@/lib/content";
 import Waitlist from "./Waitlist";
 import Logo from "./Logo";
 
 export type EditKind = "text" | "long" | "media" | "link";
 export type EditTarget = { p: string; t: EditKind; list?: string; i?: number };
 
-type Props = { doc: Doc; editing?: boolean; onEdit?: (t: EditTarget) => void };
+type Props = { doc: Doc; editing?: boolean; onEdit?: (t: EditTarget) => void; product?: string };
 
 function ed(editing: boolean | undefined, p: string, t: EditKind, list?: string, i?: number) {
   if (!editing) return {};
@@ -172,22 +172,6 @@ function Design({ doc, editing }: { doc: Doc; editing?: boolean }) {
   );
 }
 
-type Model = { name: string; short: string; slug: string; photos: Media[] };
-
-function modelsOf(doc: Doc): Model[] {
-  const out: Model[] = [];
-  for (const c of doc.design.cards) {
-    let m = out.find((x) => x.name === c.name);
-    if (!m) {
-      const short = c.name.replace(/^eveholm\s+/i, "").trim() || c.name;
-      m = { name: c.name, short, slug: short.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30), photos: [] };
-      out.push(m);
-    }
-    if (c.media) m.photos.push(c.media);
-  }
-  return out;
-}
-
 function ProductInfo({ p, base, editing }: { p: Product; base: string; editing?: boolean }) {
   return (
     <div className="pinfo">
@@ -232,14 +216,20 @@ function Shop({ doc, editing }: { doc: Doc; editing?: boolean }) {
     <section className="shop" id="shop">
       <FillText text={s.title} editing={editing} edp={ed(editing, "shop.title", "text") as Record<string, string>} />
       <div className="grid">
-        {models.map((x, i) => (
-          <button key={x.name} className={`tile${x === m ? " on" : ""}`} onClick={() => setSel(i)} aria-pressed={x === m}>
-            <div className="tile-m">{x.photos[0]?.kind === "image" ? <img src={x.photos[0].url} alt={x.name} /> : x.photos[0]?.kind === "video" ? <video src={x.photos[0].url} muted playsInline /> : null}</div>
-            <p className="tile-n">{x.name}</p>
-            <p className="tile-p" {...ed(editing, s.price ? "shop.price" : "shop.status", "text")}>{s.price || s.status}</p>
-          </button>
-        ))}
+        {models.map((x, i) => {
+          const inner = (
+            <>
+              <div className="tile-m">{x.photos[0]?.kind === "image" ? <img src={x.photos[0].url} alt={x.name} /> : x.photos[0]?.kind === "video" ? <video src={x.photos[0].url} muted playsInline /> : null}</div>
+              <p className="tile-n">{x.name}</p>
+              <p className="tile-p" {...ed(editing, s.price ? "shop.price" : "shop.status", "text")}>{s.price || s.status}</p>
+            </>
+          );
+          return editing
+            ? <button key={x.name} className={`tile${x === m ? " on" : ""}`} onClick={() => setSel(i)} aria-pressed={x === m}>{inner}</button>
+            : <a key={x.name} className="tile" href={`/shop/${x.slug}`}>{inner}</a>;
+        })}
       </div>
+      {editing && (
       <div className="shop-buy">
         <p className="shop-sel">{m.name}</p>
         {s.price && <p className="shop-price" {...ed(editing, "shop.price", "text")}>{s.price}</p>}
@@ -259,6 +249,7 @@ function Shop({ doc, editing }: { doc: Doc; editing?: boolean }) {
           <Waitlist key={m.slug} label={`${s.cta} ${m.short}`} source={m.slug} />
         </div>
       </div>
+      )}
     </section>
   );
 }
@@ -373,6 +364,126 @@ function Specs({ doc, editing }: { doc: Doc; editing?: boolean }) {
   );
 }
 
+function Acc({ title, children }: { title: string; children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className={`acc${open ? " open" : ""}`}>
+      <button className="acc-h" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span>{title}</span>
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden><path d="M1 7h12" stroke="currentColor" strokeWidth="1.3" />{!open && <path d="M7 1v12" stroke="currentColor" strokeWidth="1.3" />}</svg>
+      </button>
+      {open && <div className="acc-b">{children}</div>}
+    </div>
+  );
+}
+
+function ProductPage({ doc, slug }: { doc: Doc; slug: string }) {
+  const models = modelsOf(doc);
+  const m = models.find((x) => x.slug === slug) || models[0];
+  const p = doc.products?.[m.slug];
+  const s = doc.shop;
+  const rail = useRef<HTMLDivElement>(null);
+  const active = useActive(rail);
+  const [build, setBuild] = useState(0);
+  const cta = useRef<HTMLDivElement>(null);
+  const [stick, setStick] = useState(false);
+  useEffect(() => {
+    const el = cta.current;
+    if (!el || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(([e]) => setStick(!e.isIntersecting && e.boundingClientRect.top < 0));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const others = models.filter((x) => x !== m);
+  const delivery = p?.specs.find((x) => /deliver/i.test(x.label))?.value;
+  const photos = m.photos.filter((x): x is NonNullable<Media> => !!x && (x.kind === "image" || x.kind === "video"));
+  return (
+    <section className="pdp">
+      <div className="pdp-g" ref={rail}>
+        {photos.map((ph, i) => (
+          <div key={i} className="pdp-s">{ph.kind === "image" ? <img src={ph.url} alt={`${m.name} ${i + 1}`} /> : <video src={ph.url} muted playsInline autoPlay loop />}</div>
+        ))}
+      </div>
+      {photos.length > 1 && (
+        <div className="pdp-dots" aria-hidden>
+          {photos.map((_, i) => <button key={i} className={i === active ? "on" : ""} tabIndex={-1} onClick={() => goTo(rail.current, i)} />)}
+        </div>
+      )}
+      <div className="pdp-in">
+        <div className="pdp-top">
+          <div>
+            <h1 className="pdp-n">{m.name}</h1>
+            <p className="pdp-p">{s.price || s.status}</p>
+          </div>
+          {p?.builds?.length ? <p className="pdp-b">{p.builds[build]?.name}</p> : null}
+        </div>
+        {p?.builds?.length ? (
+          <div className="pdp-opts" role="radiogroup" aria-label={p.buildsTitle}>
+            {p.builds.map((b, i) => (
+              <button key={i} role="radio" aria-checked={i === build} className={i === build ? "on" : ""} onClick={() => setBuild(i)}>{b.name}</button>
+            ))}
+          </div>
+        ) : null}
+        {s.addon && (
+          <div className="addon" aria-disabled="true">
+            <span className="addon-l">
+              <span>{s.addon.name}</span> <span className="addon-pr">{s.addon.price}</span>
+              <span className="addon-st">{s.addon.status}</span>
+            </span>
+            <span className="sw" role="switch" aria-checked="false" aria-disabled="true" aria-label={`${s.addon.name}, ${s.addon.status}`} />
+          </div>
+        )}
+        <div className="pdp-cta" ref={cta} id="buy">
+          <Waitlist key={m.slug} label={`${s.cta} ${m.short}`} source={m.slug} block />
+          <p className="pdp-note">{s.note.replace(/^pick your model and join the waitlist\.\s*/i, "")}</p>
+        </div>
+        <div className="accs">
+          <Acc title="Shipping and delivery">
+            <p>Ships discreetly in one unmarked, reinforced parcel.{delivery && /\d/.test(delivery) ? ` Parcel size ${delivery.replace(/^.*?(\d)/, "$1")}.` : ""}</p>
+            <p>Orders are not open yet. Join the waitlist to hear first when they open, along with shipping times and costs for your country.</p>
+          </Acc>
+          {p && (
+            <Acc title="Details">
+              <p>{p.summary}</p>
+              <ul className="acc-l">
+                {p.builds.map((b, i) => <li key={i}><b>{b.name}.</b> {b.body}</li>)}
+              </ul>
+            </Acc>
+          )}
+          {p && (
+            <Acc title="Size and specifications">
+              <dl className="pspecs">
+                {p.specs.map((x, i) => <div key={i}><dt>{x.label}</dt><dd>{x.value}</dd></div>)}
+              </dl>
+            </Acc>
+          )}
+        </div>
+        <div className="pdp-about">
+          <h2>{doc.design.title}</h2>
+          <p>{doc.design.body}</p>
+        </div>
+        {others.length > 0 && (
+          <div className="pdp-more">
+            <h2>More from {doc.design.title}</h2>
+            <div className="grid">
+              {others.map((x) => (
+                <a key={x.slug} className="tile" href={`/shop/${x.slug}`}>
+                  <div className="tile-m">{x.photos[0]?.kind === "image" ? <img src={x.photos[0].url} alt={x.name} /> : null}</div>
+                  <p className="tile-n">{x.name}</p>
+                  <p className="tile-p">{s.price || s.status}</p>
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+      <div className={`pdp-stick${stick ? " on" : ""}`} aria-hidden={!stick}>
+        <a href="#buy" className="pdp-btn" tabIndex={stick ? 0 : -1}>{`${s.cta} ${m.short}`}</a>
+      </div>
+    </section>
+  );
+}
+
 const Icon = {
   menu: <svg width="26" height="26" viewBox="0 0 26 26"><path d="M3 8h20M3 18h20" stroke="currentColor" strokeWidth="1.6" /></svg>,
   search: <svg width="24" height="24" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M15.5 15.5l6 6" stroke="currentColor" strokeWidth="1.6" /></svg>,
@@ -381,7 +492,7 @@ const Icon = {
   x: <svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" strokeWidth="1.4" /></svg>,
 };
 
-export default function Site({ doc, editing, onEdit }: Props) {
+export default function Site({ doc, editing, onEdit, product }: Props) {
   const [bar, setBar] = useState(true);
   const [menu, setMenu] = useState(false);
   const [solid, setSolid] = useState(false);
@@ -389,7 +500,7 @@ export default function Site({ doc, editing, onEdit }: Props) {
     const on = () => {
       const h = document.querySelector(".hero-m") as HTMLElement | null;
       const nav = document.querySelector(".nav") as HTMLElement | null;
-      setSolid(!!h && !!nav && h.getBoundingClientRect().bottom <= nav.offsetHeight);
+      setSolid(!h || (!!nav && h.getBoundingClientRect().bottom <= nav.offsetHeight));
     };
     on();
     window.addEventListener("scroll", on, { passive: true });
@@ -398,7 +509,7 @@ export default function Site({ doc, editing, onEdit }: Props) {
   }, []);
   useEffect(() => {
     if (editing || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
-    const sel = ".feat-head .body, .rail, .thumbs, .pname, .feat .center, .grid .tile, .shop-buy, .why .faces, .why-i, .demo-row figure, .specs dl .spec, .specs .center, .fine p, .foot-links a, .foot-social";
+    const sel = ".feat-head .body, .rail, .thumbs, .pname, .feat .center, .grid .tile, .shop-buy, .why .faces, .why-i, .demo-row figure, .specs dl .spec, .specs .center, .fine p, .foot-links a, .foot-social, .accs, .pdp-about, .pdp-more .tile";
     const vh = window.innerHeight;
     const els = Array.from(document.querySelectorAll<HTMLElement>(sel)).filter((el) => el.getBoundingClientRect().top > vh * 0.92);
     const io = new IntersectionObserver((es) => {
@@ -411,7 +522,7 @@ export default function Site({ doc, editing, onEdit }: Props) {
       io.observe(el);
     });
     return () => io.disconnect();
-  }, [editing]);
+  }, [editing, product]);
   const [reelIdx, setReelIdx] = useState(0);
   const last = useRef<{ el: Element | null; t: number }>({ el: null, t: 0 });
 
@@ -429,7 +540,7 @@ export default function Site({ doc, editing, onEdit }: Props) {
     } else last.current = { el, t: now };
   }
 
-  const joinHref = "#join";
+  const joinHref = product ? "#buy" : "#join";
   return (
     <div className={`site${editing ? " editing" : ""}`} onClickCapture={onClickCapture}>
       {bar && doc.announce && (
@@ -448,7 +559,7 @@ export default function Site({ doc, editing, onEdit }: Props) {
         <a href="/" className="logo" aria-label={doc.brand} {...ed(editing, "logo", "media")}>{doc.logo ? <img src={doc.logo.url} alt={doc.brand} /> : <Logo />}</a>
         <div className="nav-r">
           <a href="/admin" aria-label="Account">{Icon.user}</a>
-          <a href="#shop" aria-label="Shop">{Icon.bag}</a>
+          <a href={product ? "/#shop" : "#shop"} aria-label="Shop">{Icon.bag}</a>
         </div>
       </header>
 
@@ -456,7 +567,7 @@ export default function Site({ doc, editing, onEdit }: Props) {
         <div className="drawer" onClick={() => setMenu(false)}>
           <div className="drawer-in" onClick={(e) => e.stopPropagation()}>
             <button className="drawer-x" aria-label="Close" onClick={() => setMenu(false)}>{Icon.x}</button>
-            <a href="#shop" onClick={() => setMenu(false)}>{doc.shop.title}</a>
+            <a href={product ? "/#shop" : "#shop"} onClick={() => setMenu(false)}>{doc.shop.title}</a>
             <a href={joinHref} onClick={() => setMenu(false)}>{doc.hero.cta}</a>
             {doc.footer.links.map((l, i) => <a key={i} href={l.href} onClick={() => setMenu(false)}>{l.label}</a>)}
           </div>
@@ -464,6 +575,7 @@ export default function Site({ doc, editing, onEdit }: Props) {
       )}
 
       <main>
+        {product ? <ProductPage doc={doc} slug={product} /> : <>
         <section className="hero">
           {doc.hero.clips?.length ? (
             <div className="hero-m" {...ed(editing, `hero.clips.${reelIdx}`, "media", "hero.clips", reelIdx)}>
@@ -495,6 +607,7 @@ export default function Site({ doc, editing, onEdit }: Props) {
         <Demos doc={doc} editing={editing} />
         {doc.sections.map((s, si) => (editing || s.cards.some((c) => c.media)) && <Carousel key={si} doc={doc} si={si} editing={editing} />)}
         <Specs doc={doc} editing={editing} />
+        </>}
 
         <section className="fine">
           {doc.fine.map((f, i) => <p key={i} {...ed(editing, `fine.${i}`, "long", "fine", i)}>{f}</p>)}
