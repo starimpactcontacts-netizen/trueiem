@@ -99,11 +99,7 @@ export const DEFAULT_DOC: Doc = {
       { label: "Contact", href: "mailto:hello@eveholm.com" },
     ],
     socialNote: "",
-    socials: [
-      { label: "Instagram", href: "#" },
-      { label: "TikTok", href: "#" },
-      { label: "X", href: "#" },
-    ],
+    socials: [],
     copy: "Eveholm © 2026",
   },
 };

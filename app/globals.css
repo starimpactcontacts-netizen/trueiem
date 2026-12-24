@@ -339,8 +339,6 @@ h2{font-size:clamp(30px,7.4vw,44px);font-weight:600;line-height:1.15;letter-spac
 .foot{display:flex;flex-direction:column;align-items:center;gap:13px;padding:44px 24px 40px;font-size:12px;color:#5c5e62;text-align:center}
 .foot a:hover{color:var(--ink)}
 .foot-pad{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
-.foot-soc{display:flex;gap:22px;margin-bottom:8px;color:var(--ink)}
-.foot-soc a{display:grid;place-items:center;width:28px;height:28px}
 /* sticky assist bar */
 .abar{position:fixed;left:0;right:0;bottom:0;z-index:90;display:flex;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid rgba(0,0,0,.06)}
 .abar-chat{flex:none;width:46px;height:44px;border-radius:6px;background:#f4f4f4;border:0;display:grid;place-items:center;color:var(--ink);cursor:pointer}

@@ -624,12 +624,6 @@ const Icon = {
   x: <svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" strokeWidth="1.4" /></svg>,
 };
 
-const SOCIAL: Record<string, React.ReactNode> = {
-  instagram: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="3.5" y="3.5" width="17" height="17" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.2" cy="6.8" r=".9" fill="currentColor" stroke="none" /></svg>,
-  tiktok: <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M16.6 3c.3 2.2 1.7 3.8 3.9 4v3a7.3 7.3 0 0 1-3.9-1.2v6.4A5.8 5.8 0 1 1 10.8 9.4v3.1a2.8 2.8 0 1 0 2.8 2.8V3z" /></svg>,
-  x: <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.3L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z" /></svg>,
-  youtube: <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor"><path d="M21.6 7.2a2.6 2.6 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.6 2.6 0 0 0 2.4 7.2 27 27 0 0 0 2 12a27 27 0 0 0 .4 4.8 2.6 2.6 0 0 0 1.8 1.8c1.6.4 7.8.4 7.8.4s6.2 0 7.8-.4a2.6 2.6 0 0 0 1.8-1.8A27 27 0 0 0 22 12a27 27 0 0 0-.4-4.8zM10 15V9l5.2 3z" /></svg>,
-};
 
 export default function Site({ doc, editing, onEdit, product, canBuy, thanks }: Props) {
   const [bar, setBar] = useState(true);
@@ -765,11 +759,6 @@ export default function Site({ doc, editing, onEdit, product, canBuy, thanks }: 
       {!editing && !product && !thanks && <AssistBar onChat={() => setChat(true)} cta="Shop Series 1" href="#shop" />}
 
       <footer className={`foot${!editing && !product && !thanks ? " foot-pad" : ""}`}>
-        <div className="foot-soc">
-          {doc.footer.socials.map((l, i) => (
-            <a key={i} href={l.href} target="_blank" rel="noreferrer" aria-label={l.label} {...ed(editing, `footer.socials.${i}`, "link", "footer.socials", i)}>{SOCIAL[l.label.toLowerCase()] || l.label}</a>
-          ))}
-        </div>
         <p {...ed(editing, "footer.copy", "text")}>{doc.footer.copy}</p>
         {doc.footer.links.map((l, i) => <a key={i} href={l.href} {...ed(editing, `footer.links.${i}`, "link", "footer.links", i)}>{l.label}</a>)}
       </footer>
