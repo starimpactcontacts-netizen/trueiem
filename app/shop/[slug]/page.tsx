@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Site from "../../Site";
-import { loadDoc, modelsOf } from "@/lib/content";
+import { loadDoc, modelsOf, priceCents } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 
@@ -21,5 +21,5 @@ export default async function ProductRoute({ params }: P) {
   const { slug } = await params;
   const doc = await loadDoc();
   if (!modelsOf(doc).some((x) => x.slug === slug)) notFound();
-  return <Site doc={doc} product={slug} />;
+  return <Site doc={doc} product={slug} canBuy={!!process.env.STRIPE_SECRET_KEY && !!priceCents(doc.shop.price)} />;
 }

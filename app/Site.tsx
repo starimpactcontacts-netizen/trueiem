@@ -7,7 +7,7 @@ import Logo from "./Logo";
 export type EditKind = "text" | "long" | "media" | "link";
 export type EditTarget = { p: string; t: EditKind; list?: string; i?: number };
 
-type Props = { doc: Doc; editing?: boolean; onEdit?: (t: EditTarget) => void; product?: string };
+type Props = { doc: Doc; editing?: boolean; onEdit?: (t: EditTarget) => void; product?: string; canBuy?: boolean; thanks?: { ref: string; email: string | null } };
 
 function ed(editing: boolean | undefined, p: string, t: EditKind, list?: string, i?: number) {
   if (!editing) return {};
@@ -384,7 +384,64 @@ function Acc({ title, children }: { title: string; children: React.ReactNode }) 
   );
 }
 
-function ProductPage({ doc, slug }: { doc: Doc; slug: string }) {
+function Buy({ slug, build, label }: { slug: string; build?: string; label: string }) {
+  const [age, setAge] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  async function go() {
+    if (!age) { setErr("Please confirm you are 18 or older."); return; }
+    setBusy(true); setErr("");
+    try {
+      const r = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug, build, adult: true }) });
+      const j = await r.json();
+      if (r.ok && j.url) { window.location.href = j.url; return; }
+      setErr(j.error || "Checkout is unavailable right now. Try again shortly.");
+    } catch { setErr("Checkout is unavailable right now. Try again shortly."); }
+    setBusy(false);
+  }
+  return (
+    <div className="buy">
+      <label className="age">
+        <input type="checkbox" checked={age} onChange={(e) => { setAge(e.target.checked); setErr(""); }} />
+        <span>I confirm I am 18 or older</span>
+      </label>
+      <button type="button" className="pdp-btn" onClick={go} disabled={busy}>{busy ? "Opening secure checkout…" : label}</button>
+      {err && <p className="wl-err">{err}</p>}
+      <p className="pdp-note">Secure checkout by Stripe.</p>
+    </div>
+  );
+}
+
+function Privacy({ billing }: { billing: string }) {
+  const items = [
+    { t: "Discreet billing", b: `Your card statement shows only ${billing}. Nothing about the product.` },
+    { t: "Plain packaging", b: "One unmarked, reinforced box with no logos, product names or pictures on the outside." },
+    { t: "Quiet emails", b: "Receipts and shipping emails list only the model name and your order number." },
+    { t: "Your data stays yours", b: "We never sell or share your details. Card payments are handled by Stripe, so we never see your card number." },
+  ];
+  return (
+    <div className="priv">
+      <h2>Private from start to finish</h2>
+      <ul>
+        {items.map((x) => <li key={x.t}><p className="priv-t">{x.t}</p><p className="priv-b">{x.b}</p></li>)}
+      </ul>
+    </div>
+  );
+}
+
+function Thanks({ doc, t }: { doc: Doc; t: { ref: string; email: string | null } }) {
+  return (
+    <section className="thanks">
+      <h1>Thank you. Your order is in.</h1>
+      <p className="thanks-ref">Order {t.ref}</p>
+      <p>{t.email ? `A receipt is on its way to ${t.email}.` : "A receipt is on its way to your email."} We email you again with tracking as soon as your order ships.</p>
+      <p>Your card statement shows only {doc.shop.billingName || "EVEHOLM"}, and your order arrives in one plain, unmarked box.</p>
+      <a href="/" className="pdp-btn thanks-btn">Continue browsing</a>
+    </section>
+  );
+}
+
+function ProductPage({ doc, slug, canBuy }: { doc: Doc; slug: string; canBuy?: boolean }) {
   const models = modelsOf(doc);
   const m = models.find((x) => x.slug === slug) || models[0];
   const p = doc.products?.[m.slug];
@@ -441,13 +498,20 @@ function ProductPage({ doc, slug }: { doc: Doc; slug: string }) {
           </div>
         )}
         <div className="pdp-cta" ref={cta} id="buy">
-          <Waitlist key={m.slug} label={`${s.cta} ${m.short}`} source={m.slug} block />
-          <p className="pdp-note">{s.note.replace(/^pick your model and join the waitlist\.\s*/i, "")}</p>
+          {canBuy
+            ? <Buy slug={m.slug} build={p?.builds?.[build]?.name} label={`Buy now${s.price ? ` · ${s.price}` : ""}`} />
+            : <>
+                <Waitlist key={m.slug} label={`${s.cta} ${m.short}`} source={m.slug} block />
+                <p className="pdp-note">{s.note.replace(/^pick your model and join the waitlist\.\s*/i, "")}</p>
+              </>}
         </div>
+        <Privacy billing={s.billingName || "EVEHOLM"} />
         <div className="accs">
           <Acc title="Shipping and delivery">
             <p>Ships discreetly in one unmarked, reinforced parcel.{delivery && /\d/.test(delivery) ? ` Parcel size ${delivery.replace(/^.*?(\d)/, "$1")}.` : ""}</p>
-            <p>Orders are not open yet. Join the waitlist to hear first when they open, along with shipping times and costs for your country.</p>
+            {canBuy
+              ? <p>Shipping options and costs for your country are shown at checkout. You get an email with tracking as soon as your order ships.</p>
+              : <p>Orders are not open yet. Join the waitlist to hear first when they open, along with shipping times and costs for your country.</p>}
           </Acc>
           {p && (
             <Acc title="Details">
@@ -485,7 +549,7 @@ function ProductPage({ doc, slug }: { doc: Doc; slug: string }) {
         )}
       </div>
       <div className={`pdp-stick${stick ? " on" : ""}`} aria-hidden={!stick}>
-        <a href="#buy" className="pdp-btn" tabIndex={stick ? 0 : -1}>{`${s.cta} ${m.short}`}</a>
+        <a href="#buy" className="pdp-btn" tabIndex={stick ? 0 : -1}>{canBuy ? `Buy now${s.price ? ` · ${s.price}` : ""}` : `${s.cta} ${m.short}`}</a>
       </div>
     </section>
   );
@@ -499,7 +563,7 @@ const Icon = {
   x: <svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" strokeWidth="1.4" /></svg>,
 };
 
-export default function Site({ doc, editing, onEdit, product }: Props) {
+export default function Site({ doc, editing, onEdit, product, canBuy, thanks }: Props) {
   const [bar, setBar] = useState(true);
   const [menu, setMenu] = useState(false);
   const [solid, setSolid] = useState(false);
@@ -582,7 +646,7 @@ export default function Site({ doc, editing, onEdit, product }: Props) {
       )}
 
       <main>
-        {product ? <ProductPage doc={doc} slug={product} /> : <>
+        {thanks ? <Thanks doc={doc} t={thanks} /> : product ? <ProductPage doc={doc} slug={product} canBuy={canBuy} /> : <>
         <section className="hero">
           {doc.hero.clips?.length ? (
             <div className="hero-m" {...ed(editing, `hero.clips.${reelIdx}`, "media", "hero.clips", reelIdx)}>
