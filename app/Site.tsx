@@ -5,7 +5,7 @@ import Waitlist from "./Waitlist";
 import Track from "./Track";
 import Assist, { AssistBar } from "./Assist";
 import Cookies from "./Cookies";
-import { Price, RegionPop, RegionLink, useQuote, useRegion, fmt } from "./Region";
+import { Price, KlarnaBar, RegionPop, RegionLink, useQuote, useRegion, fmt } from "./Region";
 import { track as trackEvent } from "@/lib/track";
 import { useActionState } from "react";
 import { cryptoOrder, type CryptoResult } from "./actions";
@@ -243,6 +243,7 @@ function Shop({ doc, editing }: { doc: Doc; editing?: boolean }) {
             : <a key={x.name} className="tile" href={`/shop/${x.slug}`}>{inner}</a>;
         })}
       </div>
+      {!editing && s.price && <KlarnaBar />}
       {editing && (
       <div className="shop-buy">
         <p className="shop-sel">{m.name}</p>

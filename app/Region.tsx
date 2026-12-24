@@ -89,6 +89,13 @@ export function Price({ usd, className, size = 15, klarna }: { usd: string; clas
   return <p className={className}>{local}</p>;
 }
 
+// One shared Klarna line under the model cards, for countries whose warning is too long for each card.
+export function KlarnaBar() {
+  const q = useQuote();
+  if (!q?.klarna || !q.pk || !q.amount || !LONG.has(q.country)) return null;
+  return <div className="kl-bar"><KlarnaMsg q={q} size={15} /></div>;
+}
+
 // "Confirm your location" prompt, shown once to shoppers from a region with its own currency.
 export function RegionPop({ raised }: { raised?: boolean }) {
   const [det, setDet] = useState<string | null>(null);
