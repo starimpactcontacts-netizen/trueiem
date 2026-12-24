@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Site from "../../Site";
 import { loadDoc, modelsOf, priceCents } from "@/lib/content";
+import { ldJson, productLd } from "@/lib/agent";
 
 export const dynamic = "force-dynamic";
 
@@ -14,12 +15,17 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   if (!m) return {};
   const p = doc.products?.[slug];
   const img = m.photos.find((x) => x?.kind === "image")?.url;
-  return { title: `${m.name} | ${doc.brand}`, description: p?.summary, openGraph: img ? { images: [img] } : undefined };
+  return { title: `${m.name} | ${doc.brand}`, description: p?.summary, alternates: { canonical: `/shop/${slug}`, types: { "text/plain": "/llms.txt" } }, openGraph: img ? { images: [img] } : undefined };
 }
 
 export default async function ProductRoute({ params }: P) {
   const { slug } = await params;
   const doc = await loadDoc();
   if (!modelsOf(doc).some((x) => x.slug === slug)) notFound();
-  return <Site doc={doc} product={slug} canBuy={!!priceCents(doc.shop.price)} />;
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(productLd(doc, slug)) }} />
+      <Site doc={doc} product={slug} canBuy={!!priceCents(doc.shop.price)} />
+    </>
+  );
 }

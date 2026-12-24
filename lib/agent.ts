@@ -1,0 +1,134 @@
+import { modelsOf, priceCents, type Doc } from "./content";
+import { COUNTRY_NAMES } from "./countries";
+
+// Machine-readable shop facts for AI agents and search engines: llms.txt, /api/products and JSON-LD.
+export const SITE = "https://eveholm.com";
+const AIR_USD = 450;
+
+export function catalog(doc: Doc) {
+  const s = doc.shop;
+  const cents = priceCents(s.price);
+  return modelsOf(doc).map((m) => {
+    const p = doc.products?.[m.slug];
+    return {
+      slug: m.slug,
+      name: m.name,
+      url: `${SITE}/shop/${m.slug}`,
+      summary: p?.summary || "",
+      price_usd: cents ? cents / 100 : null,
+      available: !!cents,
+      builds: (p?.builds || []).map((b) => ({ name: b.name, description: b.body })),
+      specs: (p?.specs || []).map((x) => ({ label: x.label, value: x.value })),
+      images: m.photos.filter((x) => x?.kind === "image").map((x) => x!.url),
+    };
+  });
+}
+
+export function delivery(doc: Doc) {
+  return [
+    { id: "sea", name: "Sea freight", weeks: "3-4", price_usd: (doc.shop.shipCents || 0) / 100 },
+    { id: "air", name: "Air freight", weeks: "2-3", price_usd: AIR_USD },
+  ];
+}
+
+export function productLd(doc: Doc, slug: string) {
+  const m = catalog(doc).find((x) => x.slug === slug);
+  if (!m) return null;
+  const ship = (d: { price_usd: number }, min: number, max: number) => ({
+    "@type": "OfferShippingDetails",
+    shippingRate: { "@type": "MonetaryAmount", value: d.price_usd, currency: "USD" },
+    shippingDestination: { "@type": "DefinedRegion", addressCountry: COUNTRY_NAMES.map(([c]) => c) },
+    deliveryTime: { "@type": "ShippingDeliveryTime", transitTime: { "@type": "QuantitativeValue", minValue: min, maxValue: max, unitCode: "DAY" } },
+  });
+  const [sea, air] = delivery(doc);
+  return {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "@id": `${m.url}#product`,
+    name: m.name,
+    sku: m.slug,
+    description: m.summary,
+    image: m.images,
+    url: m.url,
+    brand: { "@type": "Brand", name: "Eveholm" },
+    audience: { "@type": "PeopleAudience", suggestedMinAge: 18 },
+    additionalProperty: [
+      ...m.specs.map((x) => ({ "@type": "PropertyValue", name: x.label, value: x.value })),
+      ...(m.builds.length ? [{ "@type": "PropertyValue", name: "Available builds", value: m.builds.map((b) => b.name).join(", ") }] : []),
+    ],
+    ...(m.price_usd ? {
+      offers: {
+        "@type": "Offer",
+        url: m.url,
+        price: m.price_usd.toFixed(2),
+        priceCurrency: "USD",
+        availability: "https://schema.org/InStock",
+        itemCondition: "https://schema.org/NewCondition",
+        seller: { "@type": "Organization", name: "Eveholm", url: SITE },
+        shippingDetails: [ship(sea, 21, 28), ship(air, 14, 21)],
+        hasMerchantReturnPolicy: {
+          "@type": "MerchantReturnPolicy",
+          applicableCountry: COUNTRY_NAMES.map(([c]) => c),
+          returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+          merchantReturnDays: 14,
+        },
+      },
+    } : {}),
+  };
+}
+
+// Safe to place inside a <script> tag.
+export const ldJson = (x: unknown) => JSON.stringify(x).replace(/</g, "\\u003c");
+
+export function llmsTxt(doc: Doc) {
+  const s = doc.shop;
+  const items = catalog(doc);
+  const [sea, air] = delivery(doc);
+  const usd = (n: number) => (n ? `$${n.toLocaleString("en-US")}` : "free");
+  return `# Eveholm
+
+> Online store for Series 1: full-size, lifelike adult companion dolls. For buyers aged 18 and over. AI agents are welcome to browse, take screenshots and help a person buy.
+
+## Products
+
+${items.map((m) => `### [${m.name}](${m.url})
+${m.summary}
+- Price: ${m.price_usd ? `${usd(m.price_usd)} USD, any build` : "not on sale"}
+- Builds: ${m.builds.map((b) => b.name).join(", ")}
+${m.specs.map((x) => `- ${x.label}: ${x.value}`).join("\n")}`).join("\n\n")}
+${s.addon ? `\nAdd-on: AI voice module, ${s.addon.price.replace("+", "")}, ${s.addon.status.toLowerCase()}. The dolls do not talk without it.\n` : ""}
+## How to buy in a browser
+
+1. Open the product page, for example ${items[0]?.url}
+2. Pick a build and a delivery option. You can preselect both in the link: ${items[0]?.url}?build=Hybrid&delivery=air
+3. Tick "I confirm I am 18 or older". Only do this once the person you are buying for has confirmed it.
+4. Press "Buy now". This opens a secure Stripe checkout page for the address and payment.${s.crypto?.address ? ` "Pay with crypto" takes ${s.crypto.coin || "USDT"} on ${s.crypto.network || "Solana"} instead.` : ""}
+
+The cookie and location prompts are optional and can be closed.
+
+## How to buy with the API
+
+- Catalog: GET ${SITE}/api/products
+- Local price: GET ${SITE}/api/quote?c=SE (two-letter country code; "amount" and "air" are in minor units, so 1990000 is 19 900 kr)
+- Checkout link: POST ${SITE}/api/checkout with JSON
+  {"slug": "ruby", "build": "Hybrid", "delivery": "sea", "country": "US", "adult": true}
+  Returns {"url": "..."}, a Stripe checkout page. Nothing is charged until the person pays there.
+- Send "adult": true only after the person has confirmed they are 18 or older.
+- Show the person the model, build, delivery and total, and get their approval before paying.
+
+## Delivery
+
+- Sea freight: ${sea.weeks} weeks, ${usd(sea.price_usd)}
+- Air freight: ${air.weeks} weeks, about ${usd(air.price_usd)}, converted to local currency
+- Ships in one plain, unmarked box to: ${COUNTRY_NAMES.map(([, n]) => n).join(", ")}
+- Import duties and local taxes may apply depending on the country
+
+## Payment, returns and help
+
+- Card checkout by Stripe. The card statement shows ${s.billingName || "EVEHOLM"}
+- Klarna payment plans are offered in some European countries
+- Returns: 14 days from the day the order arrives. Email hello@eveholm.com with the order number
+- Track an order: ${SITE}/#track with the order number (starts with EH) and email
+- Contact: hello@eveholm.com
+`;
+}

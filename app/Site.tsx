@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { modelsOf, type Doc, type Media, type Product } from "@/lib/content";
+import { COUNTRY_NAMES } from "@/lib/countries";
 import Waitlist from "./Waitlist";
 import Track from "./Track";
 import Assist, { AssistBar } from "./Assist";
@@ -387,7 +388,7 @@ function Acc({ title, children }: { title: string; children: React.ReactNode }) 
         <span>{title}</span>
         <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden><path d="M1 7h12" stroke="currentColor" strokeWidth="1.3" />{!open && <path d="M7 1v12" stroke="currentColor" strokeWidth="1.3" />}</svg>
       </button>
-      {open && <div className="acc-b">{children}</div>}
+      <div className="acc-b" hidden={!open}>{children}</div>
     </div>
   );
 }
@@ -422,7 +423,7 @@ function Buy({ slug, build, label, delivery, crypto }: { slug: string; build?: s
         <button type="button" className="pdp-btn pdp-btn2" onClick={() => go(true)} disabled={!!busy}>{busy === "plan" ? "Opening Klarna…" : `Payment plan · from ${money(quote, delivery === "air" ? Math.round((quote.month * (quote.amount + (quote.air || 0))) / quote.amount) : quote.month)}/mo`}</button>
       )}
       <button type="button" className="pdp-btn" onClick={() => go(false)} disabled={!!busy}>{busy === "buy" ? "Opening secure checkout…" : label}</button>
-      {err && <p className="wl-err">{err}</p>}
+      {err && <p className="wl-err" role="alert">{err}</p>}
       {crypto?.address && !payCrypto && (
         <button type="button" className="pdp-btn pdp-btn2" onClick={() => { if (!age) { setErr("Please confirm you are 18 or older."); return; } setErr(""); setPayCrypto(true); trackEvent("crypto_start", { model: slug, build }); }}>Pay with crypto ({crypto.coin || "USDT"})</button>
       )}
@@ -431,8 +432,6 @@ function Buy({ slug, build, label, delivery, crypto }: { slug: string; build?: s
     </div>
   );
 }
-
-const COUNTRY_NAMES: [string, string][] = [["US", "United States"], ["CA", "Canada"], ["GB", "United Kingdom"], ["IE", "Ireland"], ["AU", "Australia"], ["NZ", "New Zealand"], ["DE", "Germany"], ["FR", "France"], ["NL", "Netherlands"], ["BE", "Belgium"], ["LU", "Luxembourg"], ["AT", "Austria"], ["CH", "Switzerland"], ["NO", "Norway"], ["SE", "Sweden"], ["DK", "Denmark"], ["FI", "Finland"], ["ES", "Spain"], ["PT", "Portugal"], ["IT", "Italy"], ["PL", "Poland"], ["CZ", "Czechia"], ["GR", "Greece"], ["RO", "Romania"], ["HU", "Hungary"], ["BG", "Bulgaria"], ["HR", "Croatia"], ["SK", "Slovakia"], ["SI", "Slovenia"], ["LT", "Lithuania"], ["LV", "Latvia"], ["EE", "Estonia"], ["CY", "Cyprus"], ["MT", "Malta"]];
 
 function Copy({ text }: { text: string }) {
   const [done, setDone] = useState(false);
@@ -462,18 +461,18 @@ function CryptoPay({ slug, build, delivery, coin }: { slug: string; build?: stri
       <input type="hidden" name="delivery" value={delivery} />
       <input type="hidden" name="adult" value="yes" />
       <p className="cpay-h">Shipping details</p>
-      <input name="email" type="email" required placeholder="Email" autoComplete="email" />
-      <input name="name" required placeholder="Full name" autoComplete="name" />
-      <input name="phone" type="tel" placeholder="Phone (for the courier)" autoComplete="tel" />
-      <input name="line1" required placeholder="Address" autoComplete="address-line1" />
-      <input name="line2" placeholder="Apartment, suite (optional)" autoComplete="address-line2" />
+      <input name="email" type="email" required placeholder="Email" aria-label="Email" autoComplete="email" />
+      <input name="name" required placeholder="Full name" aria-label="Full name" autoComplete="name" />
+      <input name="phone" type="tel" placeholder="Phone (for the courier)" aria-label="Phone (for the courier)" autoComplete="tel" />
+      <input name="line1" required placeholder="Address" aria-label="Address" autoComplete="address-line1" />
+      <input name="line2" placeholder="Apartment, suite (optional)" aria-label="Apartment, suite (optional)" autoComplete="address-line2" />
       <div className="cform-2">
-        <input name="city" required placeholder="City" autoComplete="address-level2" />
-        <input name="postal_code" required placeholder="Postal code" autoComplete="postal-code" />
+        <input name="city" required placeholder="City" aria-label="City" autoComplete="address-level2" />
+        <input name="postal_code" required placeholder="Postal code" aria-label="Postal code" autoComplete="postal-code" />
       </div>
       <div className="cform-2">
-        <input name="state" placeholder="State / region" autoComplete="address-level1" />
-        <select name="country" required defaultValue="" autoComplete="country">
+        <input name="state" placeholder="State / region" aria-label="State / region" autoComplete="address-level1" />
+        <select name="country" aria-label="Country" required defaultValue="" autoComplete="country">
           <option value="" disabled>Country</option>
           {COUNTRY_NAMES.map(([c, n]) => <option key={c} value={c}>{n}</option>)}
         </select>
@@ -528,6 +527,14 @@ function ProductPage({ doc, slug, canBuy }: { doc: Doc; slug: string; canBuy?: b
   const [ship, setShip] = useState<"sea" | "air">("sea");
   const airPrice = quote?.air ? money(quote, quote.air) : "$450";
   const total = ship === "air" && quote?.amount ? money(quote, quote.amount + (quote.air || 0)) : fmt(quote, s.price);
+  // Links can preselect options: /shop/ruby?build=Hybrid&delivery=air
+  useEffect(() => {
+    const q = new URLSearchParams(location.search);
+    const b = (p?.builds || []).findIndex((x) => x.name.toLowerCase() === (q.get("build") || "").trim().toLowerCase());
+    if (b >= 0) setBuild(b);
+    if (q.get("delivery") === "air") setShip("air");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [stick, setStick] = useState(false);
   useEffect(() => {
     const el = cta.current;
@@ -729,7 +736,8 @@ export default function Site({ doc, editing, onEdit, product, canBuy, thanks }: 
     return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); };
   }, []);
   useEffect(() => {
-    if (editing || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+    // Automated browsers (AI agents) skip the scroll reveal, so full-page screenshots show everything.
+    if (editing || navigator.webdriver || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
     const sel = ".feat-head .body, .rail, .thumbs, .pname, .feat .center, .grid .tile, .shop-buy, .why .faces, .why-i, .demo-row figure, .specs dl .spec, .specs .center, .fine p, .foot-links a, .foot-social, .accs, .pdp-about, .pdp-more .tile";
     const vh = window.innerHeight;
     const els = Array.from(document.querySelectorAll<HTMLElement>(sel)).filter((el) => el.getBoundingClientRect().top > vh * 0.92);
