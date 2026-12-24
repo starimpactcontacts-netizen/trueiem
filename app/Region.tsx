@@ -48,7 +48,7 @@ export function fmt(q: Quote | null, usd?: string) {
   if (!q || !q.amount || q.currency === "usd") return usd || "";
   return money(q, q.amount);
 }
-function money(q: Quote, minor: number) {
+export function money(q: Quote, minor: number) {
   return new Intl.NumberFormat(REGIONS[q.country]?.locale || "en", { style: "currency", currency: q.currency.toUpperCase(), maximumFractionDigits: 0 }).format(Math.ceil(minor / 100));
 }
 

@@ -5,7 +5,7 @@ import Waitlist from "./Waitlist";
 import Track from "./Track";
 import Assist, { AssistBar } from "./Assist";
 import Cookies from "./Cookies";
-import { Price, RegionPop, RegionLink, useQuote, useRegion, fmt } from "./Region";
+import { Price, RegionPop, RegionLink, useQuote, useRegion, fmt, money } from "./Region";
 import { track as trackEvent } from "@/lib/track";
 import { useActionState } from "react";
 import { cryptoOrder, type CryptoResult } from "./actions";
@@ -393,21 +393,23 @@ function Acc({ title, children }: { title: string; children: React.ReactNode }) 
 
 function Buy({ slug, build, label, crypto }: { slug: string; build?: string; label: string; crypto?: { address: string; network?: string; coin?: string } }) {
   const region = useRegion();
+  const quote = useQuote();
   const [payCrypto, setPayCrypto] = useState(false);
   const [age, setAge] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<"" | "plan" | "buy">("");
   const [err, setErr] = useState("");
-  async function go() {
+  // plan: straight to Klarna, in the currency Klarna works in for this shopper.
+  async function go(plan: boolean) {
     if (!age) { setErr("Please confirm you are 18 or older."); return; }
-    setBusy(true); setErr("");
+    setBusy(plan ? "plan" : "buy"); setErr("");
     try {
-      trackEvent("buy_click", { model: slug, build });
-      const r = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug, build, adult: true, country: region }) });
+      trackEvent(plan ? "plan_click" : "buy_click", { model: slug, build });
+      const r = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug, build, adult: true, plan, country: (plan && quote?.home) || region }) });
       const j = await r.json();
       if (r.ok && j.url) { window.location.href = j.url; return; }
       setErr(j.error || "Checkout is unavailable right now. Try again shortly.");
     } catch { setErr("Checkout is unavailable right now. Try again shortly."); }
-    setBusy(false);
+    setBusy("");
   }
   return (
     <div className="buy">
@@ -415,7 +417,10 @@ function Buy({ slug, build, label, crypto }: { slug: string; build?: string; lab
         <input type="checkbox" checked={age} onChange={(e) => { setAge(e.target.checked); setErr(""); }} />
         <span>I confirm I am 18 or older</span>
       </label>
-      <button type="button" className="pdp-btn" onClick={go} disabled={busy}>{busy ? "Opening secure checkout…" : label}</button>
+      {!!quote?.month && (
+        <button type="button" className="pdp-btn pdp-btn2" onClick={() => go(true)} disabled={!!busy}>{busy === "plan" ? "Opening Klarna…" : `Payment plan · from ${money(quote, quote.month)}/mo`}</button>
+      )}
+      <button type="button" className="pdp-btn" onClick={() => go(false)} disabled={!!busy}>{busy === "buy" ? "Opening secure checkout…" : label}</button>
       {err && <p className="wl-err">{err}</p>}
       {crypto?.address && !payCrypto && (
         <button type="button" className="pdp-btn pdp-btn2" onClick={() => { if (!age) { setErr("Please confirm you are 18 or older."); return; } setErr(""); setPayCrypto(true); trackEvent("crypto_start", { model: slug, build }); }}>Pay with crypto ({crypto.coin || "USDT"})</button>
