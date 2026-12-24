@@ -69,7 +69,7 @@ function HeroOver({ doc, editing }: { doc: Doc; editing?: boolean }) {
     <div className="hero-o">
       <h2 {...ed(editing, "hero.over.title", "text")}>{o.title}</h2>
       <p className="hero-o-b" {...ed(editing, "hero.over.body", "long")}>{o.body}</p>
-      <div {...ed(editing, "hero.over.cta", "text")}><Waitlist label={o.cta} hero /></div>
+      <div {...ed(editing, "hero.over.cta", "text")}><Waitlist label={o.cta} hero href="/#shop" /></div>
       <p className="hero-o-n" {...ed(editing, "hero.over.note", "text")}>{o.note}</p>
     </div>
   );
@@ -175,7 +175,7 @@ function Design({ doc, editing }: { doc: Doc; editing?: boolean }) {
         <p className="pname" {...ed(editing, `design.cards.${active}.name`, "text", "design.cards", active)}>{d.cards[active].name}</p>
       )}
       <div className="center" {...ed(editing, "design.cta", "text")}>
-        <Waitlist label={d.cta} />
+        <Waitlist label={d.cta} href="/#shop" />
       </div>
     </section>
   );
@@ -725,7 +725,7 @@ export default function Site({ doc, editing, onEdit, product, canBuy, thanks }: 
               ))}
             </p>
             <div className="center" {...ed(editing, "hero.cta", "text")}>
-              <Waitlist label={doc.hero.cta} />
+              <Waitlist label={doc.hero.cta} href="/#shop" />
             </div>
           </div>
         </section>

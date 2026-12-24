@@ -20,9 +20,9 @@ export type Doc = {
 };
 
 export const DEFAULT_DOC: Doc = {
-  announce: "Join the waitlist for first access to Eveholm Companion.",
+  announce: "Introducing the Eveholm AI Companion | Now available to order | Discreet billing and plain packaging",
   brand: "EVEHOLM",
-  hero: { media: null, title: "COMPANION", sub: "Coming soon", cta: "Join the Waitlist", over: { title: "Meet the Eveholm AI Companion", body: "Designed for real, everyday connection. Coming soon.", cta: "Join the Waitlist", note: "Free to join. Waitlist members hear first when orders open." } },
+  hero: { media: null, title: "COMPANION", sub: "Eveholm | Robotics", cta: "Shop now", over: { title: "Meet the Eveholm AI Companion", body: "Designed for real, everyday connection. Available now.", cta: "Shop now", note: "Discreet billing and plain packaging. Pay by card or USDT." } },
   sections: [
     {
       kicker: "Conversation",
@@ -51,12 +51,12 @@ export const DEFAULT_DOC: Doc = {
       { media: null, name: "Eveholm Companion - 02" },
       { media: null, name: "Eveholm Companion - 03" },
     ],
-    cta: "Join the Waitlist",
+    cta: "Shop now",
   },
   shop: {
     title: "Shop Series 1",
-    status: "Coming soon",
-    note: "Pick your model and join the waitlist. You hear first when orders open.",
+    status: "Available now",
+    note: "Pick your model to see builds, specs and checkout.",
     cta: "Join the Waitlist for",
   },
   why: {
@@ -65,7 +65,7 @@ export const DEFAULT_DOC: Doc = {
       { icon: "wave", title: "Real conversation", body: "Talk in your own words, the way you would with anyone." },
       { icon: "face", title: "Lifelike presence", body: "A humanlike face and form, not a screen or a metal machine." },
       { icon: "sliders", title: "Make it yours", body: "Choose the model that suits you. More models are on the way." },
-      { icon: "bell", title: "First access", body: "Waitlist members hear first when orders open." },
+      { icon: "bell", title: "Discreet delivery", body: "Ships in one unmarked, reinforced parcel." },
     ],
   },
   demos: {
