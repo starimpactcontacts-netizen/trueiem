@@ -5,7 +5,15 @@ import { consent, track } from "@/lib/track";
 export default function Cookies({ raised }: { raised?: boolean }) {
   const [show, setShow] = useState(false);
   const [on, setOn] = useState(false);
-  useEffect(() => { if (consent() === null) { setShow(true); const t = setTimeout(() => setOn(true), 600); return () => clearTimeout(t); } }, []);
+  useEffect(() => {
+    if (consent() !== null) return;
+    let t: ReturnType<typeof setTimeout>;
+    // Waits for the location prompt (shown in the same spot) to be answered first.
+    const go = () => { if ((window as unknown as { __eveRg?: boolean }).__eveRg) return; setShow(true); t = setTimeout(() => setOn(true), 60); };
+    const first = setTimeout(go, 1500);
+    window.addEventListener("eve-region-done", go);
+    return () => { clearTimeout(first); clearTimeout(t); window.removeEventListener("eve-region-done", go); };
+  }, []);
   if (!show) return null;
   const pick = (v: "yes" | "no") => {
     try { localStorage.setItem("eve_consent", v); } catch {}

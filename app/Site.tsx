@@ -806,7 +806,7 @@ export default function Site({ doc, editing, onEdit, product, canBuy, thanks }: 
       <Track open={track} onClose={closeTrack} />
       <Assist open={chat} onClose={() => setChat(false)} />
       {!editing && <Cookies raised={!product && !thanks} />}
-      {!editing && <RegionPop />}
+      {!editing && <RegionPop raised={!product && !thanks} />}
       {!editing && !product && !thanks && <AssistBar onChat={() => setChat(true)} cta="Shop Series 1" href="#shop" />}
 
       <footer className={`foot${!editing && !product && !thanks ? " foot-pad" : ""}`}>

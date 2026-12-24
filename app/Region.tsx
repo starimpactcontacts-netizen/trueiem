@@ -87,26 +87,26 @@ export function Price({ usd, className, size = 15, klarna }: { usd: string; clas
 }
 
 // "Confirm your location" prompt, shown once to shoppers from a region with its own currency.
-export function RegionPop() {
+export function RegionPop({ raised }: { raised?: boolean }) {
   const [det, setDet] = useState<string | null>(null);
   const [on, setOn] = useState(false);
   const cur = useRegion();
   useEffect(() => {
-    const open = (d: string) => { setDet(d); setTimeout(() => setOn(true), 30); };
+    const open = (d: string) => { (window as unknown as { __eveRg?: boolean }).__eveRg = true; setDet(d); setTimeout(() => setOn(true), 30); };
     const h = () => getQuote().then((q) => open(q.detected && REGIONS[q.detected] ? q.detected : "US"));
     window.addEventListener("eve-region", h);
     if (!saved()) getQuote().then((q) => {
       const d = q.detected && REGIONS[q.detected] ? q.detected : "US";
-      if (LOCAL.has(d)) setTimeout(() => open(d), 900); else setRegion(d);
+      if (LOCAL.has(d)) open(d); else setRegion(d);
     });
     return () => window.removeEventListener("eve-region", h);
   }, []);
   if (!det) return null;
-  const close = () => { setOn(false); setTimeout(() => setDet(null), 350); };
+  const close = () => { setOn(false); setTimeout(() => { setDet(null); (window as unknown as { __eveRg?: boolean }).__eveRg = false; window.dispatchEvent(new Event("eve-region-done")); }, 350); };
   const pick = (r: string) => { setRegion(r); close(); };
   const opts = det === "US" ? ["US"] : ["US", det];
   return (
-    <div className={`rg${on ? " in" : ""}`} role="dialog" aria-label="Confirm your location">
+    <div className={`rg${on ? " in" : ""}${raised ? " up" : ""}`} role="dialog" aria-label="Confirm your location">
       <button type="button" className="rg-x" onClick={() => { if (!saved()) setRegion(cur); close(); }} aria-label="Close">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M6 6l12 12M18 6L6 18" /></svg>
       </button>
