@@ -12,7 +12,7 @@ export const REGIONS: Record<string, { name: string; locale: string }> = {
 };
 const LOCAL = new Set(["GB", "IE", "DE", "FR", "NL", "BE", "LU", "AT", "CH", "NO", "SE", "DK", "FI", "ES", "PT", "IT", "PL", "CZ"]);
 
-export type Quote = { currency: string; amount: number; klarna: boolean; pk: string; country: string; detected?: string };
+export type Quote = { currency: string; amount: number; klarna: boolean; pk: string; country: string; detected?: string; monthly?: string };
 
 let region: string | null = null;
 const subs = new Set<(r: string) => void>();
@@ -74,26 +74,32 @@ function KlarnaMsg({ q, size }: { q: Quote; size: number }) {
 }
 
 // Price tag: in Klarna regions the monthly price leads and the full local price follows.
-// Countries whose required credit warning is too long for the small model cards.
-const LONG = new Set<string>(["SE"]);
+// "As low as €60 / month" -> "From €60/mo"; "3 interest-free payments of £496.67" -> "3 × £496.67".
+function short(m: string) {
+  const a = m.match(/as low as\s+(.+?)\s*\/\s*month/i);
+  if (a) return `From ${a[1].replace(/^(\d[\d\s,.]*)(kr)$/i, "$1 $2")}/mo`;
+  const b = m.match(/^(\d+)\s+interest-free payments of\s+(.+)$/i);
+  if (b) return `${b[1]} × ${b[2]}`;
+  return m;
+}
 
 export function Price({ usd, className, size = 15, klarna }: { usd: string; className?: string; size?: number; klarna?: boolean | "tile" }) {
   const q = useQuote();
   const local = fmt(q, usd);
-  if (klarna && q && (klarna !== "tile" || !LONG.has(q.country)) && q.klarna && q.pk && q.amount) return (
+  // Cards: the monthly figure as plain text, full price under it. Klarna's terms show on the model page.
+  if (klarna === "tile" && q?.monthly) return (
+    <div className={`kl ${className || ""}`}>
+      <p className="kl-t">{short(q.monthly)}</p>
+      <p className="kl-p">{local}</p>
+    </div>
+  );
+  if (klarna === true && q && q.pk && q.amount) return (
     <div className={`kl ${className || ""}`}>
       <KlarnaMsg q={q} size={size} />
       <p className="kl-p">{local}</p>
     </div>
   );
   return <p className={className}>{local}</p>;
-}
-
-// One shared Klarna line under the model cards, for countries whose warning is too long for each card.
-export function KlarnaBar() {
-  const q = useQuote();
-  if (!q?.klarna || !q.pk || !q.amount || !LONG.has(q.country)) return null;
-  return <div className="kl-bar"><KlarnaMsg q={q} size={15} /></div>;
 }
 
 // "Confirm your location" prompt, shown once to shoppers from a region with its own currency.

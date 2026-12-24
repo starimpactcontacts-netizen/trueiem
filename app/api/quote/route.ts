@@ -11,7 +11,7 @@ export async function GET(req: Request) {
   try {
     const r = await fetch(`${BRIDGE}?quote=1&country=${encodeURIComponent(country)}`, { next: { revalidate: 3600 } });
     const j = await r.json();
-    return NextResponse.json({ currency: j.currency || "usd", amount: j.amount || 0, klarna: !!j.klarna, pk: j.pk || "", country, detected });
+    return NextResponse.json({ currency: j.currency || "usd", amount: j.amount || 0, klarna: !!j.klarna, pk: j.pk || "", monthly: typeof j.monthly === "string" ? j.monthly : "", country, detected });
   } catch {
     return NextResponse.json({ currency: "usd", amount: 0, klarna: false, pk: "", country, detected });
   }
