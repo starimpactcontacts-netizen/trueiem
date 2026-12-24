@@ -9,13 +9,13 @@ const COUNTRIES = ["US", "CA", "GB", "IE", "AU", "NZ", "DE", "FR", "NL", "BE", "
 
 export async function POST(req: Request) {
   const key = process.env.STRIPE_SECRET_KEY;
-  let body: { slug?: unknown; build?: unknown; adult?: unknown };
+  let body: { slug?: unknown; build?: unknown; adult?: unknown; country?: unknown };
   try { body = await req.json(); } catch { return NextResponse.json({ error: "Bad request." }, { status: 400 }); }
   if (body.adult !== true) return NextResponse.json({ error: "Please confirm you are 18 or older." }, { status: 400 });
   if (!key) {
     // No Stripe key on this project: checkout runs through the shared Stripe account's bridge.
     try {
-      const r = await fetch(BRIDGE, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug: body.slug, build: body.build, adult: true, country: req.headers.get("x-vercel-ip-country") || "" }), cache: "no-store" });
+      const r = await fetch(BRIDGE, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug: body.slug, build: body.build, adult: true, country: typeof body.country === "string" && /^[A-Z]{2}$/.test(body.country) ? body.country : req.headers.get("x-vercel-ip-country") || "" }), cache: "no-store" });
       const j = await r.json().catch(() => null);
       if (r.ok && j?.url) return NextResponse.json({ url: j.url });
       return NextResponse.json({ error: j?.error || "Checkout is unavailable right now. Try again shortly." }, { status: r.status === 400 ? 400 : 502 });

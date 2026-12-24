@@ -420,5 +420,16 @@ h2{font-size:clamp(30px,7.4vw,44px);font-weight:600;line-height:1.15;letter-spac
 .st-l p{font-size:12px;color:#6b6b6b;margin-bottom:4px}
 .st-l>div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:13px}
 .st-l span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.kl{display:flex;flex-direction:column;gap:6px}
+.kl{display:flex;flex-direction:column;gap:2px}
 .kl-m:empty{display:none}
+.kl .kl-p{color:#8a8a8e}
+/* region prompt */
+.rg{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:121;max-width:400px;padding:14px 16px;border-radius:12px;background:rgba(236,236,238,.86);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 8px 30px rgba(0,0,0,.12);color:var(--ink);opacity:0;transform:translateY(-12px);transition:opacity .4s ease,transform .45s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.rg.in{opacity:1;transform:none;pointer-events:auto}
+.rg-x{position:absolute;top:10px;right:10px;width:28px;height:28px;display:grid;place-items:center;border:0;background:none;color:var(--ink);cursor:pointer}
+.rg .ck-h{padding-right:28px}
+.rg-a{display:flex;gap:8px;margin-top:11px}
+.rg-a button{flex:1;height:32px;padding:0 12px;border-radius:6px;border:0;background:#fff;font-size:13px;font-weight:500;color:var(--ink);cursor:pointer}
+.rg-a button.on{background:#5c5c60;color:#fff}
+.foot-rg{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer}
+@media(min-width:760px){.rg{left:auto;right:24px;top:24px}}

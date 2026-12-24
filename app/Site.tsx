@@ -5,6 +5,7 @@ import Waitlist from "./Waitlist";
 import Track from "./Track";
 import Assist, { AssistBar } from "./Assist";
 import Cookies from "./Cookies";
+import { Price, RegionPop, RegionLink, useQuote, useRegion, fmt } from "./Region";
 import { track as trackEvent } from "@/lib/track";
 import { useActionState } from "react";
 import { cryptoOrder, type CryptoResult } from "./actions";
@@ -234,7 +235,7 @@ function Shop({ doc, editing }: { doc: Doc; editing?: boolean }) {
             <>
               <div className="tile-m">{x.photos[0]?.kind === "image" ? <img src={x.photos[0].url} alt={x.name} /> : x.photos[0]?.kind === "video" ? <video src={x.photos[0].url} muted playsInline /> : null}</div>
               <p className="tile-n">{x.name}</p>
-              <p className="tile-p" {...ed(editing, s.price ? "shop.price" : "shop.status", "text")}>{s.price || s.status}</p>
+              {editing || !s.price ? <p className="tile-p" {...ed(editing, s.price ? "shop.price" : "shop.status", "text")}>{s.price || s.status}</p> : <Price usd={s.price} className="tile-p" size={13} />}
             </>
           );
           return editing
@@ -391,6 +392,7 @@ function Acc({ title, children }: { title: string; children: React.ReactNode }) 
 }
 
 function Buy({ slug, build, label, crypto }: { slug: string; build?: string; label: string; crypto?: { address: string; network?: string; coin?: string } }) {
+  const region = useRegion();
   const [payCrypto, setPayCrypto] = useState(false);
   const [age, setAge] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -400,7 +402,7 @@ function Buy({ slug, build, label, crypto }: { slug: string; build?: string; lab
     setBusy(true); setErr("");
     try {
       trackEvent("buy_click", { model: slug, build });
-      const r = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug, build, adult: true }) });
+      const r = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug, build, adult: true, country: region }) });
       const j = await r.json();
       if (r.ok && j.url) { window.location.href = j.url; return; }
       setErr(j.error || "Checkout is unavailable right now. Try again shortly.");
@@ -419,44 +421,7 @@ function Buy({ slug, build, label, crypto }: { slug: string; build?: string; lab
         <button type="button" className="pdp-btn pdp-btn2" onClick={() => { if (!age) { setErr("Please confirm you are 18 or older."); return; } setErr(""); setPayCrypto(true); trackEvent("crypto_start", { model: slug, build }); }}>Pay with crypto ({crypto.coin || "USDT"})</button>
       )}
       {payCrypto && crypto?.address && <CryptoPay slug={slug} build={build} coin={crypto.coin || "USDT"} />}
-      <Klarna />
       <p className="pdp-note">Secure card checkout by Stripe{crypto?.address ? `, or pay with ${crypto.coin || "USDT"} for full privacy` : ""}.</p>
-    </div>
-  );
-}
-
-type Quote = { currency: string; amount: number; klarna: boolean; pk: string; country: string };
-type StripeJs = { elements: (o?: object) => { create: (t: string, o: object) => { mount: (el: HTMLElement) => void; destroy: () => void } } };
-
-// Official Stripe/Klarna monthly-payment line, in the shopper's currency. Renders nothing where Klarna isn't offered.
-function Klarna() {
-  const [q, setQ] = useState<Quote | null>(null);
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => { fetch("/api/quote").then((r) => r.json()).then(setQ).catch(() => {}); }, []);
-  useEffect(() => {
-    if (!q?.klarna || !q.pk || !q.amount || !box.current) return;
-    let el: { destroy: () => void } | null = null;
-    const mount = () => {
-      const S = (window as unknown as { Stripe?: (pk: string, o?: object) => StripeJs }).Stripe;
-      if (!S || !box.current) return;
-      const m = S(q.pk, { locale: "en" }).elements({ appearance: { variables: { fontFamily: "Inter, system-ui, sans-serif", fontSizeBase: "14px", colorText: "#6b6b6b" } } })
-        .create("paymentMethodMessaging", { amount: q.amount, currency: q.currency.toUpperCase(), countryCode: q.country, paymentMethodTypes: ["klarna"] });
-      m.mount(box.current); el = m;
-    };
-    if ((window as unknown as { Stripe?: unknown }).Stripe) mount();
-    else {
-      let s = document.querySelector<HTMLScriptElement>("script[data-stripe]");
-      if (!s) { s = document.createElement("script"); s.src = "https://js.stripe.com/v3/"; s.async = true; s.dataset.stripe = "1"; document.head.appendChild(s); }
-      s.addEventListener("load", mount, { once: true });
-    }
-    return () => { el?.destroy(); };
-  }, [q]);
-  if (!q || q.currency === "usd" || !q.amount) return null;
-  const local = new Intl.NumberFormat("en", { style: "currency", currency: q.currency.toUpperCase(), maximumFractionDigits: 0 }).format(q.amount / 100);
-  return (
-    <div className="kl">
-      {q.klarna && <div ref={box} className="kl-m" />}
-      <p className="pdp-note">Charged in {q.currency.toUpperCase()} at checkout: {local}.</p>
     </div>
   );
 }
@@ -552,6 +517,7 @@ function ProductPage({ doc, slug, canBuy }: { doc: Doc; slug: string; canBuy?: b
   const active = useActive(rail);
   const [build, setBuild] = useState(0);
   const cta = useRef<HTMLDivElement>(null);
+  const quote = useQuote();
   const [stick, setStick] = useState(false);
   useEffect(() => {
     const el = cta.current;
@@ -579,7 +545,7 @@ function ProductPage({ doc, slug, canBuy }: { doc: Doc; slug: string; canBuy?: b
         <div className="pdp-top">
           <div>
             <h1 className="pdp-n">{m.name}</h1>
-            <p className="pdp-p">{s.price || s.status}</p>
+            {s.price ? <Price usd={s.price} className="pdp-p" size={16} klarna /> : <p className="pdp-p">{s.status}</p>}
           </div>
           {p?.builds?.length ? <p className="pdp-b">{p.builds[build]?.name}</p> : null}
         </div>
@@ -601,7 +567,7 @@ function ProductPage({ doc, slug, canBuy }: { doc: Doc; slug: string; canBuy?: b
         )}
         <div className="pdp-cta" ref={cta} id="buy">
           {canBuy
-            ? <Buy slug={m.slug} build={p?.builds?.[build]?.name} label={`Buy now${s.price ? ` · ${s.price}` : ""}`} crypto={s.crypto} />
+            ? <Buy slug={m.slug} build={p?.builds?.[build]?.name} label={`Buy now${s.price ? ` · ${fmt(quote, s.price)}` : ""}`} crypto={s.crypto} />
             : <>
                 <Waitlist key={m.slug} label={`${s.cta} ${m.short}`} source={m.slug} block />
                 <p className="pdp-note">{s.note.replace(/^pick your model and join the waitlist\.\s*/i, "")}</p>
@@ -643,7 +609,7 @@ function ProductPage({ doc, slug, canBuy }: { doc: Doc; slug: string; canBuy?: b
                 <a key={x.slug} className="tile" href={`/shop/${x.slug}`}>
                   <div className="tile-m">{x.photos[0]?.kind === "image" ? <img src={x.photos[0].url} alt={x.name} /> : null}</div>
                   <p className="tile-n">{x.name}</p>
-                  <p className="tile-p">{s.price || s.status}</p>
+                  {s.price ? <Price usd={s.price} className="tile-p" size={13} /> : <p className="tile-p">{s.status}</p>}
                 </a>
               ))}
             </div>
@@ -651,7 +617,7 @@ function ProductPage({ doc, slug, canBuy }: { doc: Doc; slug: string; canBuy?: b
         )}
       </div>
       <div className={`pdp-stick${stick ? " on" : ""}`} aria-hidden={!stick}>
-        <a href="#buy" className="pdp-btn" tabIndex={stick ? 0 : -1}>{canBuy ? `Buy now${s.price ? ` · ${s.price}` : ""}` : `${s.cta} ${m.short}`}</a>
+        <a href="#buy" className="pdp-btn" tabIndex={stick ? 0 : -1}>{canBuy ? `Buy now${s.price ? ` · ${fmt(quote, s.price)}` : ""}` : `${s.cta} ${m.short}`}</a>
       </div>
     </section>
   );
@@ -840,11 +806,13 @@ export default function Site({ doc, editing, onEdit, product, canBuy, thanks }: 
       <Track open={track} onClose={closeTrack} />
       <Assist open={chat} onClose={() => setChat(false)} />
       {!editing && <Cookies raised={!product && !thanks} />}
+      {!editing && <RegionPop />}
       {!editing && !product && !thanks && <AssistBar onChat={() => setChat(true)} cta="Shop Series 1" href="#shop" />}
 
       <footer className={`foot${!editing && !product && !thanks ? " foot-pad" : ""}`}>
         <p {...ed(editing, "footer.copy", "text")}>{doc.footer.copy}</p>
         {doc.footer.links.map((l, i) => <a key={i} href={l.href} {...ed(editing, `footer.links.${i}`, "link", "footer.links", i)}>{l.label}</a>)}
+        {!editing && <RegionLink />}
       </footer>
     </div>
   );
