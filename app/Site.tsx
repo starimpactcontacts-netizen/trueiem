@@ -5,7 +5,7 @@ import Waitlist from "./Waitlist";
 import Track from "./Track";
 import Assist, { AssistBar } from "./Assist";
 import Cookies from "./Cookies";
-import { Price, KlarnaBar, RegionPop, RegionLink, useQuote, useRegion, fmt } from "./Region";
+import { Price, RegionPop, RegionLink, useQuote, useRegion, fmt } from "./Region";
 import { track as trackEvent } from "@/lib/track";
 import { useActionState } from "react";
 import { cryptoOrder, type CryptoResult } from "./actions";
@@ -235,7 +235,7 @@ function Shop({ doc, editing }: { doc: Doc; editing?: boolean }) {
             <>
               <div className="tile-m">{x.photos[0]?.kind === "image" ? <img src={x.photos[0].url} alt={x.name} /> : x.photos[0]?.kind === "video" ? <video src={x.photos[0].url} muted playsInline /> : null}</div>
               <p className="tile-n">{x.name}</p>
-              {editing || !s.price ? <p className="tile-p" {...ed(editing, s.price ? "shop.price" : "shop.status", "text")}>{s.price || s.status}</p> : <Price usd={s.price} className="tile-p" size={13} klarna="tile" />}
+              {editing || !s.price ? <p className="tile-p" {...ed(editing, s.price ? "shop.price" : "shop.status", "text")}>{s.price || s.status}</p> : <Price usd={s.price} className="tile-p" size={13} />}
             </>
           );
           return editing
@@ -243,7 +243,6 @@ function Shop({ doc, editing }: { doc: Doc; editing?: boolean }) {
             : <a key={x.name} className="tile" href={`/shop/${x.slug}`}>{inner}</a>;
         })}
       </div>
-      {!editing && s.price && <KlarnaBar />}
       {editing && (
       <div className="shop-buy">
         <p className="shop-sel">{m.name}</p>
@@ -610,7 +609,7 @@ function ProductPage({ doc, slug, canBuy }: { doc: Doc; slug: string; canBuy?: b
                 <a key={x.slug} className="tile" href={`/shop/${x.slug}`}>
                   <div className="tile-m">{x.photos[0]?.kind === "image" ? <img src={x.photos[0].url} alt={x.name} /> : null}</div>
                   <p className="tile-n">{x.name}</p>
-                  {s.price ? <Price usd={s.price} className="tile-p" size={13} klarna="tile" /> : <p className="tile-p">{s.status}</p>}
+                  {s.price ? <Price usd={s.price} className="tile-p" size={13} /> : <p className="tile-p">{s.status}</p>}
                 </a>
               ))}
             </div>
