@@ -16,7 +16,7 @@ export const REGIONS: Record<string, { name: string; locale: string }> = {
 const EU = new Set(["IE", "DE", "FR", "NL", "BE", "LU", "AT", "FI", "ES", "PT", "IT", "SE", "DK", "PL", "CZ", "GR", "RO", "HU", "BG", "HR", "SK", "SI", "LT", "LV", "EE", "CY", "MT"]);
 const LOCAL = new Set([...EU, "GB", "CH", "NO"]);
 
-export type Quote = { currency: string; amount: number; klarna: boolean; pk: string; country: string; detected?: string; monthly?: string; month?: number; home?: string };
+export type Quote = { currency: string; amount: number; klarna: boolean; pk: string; country: string; detected?: string; monthly?: string; air?: number; month?: number; home?: string };
 
 let region: string | null = null;
 const subs = new Set<(r: string) => void>();

@@ -9,13 +9,13 @@ const COUNTRIES = ["US", "CA", "GB", "IE", "AU", "NZ", "DE", "FR", "NL", "BE", "
 
 export async function POST(req: Request) {
   const key = process.env.STRIPE_SECRET_KEY;
-  let body: { slug?: unknown; build?: unknown; adult?: unknown; country?: unknown; plan?: unknown };
+  let body: { slug?: unknown; build?: unknown; adult?: unknown; country?: unknown; plan?: unknown; delivery?: unknown };
   try { body = await req.json(); } catch { return NextResponse.json({ error: "Bad request." }, { status: 400 }); }
   if (body.adult !== true) return NextResponse.json({ error: "Please confirm you are 18 or older." }, { status: 400 });
   if (!key) {
     // No Stripe key on this project: checkout runs through the shared Stripe account's bridge.
     try {
-      const r = await fetch(BRIDGE, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug: body.slug, build: body.build, adult: true, plan: body.plan === true, country: typeof body.country === "string" && /^[A-Z]{2}$/.test(body.country) ? body.country : req.headers.get("x-vercel-ip-country") || "" }), cache: "no-store" });
+      const r = await fetch(BRIDGE, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug: body.slug, build: body.build, adult: true, plan: body.plan === true, delivery: body.delivery === "air" ? "air" : "sea", country: typeof body.country === "string" && /^[A-Z]{2}$/.test(body.country) ? body.country : req.headers.get("x-vercel-ip-country") || "" }), cache: "no-store" });
       const j = await r.json().catch(() => null);
       if (r.ok && j?.url) return NextResponse.json({ url: j.url });
       return NextResponse.json({ error: j?.error || "Checkout is unavailable right now. Try again shortly." }, { status: r.status === 400 ? 400 : 502 });
@@ -32,7 +32,8 @@ export async function POST(req: Request) {
   const build = typeof body.build === "string" && builds.includes(body.build) ? body.build : builds[0];
 
   const origin = new URL(req.url).origin;
-  const ship = Math.max(0, Math.round(Number(doc.shop.shipCents || 0)) || 0);
+  const air = body.delivery === "air";
+  const ship = air ? 45000 : Math.max(0, Math.round(Number(doc.shop.shipCents || 0)) || 0);
   const f = new URLSearchParams();
   f.set("mode", "payment");
   f.set("line_items[0][quantity]", "1");
@@ -42,13 +43,14 @@ export async function POST(req: Request) {
   f.set("line_items[0][price_data][product_data][description]", build ? `Series 1, ${build}` : "Series 1");
   COUNTRIES.forEach((c, i) => f.set(`shipping_address_collection[allowed_countries][${i}]`, c));
   f.set("shipping_options[0][shipping_rate_data][type]", "fixed_amount");
-  f.set("shipping_options[0][shipping_rate_data][display_name]", "Discreet delivery, unmarked box");
+  f.set("shipping_options[0][shipping_rate_data][display_name]", air ? "Air freight, 2-3 weeks" : "Sea freight, 3-4 weeks");
   f.set("shipping_options[0][shipping_rate_data][fixed_amount][amount]", String(ship));
   f.set("shipping_options[0][shipping_rate_data][fixed_amount][currency]", "usd");
   f.set("phone_number_collection[enabled]", "true");
   f.set("billing_address_collection", "auto");
   f.set("custom_text[submit][message]", "By paying you confirm you are 18 or older. Ships in one plain, unmarked box.");
   f.set("metadata[model]", m.slug);
+  f.set("metadata[delivery]", air ? "air" : "sea");
   f.set("metadata[build]", build || "");
   f.set("payment_intent_data[metadata][model]", m.slug);
   f.set("payment_intent_data[metadata][build]", build || "");

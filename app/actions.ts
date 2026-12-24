@@ -25,6 +25,7 @@ export async function cryptoOrder(_: unknown, form: FormData): Promise<CryptoRes
     name: g("name"),
     phone: g("phone"),
     address: { line1: g("line1"), line2: g("line2"), city: g("city"), state: g("state"), postal_code: g("postal_code"), country: g("country") },
+    delivery: g("delivery") === "air" ? "air" : "sea",
   });
   if (error || !data?.ref) return { ok: false, msg: error?.message && error.message.length < 120 ? error.message : "Something went wrong. Try again." };
   return { ok: true, ref: data.ref, amount: Number(data.amount), network: data.network, address: data.address };

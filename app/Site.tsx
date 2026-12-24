@@ -5,6 +5,7 @@ import Waitlist from "./Waitlist";
 import Track from "./Track";
 import Assist, { AssistBar } from "./Assist";
 import Cookies from "./Cookies";
+import Trust from "./Trust";
 import { Price, RegionPop, RegionLink, useQuote, useRegion, fmt, money } from "./Region";
 import { track as trackEvent } from "@/lib/track";
 import { useActionState } from "react";
@@ -391,7 +392,7 @@ function Acc({ title, children }: { title: string; children: React.ReactNode }) 
   );
 }
 
-function Buy({ slug, build, label, crypto }: { slug: string; build?: string; label: string; crypto?: { address: string; network?: string; coin?: string } }) {
+function Buy({ slug, build, label, delivery, crypto }: { slug: string; build?: string; label: string; delivery: "sea" | "air"; crypto?: { address: string; network?: string; coin?: string } }) {
   const region = useRegion();
   const quote = useQuote();
   const [payCrypto, setPayCrypto] = useState(false);
@@ -404,7 +405,7 @@ function Buy({ slug, build, label, crypto }: { slug: string; build?: string; lab
     setBusy(plan ? "plan" : "buy"); setErr("");
     try {
       trackEvent(plan ? "plan_click" : "buy_click", { model: slug, build });
-      const r = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug, build, adult: true, plan, country: (plan && quote?.home) || region }) });
+      const r = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug, build, adult: true, plan, delivery, country: (plan && quote?.home) || region }) });
       const j = await r.json();
       if (r.ok && j.url) { window.location.href = j.url; return; }
       setErr(j.error || "Checkout is unavailable right now. Try again shortly.");
@@ -418,14 +419,14 @@ function Buy({ slug, build, label, crypto }: { slug: string; build?: string; lab
         <span>I confirm I am 18 or older</span>
       </label>
       {!!quote?.month && (
-        <button type="button" className="pdp-btn pdp-btn2" onClick={() => go(true)} disabled={!!busy}>{busy === "plan" ? "Opening Klarna…" : `Payment plan · from ${money(quote, quote.month)}/mo`}</button>
+        <button type="button" className="pdp-btn pdp-btn2" onClick={() => go(true)} disabled={!!busy}>{busy === "plan" ? "Opening Klarna…" : `Payment plan · from ${money(quote, delivery === "air" ? Math.round((quote.month * (quote.amount + (quote.air || 0))) / quote.amount) : quote.month)}/mo`}</button>
       )}
       <button type="button" className="pdp-btn" onClick={() => go(false)} disabled={!!busy}>{busy === "buy" ? "Opening secure checkout…" : label}</button>
       {err && <p className="wl-err">{err}</p>}
       {crypto?.address && !payCrypto && (
         <button type="button" className="pdp-btn pdp-btn2" onClick={() => { if (!age) { setErr("Please confirm you are 18 or older."); return; } setErr(""); setPayCrypto(true); trackEvent("crypto_start", { model: slug, build }); }}>Pay with crypto ({crypto.coin || "USDT"})</button>
       )}
-      {payCrypto && crypto?.address && <CryptoPay slug={slug} build={build} coin={crypto.coin || "USDT"} />}
+      {payCrypto && crypto?.address && <CryptoPay slug={slug} build={build} delivery={delivery} coin={crypto.coin || "USDT"} />}
       <p className="pdp-note">Secure card checkout by Stripe{crypto?.address ? `, or pay with ${crypto.coin || "USDT"} for full privacy` : ""}.</p>
     </div>
   );
@@ -438,7 +439,7 @@ function Copy({ text }: { text: string }) {
   return <button type="button" className="copy" onClick={() => { navigator.clipboard?.writeText(text).then(() => { setDone(true); setTimeout(() => setDone(false), 1500); }); }}>{done ? "Copied" : "Copy"}</button>;
 }
 
-function CryptoPay({ slug, build, coin }: { slug: string; build?: string; coin: string }) {
+function CryptoPay({ slug, build, delivery, coin }: { slug: string; build?: string; delivery: "sea" | "air"; coin: string }) {
   const [state, action, pending] = useActionState<CryptoResult | null, FormData>(cryptoOrder, null);
   useEffect(() => { if (state?.ok) trackEvent("crypto_reserved", { model: slug, ref: state.ref }); }, [state, slug]);
   if (state?.ok) {
@@ -458,6 +459,7 @@ function CryptoPay({ slug, build, coin }: { slug: string; build?: string; coin: 
     <form action={action} className="cform">
       <input type="hidden" name="model" value={slug} />
       <input type="hidden" name="build" value={build || ""} />
+      <input type="hidden" name="delivery" value={delivery} />
       <input type="hidden" name="adult" value="yes" />
       <p className="cpay-h">Shipping details</p>
       <input name="email" type="email" required placeholder="Email" autoComplete="email" />
@@ -523,6 +525,9 @@ function ProductPage({ doc, slug, canBuy }: { doc: Doc; slug: string; canBuy?: b
   const [build, setBuild] = useState(0);
   const cta = useRef<HTMLDivElement>(null);
   const quote = useQuote();
+  const [ship, setShip] = useState<"sea" | "air">("sea");
+  const airPrice = quote?.air ? money(quote, quote.air) : "$450";
+  const total = ship === "air" && quote?.amount ? money(quote, quote.amount + (quote.air || 0)) : fmt(quote, s.price);
   const [stick, setStick] = useState(false);
   useEffect(() => {
     const el = cta.current;
@@ -572,7 +577,14 @@ function ProductPage({ doc, slug, canBuy }: { doc: Doc; slug: string; canBuy?: b
         )}
         <div className="pdp-cta" ref={cta} id="buy">
           {canBuy
-            ? <Buy slug={m.slug} build={p?.builds?.[build]?.name} label={`Buy now${s.price ? ` · ${fmt(quote, s.price)}` : ""}`} crypto={s.crypto} />
+            ? <>
+                <div className="ship" role="radiogroup" aria-label="Delivery">
+                  <button type="button" role="radio" aria-checked={ship === "sea"} className={ship === "sea" ? "on" : ""} onClick={() => setShip("sea")}><span>By sea<small>3–4 weeks</small></span><span>Free</span></button>
+                  <button type="button" role="radio" aria-checked={ship === "air"} className={ship === "air" ? "on" : ""} onClick={() => setShip("air")}><span>Air freight<small>2–3 weeks</small></span><span>+{airPrice}</span></button>
+                </div>
+                <Buy slug={m.slug} build={p?.builds?.[build]?.name} label={`Buy now${s.price ? ` · ${total}` : ""}`} delivery={ship} crypto={s.crypto} />
+                <Trust crypto={!!s.crypto?.address} />
+              </>
             : <>
                 <Waitlist key={m.slug} label={`${s.cta} ${m.short}`} source={m.slug} block />
                 <p className="pdp-note">{s.note.replace(/^pick your model and join the waitlist\.\s*/i, "")}</p>
@@ -583,9 +595,14 @@ function ProductPage({ doc, slug, canBuy }: { doc: Doc; slug: string; canBuy?: b
           <Acc title="Shipping and delivery">
             <p>Ships discreetly in one unmarked, reinforced parcel.{delivery && /\d/.test(delivery) ? ` Parcel size ${delivery.replace(/^.*?(\d)/, "$1")}.` : ""}</p>
             {canBuy
-              ? <p>Shipping options and costs for your country are shown at checkout. You get an email with tracking as soon as your order ships.</p>
+              ? <p>By sea takes 3–4 weeks and is free. Air freight takes 2–3 weeks and costs {airPrice}. You get an email with tracking as soon as your order ships.</p>
               : <p>Orders are not open yet. Join the waitlist to hear first when they open, along with shipping times and costs for your country.</p>}
           </Acc>
+          {canBuy && (
+            <Acc title="Returns">
+              <p>You have 14 days from the day your order arrives to return it. Email <a href="mailto:hello@eveholm.com">hello@eveholm.com</a> with your order number and we send you the return details.</p>
+            </Acc>
+          )}
           {p && (
             <Acc title="Details">
               <p>{p.summary}</p>
@@ -622,7 +639,7 @@ function ProductPage({ doc, slug, canBuy }: { doc: Doc; slug: string; canBuy?: b
         )}
       </div>
       <div className={`pdp-stick${stick ? " on" : ""}`} aria-hidden={!stick}>
-        <a href="#buy" className="pdp-btn" tabIndex={stick ? 0 : -1}>{canBuy ? `Buy now${s.price ? ` · ${fmt(quote, s.price)}` : ""}` : `${s.cta} ${m.short}`}</a>
+        <a href="#buy" className="pdp-btn" tabIndex={stick ? 0 : -1}>{canBuy ? `Buy now${s.price ? ` · ${total}` : ""}` : `${s.cta} ${m.short}`}</a>
       </div>
     </section>
   );

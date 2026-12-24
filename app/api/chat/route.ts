@@ -13,11 +13,12 @@ function facts(doc: Awaited<ReturnType<typeof loadDoc>>) {
     const pp = p as { summary?: string; builds?: { name: string; body?: string }[]; specs?: { label: string; value: string }[] };
     return `- Eveholm ${k.charAt(0).toUpperCase() + k.slice(1)}: ${pp.summary || ""}\n  Builds: ${(pp.builds || []).map((b) => b.name + (b.body ? ` (${b.body})` : "")).join("; ")}\n  Specs: ${(pp.specs || []).map((x) => `${x.label}: ${x.value}`).join("; ")}`;
   }).join("\n");
-  return `Price: ${s.price || "see site"} for any Series 1 model and build. Shipping: ${s.shipCents ? `$${(s.shipCents / 100).toFixed(2)}` : "free"}, in one plain, unmarked box.
+  return `Price: ${s.price || "see site"} for any Series 1 model and build. Delivery, chosen above the Buy button: sea freight, 3-4 weeks, ${s.shipCents ? `$${(s.shipCents / 100).toFixed(2)}` : "free"}; or air freight, 2-3 weeks, about $450 extra. Everything ships in one plain, unmarked box.
 Add-on: ${s.addon ? `${s.addon.name} ${s.addon.price}, currently ${s.addon.status}` : "none"}.
 Payment: card through Stripe checkout (card statement shows ${s.billingName || "EVEHOLM"}, nothing about the product), or USDT on ${s.crypto?.network || "Solana"} (choose "Pay with crypto" on a product page; send the exact amount shown).
 Ships to: US, Canada, UK, Ireland, Australia, New Zealand, Germany, France, Netherlands, Belgium, Luxembourg, Austria, Switzerland, Norway, Sweden, Denmark, Finland, Spain, Portugal, Italy, Poland, Czechia, Greece, Romania, Hungary, Bulgaria, Croatia, Slovakia, Slovenia, Lithuania, Latvia, Estonia, Cyprus, Malta.
 Order tracking: tap the person icon at the top of the site, enter the order number (starts with EH) and the email used.
+Returns: 14 days from the day the order arrives. Email hello@eveholm.com with the order number to start one.
 Buyers must be 18 or older. Contact: hello@eveholm.com.
 Models:
 ${models}`;
@@ -26,10 +27,12 @@ ${models}`;
 function fallback(q: string, doc: Awaited<ReturnType<typeof loadDoc>>) {
   const t = q.toLowerCase();
   const s = doc.shop;
+  if (/return|refund|money back|send (it|her) back/.test(t)) return "You have 14 days from the day your order arrives to return it. Email hello@eveholm.com with your order number and we send you the return details.";
+  if (/how long|how fast|weeks|days|\bsea\b|\bair\b|freight|delivery time|shipping (time|cost|option)|express/.test(t)) return `Sea freight takes 3-4 weeks and is ${s.shipCents ? `$${(s.shipCents / 100).toFixed(2)}` : "free"}. Air freight takes 2-3 weeks for about $450 extra. Pick one above the Buy button on any product page.`;
   if (/track|where.*order|status|shipped|deliver/.test(t)) return "Tap the person icon at the top of the page, then enter your order number (it starts with EH) and the email you used. You'll see the live status and tracking.";
   if (/pay|card|crypto|usdt|bitcoin|klarna|stripe/.test(t)) return `You can pay by card through Stripe, or with USDT on ${s.crypto?.network || "Solana"} using "Pay with crypto" on any product page.`;
   if (/statement|bank|billing|discreet|privacy|private|package|box/.test(t)) return `Your card statement shows only ${s.billingName || "EVEHOLM"}, nothing about the product. Orders ship in one plain, unmarked box, and our emails never describe what's inside.`;
-  if (/price|cost|how much|\$/.test(t)) return `Every Series 1 model is ${s.price}. Shipping is ${s.shipCents ? `$${(s.shipCents / 100).toFixed(2)}` : "free"}.`;
+  if (/price|cost|how much|\$/.test(t)) return `Every Series 1 model is ${s.price}. Sea freight is ${s.shipCents ? `$${(s.shipCents / 100).toFixed(2)}` : "free"}, and air freight is about $450 extra.`;
   if (/ship|country|countries|international/.test(t)) return "We ship to the US, Canada, the UK, Ireland, Australia, New Zealand, the whole EU, Norway and Switzerland, in one plain, unmarked box.";
   if (/anatom|vagin|genital|breast|boob|nipple|butt|orifice|insert|hole|intimate|sex|nsfw|private part|realistic body|nude|naked|function/.test(t)) return "Yes. Every Series 1 model (Ruby, Onyx and Pearl) has complete anatomical detail, with lifelike skin texture and an articulated alloy skeleton. You can add internal heating and an intimate motion module, and the waterproof exterior is hand-washable. For a specific detail not listed on the product page, email hello@eveholm.com.";
   if (/heat|warm|motion|module|vibrat/.test(t)) return "Optional modules are internal heating, an intimate motion module and AI voice interaction. The AI voice module is out of stock right now.";

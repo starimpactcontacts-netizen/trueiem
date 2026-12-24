@@ -153,8 +153,8 @@ export default function Admin({ initial }: { initial: Doc }) {
             {orders.length === 0 && <p className="adm-on">No orders yet.</p>}
             {orders.map((o) => (
               <div key={o.ref} className="adm-o">
-                <p><b>{o.ref}</b> · {o.method === "card" ? `$${Number(o.amount).toFixed(2)} card` : `${Number(o.amount).toFixed(2)} USDT (${o.network})`} · {new Date(o.created_at).toLocaleString()}</p>
-                <p>{o.model}{o.build ? `, ${o.build}` : ""}</p>
+                <p><b>{o.ref}</b> · {o.method === "card" ? `${Number(o.amount).toFixed(2)} ${(o.currency || "usd").toUpperCase()} card` : `${Number(o.amount).toFixed(2)} USDT (${o.network})`} · {new Date(o.created_at).toLocaleString()}</p>
+                <p>{o.model}{o.build ? `, ${o.build}` : ""}{o.delivery ? ` · ${o.delivery === "air" ? "Air freight" : "Sea freight"}` : ""}</p>
                 <p>{[o.name, o.email, o.phone].filter(Boolean).join(" · ")}</p>
                 <p>{[o.address?.line1, o.address?.line2, o.address?.city, o.address?.state, o.address?.postal_code, o.address?.country].filter(Boolean).join(", ")}</p>
                 <select value={o.status} onChange={async (e) => {

@@ -436,3 +436,16 @@ h2{font-size:clamp(30px,7.4vw,44px);font-weight:600;line-height:1.15;letter-spac
 .foot-rg{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer}
 @media(min-width:760px){.rg{left:24px;right:auto;bottom:24px}.rg.up{bottom:24px}}
 .kl-sw{align-self:flex-start;margin-top:2px;padding:0;border:0;background:none;font:inherit;font-size:13px;color:#6b6b6b;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.ship{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.ship button{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;font-size:15px;text-align:left;background:transparent;transition:border-color .2s}
+.ship button.on{border-color:var(--ink)}
+.ship small{display:block;margin-top:2px;font-size:13px;color:#6b6b6b}
+.trust{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+.trust ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:16px}
+.trust li{display:flex;gap:14px;align-items:flex-start;font-size:15px;color:var(--ink)}
+.trust li svg{flex:none;margin-top:1px}
+.trust small{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:#6b6b6b}
+.marks{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px}
+.mk{display:flex;align-items:center;justify-content:center;width:42px;height:28px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--ink)}
+.mk svg{width:28px;height:18px}
+.mk-klarna svg,.mk-tether svg{height:14px}
