@@ -3,13 +3,14 @@ import { useEffect, useRef, useState } from "react";
 
 // Shopper region: picks the currency (and Klarna) shown across the shop. Saved on this device only.
 export const REGIONS: Record<string, { name: string; locale: string }> = {
-  US: { name: "United States", locale: "en-US" }, CA: { name: "Canada", locale: "en-CA" }, AU: { name: "Australia", locale: "en-AU" }, NZ: { name: "New Zealand", locale: "en-NZ" },
+  US: { name: "United States", locale: "en-US" }, EU: { name: "EU", locale: "en-IE" }, CA: { name: "Canada", locale: "en-CA" }, AU: { name: "Australia", locale: "en-AU" }, NZ: { name: "New Zealand", locale: "en-NZ" },
   GB: { name: "United Kingdom", locale: "en-GB" }, IE: { name: "Ireland", locale: "en-IE" }, DE: { name: "Germany", locale: "de-DE" }, FR: { name: "France", locale: "fr-FR" },
   NL: { name: "Netherlands", locale: "nl-NL" }, BE: { name: "Belgium", locale: "nl-BE" }, LU: { name: "Luxembourg", locale: "fr-LU" }, AT: { name: "Austria", locale: "de-AT" },
   CH: { name: "Switzerland", locale: "de-CH" }, NO: { name: "Norway", locale: "nb-NO" }, SE: { name: "Sweden", locale: "sv-SE" }, DK: { name: "Denmark", locale: "da-DK" },
   FI: { name: "Finland", locale: "fi-FI" }, ES: { name: "Spain", locale: "es-ES" }, PT: { name: "Portugal", locale: "pt-PT" }, IT: { name: "Italy", locale: "it-IT" },
   PL: { name: "Poland", locale: "pl-PL" }, CZ: { name: "Czechia", locale: "cs-CZ" },
 };
+const EU = new Set(["IE", "DE", "FR", "NL", "BE", "LU", "AT", "FI", "ES", "PT", "IT", "SE", "DK", "PL", "CZ"]);
 const LOCAL = new Set(["GB", "IE", "DE", "FR", "NL", "BE", "LU", "AT", "CH", "NO", "SE", "DK", "FI", "ES", "PT", "IT", "PL", "CZ"]);
 
 export type Quote = { currency: string; amount: number; klarna: boolean; pk: string; country: string; detected?: string; monthly?: string };
@@ -121,7 +122,8 @@ export function RegionPop({ raised }: { raised?: boolean }) {
   if (!det) return null;
   const close = () => { setOn(false); setTimeout(() => { setDet(null); (window as unknown as { __eveRg?: boolean }).__eveRg = false; window.dispatchEvent(new Event("eve-region-done")); }, 350); };
   const pick = (r: string) => { setRegion(r); close(); };
-  const opts = det === "US" ? ["US"] : ["US", det];
+  // EU shoppers choose between euros (EU) and their own country; everyone else between the US and their country.
+  const opts = det === "US" ? ["US"] : [EU.has(det) ? "EU" : "US", det];
   return (
     <div className={`rg${on ? " in" : ""}${raised ? " up" : ""}`} role="dialog" aria-label="Confirm your location">
       <button type="button" className="rg-x" onClick={() => { if (!saved()) setRegion(det); close(); }} aria-label="Close">
