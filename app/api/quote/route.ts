@@ -9,9 +9,9 @@ export async function GET(req: Request) {
   const c = (new URL(req.url).searchParams.get("c") || "").toUpperCase();
   const country = /^[A-Z]{2}$/.test(c) ? c : detected;
   try {
-    const r = await fetch(`${BRIDGE}?quote=4&country=${encodeURIComponent(country)}`, { next: { revalidate: 3600 } });
+    const r = await fetch(`${BRIDGE}?quote=5&country=${encodeURIComponent(country)}${country === "EU" ? `&from=${encodeURIComponent(detected)}` : ""}`, { next: { revalidate: 3600 } });
     const j = await r.json();
-    return NextResponse.json({ currency: j.currency || "usd", amount: j.amount || 0, klarna: !!j.klarna, pk: j.pk || "", monthly: typeof j.monthly === "string" ? j.monthly : "", country, detected });
+    return NextResponse.json({ currency: j.currency || "usd", amount: j.amount || 0, klarna: !!j.klarna, pk: j.pk || "", monthly: typeof j.monthly === "string" ? j.monthly : "", month: Number(j.month) || 0, home: typeof j.home === "string" ? j.home : "", country: j.country || country, detected });
   } catch {
     return NextResponse.json({ currency: "usd", amount: 0, klarna: false, pk: "", country, detected });
   }

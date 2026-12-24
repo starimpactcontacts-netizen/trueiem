@@ -9,11 +9,14 @@ export const REGIONS: Record<string, { name: string; locale: string }> = {
   CH: { name: "Switzerland", locale: "de-CH" }, NO: { name: "Norway", locale: "nb-NO" }, SE: { name: "Sweden", locale: "sv-SE" }, DK: { name: "Denmark", locale: "da-DK" },
   FI: { name: "Finland", locale: "fi-FI" }, ES: { name: "Spain", locale: "es-ES" }, PT: { name: "Portugal", locale: "pt-PT" }, IT: { name: "Italy", locale: "it-IT" },
   PL: { name: "Poland", locale: "pl-PL" }, CZ: { name: "Czechia", locale: "cs-CZ" },
+  GR: { name: "Greece", locale: "el-GR" }, RO: { name: "Romania", locale: "ro-RO" }, HU: { name: "Hungary", locale: "hu-HU" }, BG: { name: "Bulgaria", locale: "bg-BG" },
+  HR: { name: "Croatia", locale: "hr-HR" }, SK: { name: "Slovakia", locale: "sk-SK" }, SI: { name: "Slovenia", locale: "sl-SI" }, LT: { name: "Lithuania", locale: "lt-LT" },
+  LV: { name: "Latvia", locale: "lv-LV" }, EE: { name: "Estonia", locale: "et-EE" }, CY: { name: "Cyprus", locale: "el-CY" }, MT: { name: "Malta", locale: "en-MT" },
 };
-const EU = new Set(["IE", "DE", "FR", "NL", "BE", "LU", "AT", "FI", "ES", "PT", "IT", "SE", "DK", "PL", "CZ"]);
-const LOCAL = new Set(["GB", "IE", "DE", "FR", "NL", "BE", "LU", "AT", "CH", "NO", "SE", "DK", "FI", "ES", "PT", "IT", "PL", "CZ"]);
+const EU = new Set(["IE", "DE", "FR", "NL", "BE", "LU", "AT", "FI", "ES", "PT", "IT", "SE", "DK", "PL", "CZ", "GR", "RO", "HU", "BG", "HR", "SK", "SI", "LT", "LV", "EE", "CY", "MT"]);
+const LOCAL = new Set([...EU, "GB", "CH", "NO"]);
 
-export type Quote = { currency: string; amount: number; klarna: boolean; pk: string; country: string; detected?: string; monthly?: string };
+export type Quote = { currency: string; amount: number; klarna: boolean; pk: string; country: string; detected?: string; monthly?: string; month?: number; home?: string };
 
 let region: string | null = null;
 const subs = new Set<(r: string) => void>();
@@ -43,7 +46,10 @@ export function useQuote() {
 }
 export function fmt(q: Quote | null, usd?: string) {
   if (!q || !q.amount || q.currency === "usd") return usd || "";
-  return new Intl.NumberFormat(REGIONS[q.country]?.locale || "en", { style: "currency", currency: q.currency.toUpperCase(), maximumFractionDigits: 0 }).format(q.amount / 100);
+  return money(q, q.amount);
+}
+function money(q: Quote, minor: number) {
+  return new Intl.NumberFormat(REGIONS[q.country]?.locale || "en", { style: "currency", currency: q.currency.toUpperCase(), maximumFractionDigits: 0 }).format(Math.ceil(minor / 100));
 }
 
 type StripeJs = { elements: (o?: object) => { create: (t: string, o: object) => { mount: (el: HTMLElement) => void; destroy: () => void } } };
@@ -75,22 +81,14 @@ function KlarnaMsg({ q, size }: { q: Quote; size: number }) {
 }
 
 // Price tag: in Klarna regions the monthly price leads and the full local price follows.
-// "As low as €60 / month" -> "From €60/mo"; "3 interest-free payments of £496.67" -> "3 × £496.67".
-function short(m: string) {
-  const a = m.match(/as low as\s+(.+?)\s*\/\s*month/i);
-  if (a) return `From ${a[1].replace(/^(\d[\d\s,.]*)(kr)$/i, "$1 $2")}/mo`;
-  const b = m.match(/^(\d+)\s+interest-free payments of\s+(.+)$/i);
-  if (b) return `${b[1]} × ${b[2]}`;
-  return m;
-}
-
 export function Price({ usd, className, size = 15, klarna }: { usd: string; className?: string; size?: number; klarna?: boolean | "tile" }) {
   const q = useQuote();
   const local = fmt(q, usd);
   // Cards: the monthly figure as plain text, full price under it. Klarna's terms show on the model page.
-  if (klarna === "tile" && q?.monthly) return (
+  const lead = q?.month ? `From ${money(q, q.month)}/mo` : q?.monthly;
+  if (klarna === "tile" && lead) return (
     <div className={`kl ${className || ""}`}>
-      <p className="kl-t">{short(q.monthly)}</p>
+      <p className="kl-t">{lead}</p>
       <p className="kl-p">{local}</p>
     </div>
   );
@@ -98,6 +96,14 @@ export function Price({ usd, className, size = 15, klarna }: { usd: string; clas
     <div className={`kl ${className || ""}`}>
       <KlarnaMsg q={q} size={size} />
       <p className="kl-p">{local}</p>
+    </div>
+  );
+  // Paying in euros where Klarna only works in the local currency: point to the region that has it.
+  if (klarna === true && q?.home && q.month && REGIONS[q.home]) return (
+    <div className={`kl ${className || ""}`}>
+      <p className="kl-t">From {money(q, q.month)}/mo</p>
+      <p className="kl-p">{local}</p>
+      <button type="button" className="kl-sw" onClick={() => setRegion(q.home!)}>To pay monthly, switch to {REGIONS[q.home].name}</button>
     </div>
   );
   return <p className={className}>{local}</p>;
