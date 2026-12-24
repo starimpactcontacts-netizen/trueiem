@@ -90,7 +90,10 @@ export const DEFAULT_DOC: Doc = {
     more: "Add more details here.",
   },
   fine: [
-    "Images are for illustrative purposes.",
+    "Images and videos: Results are for illustrative purposes and may vary. Videos may be shortened or edited.\nSkin tone, makeup, wig, clothing and accessories shown may differ from the delivered product, and display items may not be included.",
+    "AI voice: The AI voice module is optional, sold separately and currently out of stock.\nCompatibility and availability vary. Some features require setup or the companion app.",
+    "Tech Specification: Actual height, weight and measurements may vary by build and measurement method. Specifications are subject to change.",
+    "Payment and delivery: For adults 18 and over only. Prices are in USD. Card payments are processed by Stripe and appear on your statement as IT FLEW!.\nOrders ship in plain, unmarked packaging. Import duties and local taxes may apply depending on your country.",
   ],
   footer: {
     links: [
