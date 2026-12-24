@@ -302,7 +302,7 @@ function Why({ doc, editing }: { doc: Doc; editing?: boolean }) {
   const w = doc.why;
   const faces = (w.faces?.length ? w.faces : modelsOf(doc).map((x) => x.photos[0])).filter((p) => p?.kind === "image");
   return (
-    <section className="why">
+    <section className="why" id="why">
       {faces.length > 0 && (
         <div className="faces" aria-hidden>
           {faces.map((p, i) => <span key={i} style={{ backgroundImage: `url(${p!.url})`, ["--i" as string]: i }} />)}
@@ -353,7 +353,7 @@ function Specs({ doc, editing }: { doc: Doc; editing?: boolean }) {
   const s = doc.specs;
   const [open, setOpen] = useState(false);
   return (
-    <section className="specs">
+    <section className="specs" id="specs">
       <FillText text={s.title} editing={editing} edp={ed(editing, "specs.title", "text") as Record<string, string>} />
       <p className="body" {...ed(editing, "specs.body", "long")}>{s.body}</p>
       <dl>
@@ -616,6 +616,50 @@ function ProductPage({ doc, slug, canBuy }: { doc: Doc; slug: string; canBuy?: b
   );
 }
 
+function Menu({ open, onClose, doc, home, onTrack, onChat }: { open: boolean; onClose: () => void; doc: Doc; home: boolean; onTrack: () => void; onChat: () => void }) {
+  const [mounted, setMounted] = useState(open);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    if (open) {
+      setMounted(true);
+      const r = requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)));
+      const prev = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+      window.addEventListener("keydown", esc);
+      return () => { cancelAnimationFrame(r); document.body.style.overflow = prev; window.removeEventListener("keydown", esc); };
+    }
+    setShown(false);
+    const t = setTimeout(() => setMounted(false), 320);
+    return () => clearTimeout(t);
+  }, [open, onClose]);
+  if (!mounted) return null;
+  const pre = home ? "" : "/";
+  const chev = <svg className="mn-c" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M9 5l7 7-7 7" /></svg>;
+  const rows: { label: string; href: string }[] = [
+    ...modelsOf(doc).map((m) => ({ label: m.name, href: `/shop/${m.slug}` })),
+    { label: "Shop Series 1", href: `${pre}#shop` },
+    { label: "Why Eveholm", href: `${pre}#why` },
+    { label: "Specifications", href: `${pre}#specs` },
+  ];
+  let i = 0;
+  return (
+    <div className={`mn${shown ? " in" : ""}`} role="dialog" aria-modal="true" aria-label="Menu">
+      <div className="mn-top">
+        <button type="button" className="mn-x" aria-label="Close menu" onClick={onClose}>{Icon.x}</button>
+      </div>
+      <nav className="mn-list">
+        {rows.map((r) => <a key={r.label} href={r.href} onClick={onClose} style={{ ["--d" as string]: i++ }}>{r.label}{chev}</a>)}
+      </nav>
+      <div className="mn-foot">
+        <button type="button" onClick={onTrack} style={{ ["--d" as string]: i++ }}>{Icon.user}<span>Track your order</span>{chev}</button>
+        <button type="button" onClick={onChat} style={{ ["--d" as string]: i++ }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M4 5h16v11H9l-5 4z" /></svg><span>Chat with us</span>{chev}</button>
+        <a href="mailto:hello@eveholm.com" style={{ ["--d" as string]: i++ }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="3" y="5" width="18" height="14" rx="1.5" /><path d="M3.5 6l8.5 7 8.5-7" /></svg><span>Contact<small>hello@eveholm.com</small></span></a>
+      </div>
+    </div>
+  );
+}
+
 const Icon = {
   menu: <svg width="26" height="26" viewBox="0 0 26 26"><path d="M3 8h20M3 18h20" stroke="currentColor" strokeWidth="1.6" /></svg>,
   search: <svg width="24" height="24" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M15.5 15.5l6 6" stroke="currentColor" strokeWidth="1.6" /></svg>,
@@ -631,6 +675,7 @@ export default function Site({ doc, editing, onEdit, product, canBuy, thanks }: 
   const [solid, setSolid] = useState(false);
   const [track, setTrack] = useState(false);
   const [chat, setChat] = useState(false);
+  const closeMenu = useCallback(() => setMenu(false), []);
   const closeTrack = useCallback(() => { setTrack(false); if (location.hash === "#track") history.replaceState(null, "", location.pathname + location.search); }, []);
   useEffect(() => {
     const h = () => { if (location.hash === "#track") setTrack(true); };
@@ -704,16 +749,7 @@ export default function Site({ doc, editing, onEdit, product, canBuy, thanks }: 
         </div>
       </header>
 
-      {menu && (
-        <div className="drawer" onClick={() => setMenu(false)}>
-          <div className="drawer-in" onClick={(e) => e.stopPropagation()}>
-            <button className="drawer-x" aria-label="Close" onClick={() => setMenu(false)}>{Icon.x}</button>
-            <a href={product ? "/#shop" : "#shop"} onClick={() => setMenu(false)}>{doc.shop.title}</a>
-            <a href={joinHref} onClick={() => setMenu(false)}>{doc.hero.cta}</a>
-            {doc.footer.links.map((l, i) => <a key={i} href={l.href} onClick={() => setMenu(false)}>{l.label}</a>)}
-          </div>
-        </div>
-      )}
+      <Menu open={menu} onClose={closeMenu} doc={doc} home={!product && !thanks} onTrack={() => { setMenu(false); setTrack(true); }} onChat={() => { setMenu(false); setChat(true); }} />
 
       <main>
         {thanks ? <Thanks doc={doc} t={thanks} /> : product ? <ProductPage doc={doc} slug={product} canBuy={canBuy} /> : <>
