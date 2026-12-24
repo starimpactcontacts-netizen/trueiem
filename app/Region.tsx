@@ -17,9 +17,9 @@ export type Quote = { currency: string; amount: number; klarna: boolean; pk: str
 let region: string | null = null;
 const subs = new Set<(r: string) => void>();
 function saved() { try { const r = localStorage.getItem("eve_region"); return r && REGIONS[r] ? r : null; } catch { return null; } }
-export function setRegion(r: string) {
+export function setRegion(r: string, save = true) {
   region = r;
-  try { localStorage.setItem("eve_region", r); } catch {}
+  if (save) try { localStorage.setItem("eve_region", r); } catch {}
   subs.forEach((f) => f(r));
 }
 export function useRegion() {
@@ -74,10 +74,13 @@ function KlarnaMsg({ q, size }: { q: Quote; size: number }) {
 }
 
 // Price tag: in Klarna regions the monthly price leads and the full local price follows.
-export function Price({ usd, className, size = 15, klarna }: { usd: string; className?: string; size?: number; klarna?: boolean }) {
+// Countries whose required credit warning is too long for the small model cards.
+const LONG = new Set<string>(["SE"]);
+
+export function Price({ usd, className, size = 15, klarna }: { usd: string; className?: string; size?: number; klarna?: boolean | "tile" }) {
   const q = useQuote();
   const local = fmt(q, usd);
-  if (klarna && q?.klarna && q.pk && q.amount) return (
+  if (klarna && q && (klarna !== "tile" || !LONG.has(q.country)) && q.klarna && q.pk && q.amount) return (
     <div className={`kl ${className || ""}`}>
       <KlarnaMsg q={q} size={size} />
       <p className="kl-p">{local}</p>
@@ -97,7 +100,8 @@ export function RegionPop({ raised }: { raised?: boolean }) {
     window.addEventListener("eve-region", h);
     if (!saved()) getQuote().then((q) => {
       const d = q.detected && REGIONS[q.detected] ? q.detected : "US";
-      if (LOCAL.has(d)) open(d); else setRegion(d);
+      // Show their own currency and Klarna right away; the prompt just confirms it.
+      if (LOCAL.has(d)) { setRegion(d, false); open(d); } else setRegion(d);
     });
     return () => window.removeEventListener("eve-region", h);
   }, []);
@@ -107,7 +111,7 @@ export function RegionPop({ raised }: { raised?: boolean }) {
   const opts = det === "US" ? ["US"] : ["US", det];
   return (
     <div className={`rg${on ? " in" : ""}${raised ? " up" : ""}`} role="dialog" aria-label="Confirm your location">
-      <button type="button" className="rg-x" onClick={() => { if (!saved()) setRegion(cur); close(); }} aria-label="Close">
+      <button type="button" className="rg-x" onClick={() => { if (!saved()) setRegion(det); close(); }} aria-label="Close">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M6 6l12 12M18 6L6 18" /></svg>
       </button>
       <p className="ck-h">Confirm your location</p>
