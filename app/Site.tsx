@@ -419,7 +419,44 @@ function Buy({ slug, build, label, crypto }: { slug: string; build?: string; lab
         <button type="button" className="pdp-btn pdp-btn2" onClick={() => { if (!age) { setErr("Please confirm you are 18 or older."); return; } setErr(""); setPayCrypto(true); trackEvent("crypto_start", { model: slug, build }); }}>Pay with crypto ({crypto.coin || "USDT"})</button>
       )}
       {payCrypto && crypto?.address && <CryptoPay slug={slug} build={build} coin={crypto.coin || "USDT"} />}
+      <Klarna />
       <p className="pdp-note">Secure card checkout by Stripe{crypto?.address ? `, or pay with ${crypto.coin || "USDT"} for full privacy` : ""}.</p>
+    </div>
+  );
+}
+
+type Quote = { currency: string; amount: number; klarna: boolean; pk: string; country: string };
+type StripeJs = { elements: (o?: object) => { create: (t: string, o: object) => { mount: (el: HTMLElement) => void; destroy: () => void } } };
+
+// Official Stripe/Klarna monthly-payment line, in the shopper's currency. Renders nothing where Klarna isn't offered.
+function Klarna() {
+  const [q, setQ] = useState<Quote | null>(null);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => { fetch("/api/quote").then((r) => r.json()).then(setQ).catch(() => {}); }, []);
+  useEffect(() => {
+    if (!q?.klarna || !q.pk || !q.amount || !box.current) return;
+    let el: { destroy: () => void } | null = null;
+    const mount = () => {
+      const S = (window as unknown as { Stripe?: (pk: string, o?: object) => StripeJs }).Stripe;
+      if (!S || !box.current) return;
+      const m = S(q.pk, { locale: "en" }).elements({ appearance: { variables: { fontFamily: "Inter, system-ui, sans-serif", fontSizeBase: "14px", colorText: "#6b6b6b" } } })
+        .create("paymentMethodMessaging", { amount: q.amount, currency: q.currency.toUpperCase(), countryCode: q.country, paymentMethodTypes: ["klarna"] });
+      m.mount(box.current); el = m;
+    };
+    if ((window as unknown as { Stripe?: unknown }).Stripe) mount();
+    else {
+      let s = document.querySelector<HTMLScriptElement>("script[data-stripe]");
+      if (!s) { s = document.createElement("script"); s.src = "https://js.stripe.com/v3/"; s.async = true; s.dataset.stripe = "1"; document.head.appendChild(s); }
+      s.addEventListener("load", mount, { once: true });
+    }
+    return () => { el?.destroy(); };
+  }, [q]);
+  if (!q || q.currency === "usd" || !q.amount) return null;
+  const local = new Intl.NumberFormat("en", { style: "currency", currency: q.currency.toUpperCase(), maximumFractionDigits: 0 }).format(q.amount / 100);
+  return (
+    <div className="kl">
+      {q.klarna && <div ref={box} className="kl-m" />}
+      <p className="pdp-note">Charged in {q.currency.toUpperCase()} at checkout: {local}.</p>
     </div>
   );
 }

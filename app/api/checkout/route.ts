@@ -15,7 +15,7 @@ export async function POST(req: Request) {
   if (!key) {
     // No Stripe key on this project: checkout runs through the shared Stripe account's bridge.
     try {
-      const r = await fetch(BRIDGE, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug: body.slug, build: body.build, adult: true }), cache: "no-store" });
+      const r = await fetch(BRIDGE, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug: body.slug, build: body.build, adult: true, country: req.headers.get("x-vercel-ip-country") || "" }), cache: "no-store" });
       const j = await r.json().catch(() => null);
       if (r.ok && j?.url) return NextResponse.json({ url: j.url });
       return NextResponse.json({ error: j?.error || "Checkout is unavailable right now. Try again shortly." }, { status: r.status === 400 ? 400 : 502 });
