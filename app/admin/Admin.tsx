@@ -111,21 +111,32 @@ export default function Admin({ initial }: { initial: Doc }) {
       {orders && (
         <Sheet onClose={() => setOrders(null)}>
           <div className="adm-orders">
-            <p className="adm-oh">Crypto orders ({orders.length})</p>
-            <p className="adm-on">Card orders are in the Stripe dashboard (marked EH, product eveholm).</p>
-            {orders.length === 0 && <p className="adm-on">No crypto orders yet.</p>}
+            <p className="adm-oh">Orders ({orders.length})</p>
+            <p className="adm-on">Card orders appear here once the buyer reaches the thank-you page or tracks the order. Stripe has every card payment (order numbers start with EH).</p>
+            {orders.length === 0 && <p className="adm-on">No orders yet.</p>}
             {orders.map((o) => (
               <div key={o.ref} className="adm-o">
-                <p><b>{o.ref}</b> · {Number(o.amount).toFixed(2)} USDT ({o.network}) · {new Date(o.created_at).toLocaleString()}</p>
+                <p><b>{o.ref}</b> · {o.method === "card" ? `$${Number(o.amount).toFixed(2)} card` : `${Number(o.amount).toFixed(2)} USDT (${o.network})`} · {new Date(o.created_at).toLocaleString()}</p>
                 <p>{o.model}{o.build ? `, ${o.build}` : ""}</p>
-                <p>{o.name} · {o.email}{o.phone ? ` · ${o.phone}` : ""}</p>
+                <p>{[o.name, o.email, o.phone].filter(Boolean).join(" · ")}</p>
                 <p>{[o.address?.line1, o.address?.line2, o.address?.city, o.address?.state, o.address?.postal_code, o.address?.country].filter(Boolean).join(", ")}</p>
                 <select value={o.status} onChange={async (e) => {
                   const st = e.target.value;
                   try { await rpc("eve_order_status", { pw, order_ref: o.ref, new_status: st }); setOrders((l) => l!.map((x) => x.ref === o.ref ? { ...x, status: st } : x)); } catch (err: any) { setMsg(err.message); }
                 }}>
-                  {["awaiting_payment", "paid", "shipped", "delivered", "cancelled"].map((x) => <option key={x} value={x}>{x.replace("_", " ")}</option>)}
+                  {["awaiting_payment", "paid", "shipped", "out_for_delivery", "delivered", "cancelled"].map((x) => <option key={x} value={x}>{x.replace(/_/g, " ")}</option>)}
                 </select>
+                <form className="adm-ship" onSubmit={async (e) => {
+                  e.preventDefault();
+                  const f = new FormData(e.currentTarget);
+                  const v = { carrier: String(f.get("carrier") || ""), tracking_number: String(f.get("num") || ""), tracking_url: String(f.get("url") || "") };
+                  try { await rpc("eve_order_ship", { pw, order_ref: o.ref, ...v }); setOrders((l) => l!.map((x) => x.ref === o.ref ? { ...x, ...v, status: ["awaiting_payment", "paid"].includes(x.status) ? "shipped" : x.status } : x)); setMsg(`Tracking saved for ${o.ref}.`); } catch (err: any) { setMsg(err.message); }
+                }}>
+                  <input name="carrier" placeholder="Carrier" defaultValue={o.carrier || ""} />
+                  <input name="num" placeholder="Tracking number" defaultValue={o.tracking_number || ""} />
+                  <input name="url" placeholder="Tracking link (https://…)" defaultValue={o.tracking_url || ""} />
+                  <button className="pill sm">Save tracking</button>
+                </form>
               </div>
             ))}
           </div>

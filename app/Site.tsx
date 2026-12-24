@@ -1,7 +1,8 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { modelsOf, type Doc, type Media, type Product } from "@/lib/content";
 import Waitlist from "./Waitlist";
+import Track from "./Track";
 import { useActionState } from "react";
 import { cryptoOrder, type CryptoResult } from "./actions";
 import Logo from "./Logo";
@@ -495,6 +496,7 @@ function Thanks({ doc, t }: { doc: Doc; t: { ref: string; email: string | null }
       <p>{t.email ? `A receipt is on its way to ${t.email}.` : "A receipt is on its way to your email."} We email you again with tracking as soon as your order ships.</p>
       <p>Your card statement shows only {doc.shop.billingName || "EVEHOLM"}, and your order arrives in one plain, unmarked box.</p>
       <a href="/" className="pdp-btn thanks-btn">Continue browsing</a>
+      <a href="#track" className="tagain">Track your order</a>
     </section>
   );
 }
@@ -625,6 +627,13 @@ export default function Site({ doc, editing, onEdit, product, canBuy, thanks }: 
   const [bar, setBar] = useState(true);
   const [menu, setMenu] = useState(false);
   const [solid, setSolid] = useState(false);
+  const [track, setTrack] = useState(false);
+  const closeTrack = useCallback(() => { setTrack(false); if (location.hash === "#track") history.replaceState(null, "", location.pathname + location.search); }, []);
+  useEffect(() => {
+    const h = () => { if (location.hash === "#track") setTrack(true); };
+    h(); window.addEventListener("hashchange", h);
+    return () => window.removeEventListener("hashchange", h);
+  }, []);
   useEffect(() => {
     const on = () => {
       const h = document.querySelector(".hero-m") as HTMLElement | null;
@@ -687,7 +696,7 @@ export default function Site({ doc, editing, onEdit, product, canBuy, thanks }: 
         </div>
         <a href="/" className="logo" aria-label={doc.brand} {...ed(editing, "logo", "media")}>{doc.logo ? <img src={doc.logo.url} alt={doc.brand} /> : <Logo />}</a>
         <div className="nav-r">
-          <a href="/admin" aria-label="Account">{Icon.user}</a>
+          <button type="button" className="navb" aria-label="Track your order" onClick={() => setTrack(true)}>{Icon.user}</button>
           <a href={product ? "/#shop" : "#shop"} aria-label="Shop">{Icon.bag}</a>
         </div>
       </header>
@@ -742,6 +751,7 @@ export default function Site({ doc, editing, onEdit, product, canBuy, thanks }: 
           {doc.fine.map((f, i) => <p key={i} {...ed(editing, `fine.${i}`, "long", "fine", i)}>{f}</p>)}
         </section>
       </main>
+      <Track open={track} onClose={closeTrack} />
 
       <footer className="foot">
         <nav className="foot-links">

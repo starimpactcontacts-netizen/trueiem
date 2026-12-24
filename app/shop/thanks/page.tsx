@@ -25,6 +25,12 @@ export default async function Thanks({ searchParams }: P) {
     }
   } catch {}
   if (!paid) redirect("/");
+  if (!key) {
+    // Save the paid order on Eveholm's side (verified again through the bridge) so it shows in Orders and tracking.
+    try {
+      await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/rpc/eve_card_order`, { method: "POST", headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, Authorization: `Bearer ${process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY}`, "Content-Type": "application/json" }, body: JSON.stringify({ session_id: s }), cache: "no-store" });
+    } catch {}
+  }
   const doc = await loadDoc();
   return <Site doc={doc} thanks={{ ref, email }} />;
 }

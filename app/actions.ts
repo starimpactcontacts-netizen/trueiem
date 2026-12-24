@@ -29,3 +29,19 @@ export async function cryptoOrder(_: unknown, form: FormData): Promise<CryptoRes
   if (error || !data?.ref) return { ok: false, msg: error?.message && error.message.length < 120 ? error.message : "Something went wrong. Try again." };
   return { ok: true, ref: data.ref, amount: Number(data.amount), network: data.network, address: data.address };
 }
+
+export type TrackedOrder = { ref: string; status: string; method: string; model: string; build: string | null; created_at: string; shipped_at: string | null; carrier: string | null; tracking_number: string | null; tracking_url: string | null; city: string | null; country: string | null; amount: number | null; network: string | null; wallet: string | null };
+export type TrackResult = { ok: true; order: TrackedOrder } | { ok: false; msg: string };
+
+export async function trackOrder(_: unknown, form: FormData): Promise<TrackResult> {
+  const ref = String(form.get("ref") || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const email = String(form.get("email") || "").trim().toLowerCase().slice(0, 254);
+  if (!/^EH\d{6}$/.test(ref)) return { ok: false, msg: "Order numbers look like EH123456." };
+  if (!email.includes("@")) return { ok: false, msg: "Enter the email you used for the order." };
+  const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!);
+  const { data, error } = await sb.rpc("eve_track", { order_ref: ref, email });
+  if (error) return { ok: false, msg: error.message.length < 120 ? error.message : "Couldn't check right now. Try again in a minute." };
+  if (!data) return { ok: false, msg: "We couldn't find that order. Check the order number and email." };
+  const m = String(data.model || "");
+  return { ok: true, order: { ...data, model: m ? "Eveholm " + m.charAt(0).toUpperCase() + m.slice(1) : "Eveholm" } };
+}
