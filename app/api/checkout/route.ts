@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 
 const BRIDGE = process.env.EVE_CHECKOUT_BRIDGE || "https://itflew.com/api/eve";
 
-const COUNTRIES = ["US", "CA", "GB", "IE", "AU", "NZ", "DE", "FR", "NL", "BE", "LU", "AT", "CH", "NO", "SE", "DK", "FI", "ES", "PT", "IT", "PL", "CZ"];
+const COUNTRIES = ["US", "CA", "GB", "IE", "AU", "NZ", "DE", "FR", "NL", "BE", "LU", "AT", "CH", "NO", "SE", "DK", "FI", "ES", "PT", "IT", "PL", "CZ", "GR", "RO", "HU", "BG", "HR", "SK", "SI", "LT", "LV", "EE", "CY", "MT"];
 
 export async function POST(req: Request) {
   const key = process.env.STRIPE_SECRET_KEY;

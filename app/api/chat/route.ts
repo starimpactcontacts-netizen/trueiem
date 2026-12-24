@@ -16,7 +16,7 @@ function facts(doc: Awaited<ReturnType<typeof loadDoc>>) {
   return `Price: ${s.price || "see site"} for any Series 1 model and build. Shipping: ${s.shipCents ? `$${(s.shipCents / 100).toFixed(2)}` : "free"}, in one plain, unmarked box.
 Add-on: ${s.addon ? `${s.addon.name} ${s.addon.price}, currently ${s.addon.status}` : "none"}.
 Payment: card through Stripe checkout (card statement shows ${s.billingName || "EVEHOLM"}, nothing about the product), or USDT on ${s.crypto?.network || "Solana"} (choose "Pay with crypto" on a product page; send the exact amount shown).
-Ships to: US, Canada, UK, Ireland, Australia, New Zealand, Germany, France, Netherlands, Belgium, Luxembourg, Austria, Switzerland, Norway, Sweden, Denmark, Finland, Spain, Portugal, Italy, Poland, Czechia.
+Ships to: US, Canada, UK, Ireland, Australia, New Zealand, Germany, France, Netherlands, Belgium, Luxembourg, Austria, Switzerland, Norway, Sweden, Denmark, Finland, Spain, Portugal, Italy, Poland, Czechia, Greece, Romania, Hungary, Bulgaria, Croatia, Slovakia, Slovenia, Lithuania, Latvia, Estonia, Cyprus, Malta.
 Order tracking: tap the person icon at the top of the site, enter the order number (starts with EH) and the email used.
 Buyers must be 18 or older. Contact: hello@eveholm.com.
 Models:
@@ -30,7 +30,7 @@ function fallback(q: string, doc: Awaited<ReturnType<typeof loadDoc>>) {
   if (/pay|card|crypto|usdt|bitcoin|klarna|stripe/.test(t)) return `You can pay by card through Stripe, or with USDT on ${s.crypto?.network || "Solana"} using "Pay with crypto" on any product page.`;
   if (/statement|bank|billing|discreet|privacy|private|package|box/.test(t)) return `Your card statement shows only ${s.billingName || "EVEHOLM"}, nothing about the product. Orders ship in one plain, unmarked box, and our emails never describe what's inside.`;
   if (/price|cost|how much|\$/.test(t)) return `Every Series 1 model is ${s.price}. Shipping is ${s.shipCents ? `$${(s.shipCents / 100).toFixed(2)}` : "free"}.`;
-  if (/ship|country|countries|international/.test(t)) return "We ship to the US, Canada, the UK, Ireland, Australia, New Zealand and most of Europe, in one plain, unmarked box.";
+  if (/ship|country|countries|international/.test(t)) return "We ship to the US, Canada, the UK, Ireland, Australia, New Zealand, the whole EU, Norway and Switzerland, in one plain, unmarked box.";
   if (/anatom|vagin|genital|breast|boob|nipple|butt|orifice|insert|hole|intimate|sex|nsfw|private part|realistic body|nude|naked|function/.test(t)) return "Yes. Every Series 1 model (Ruby, Onyx and Pearl) has complete anatomical detail, with lifelike skin texture and an articulated alloy skeleton. You can add internal heating and an intimate motion module, and the waterproof exterior is hand-washable. For a specific detail not listed on the product page, email hello@eveholm.com.";
   if (/heat|warm|motion|module|vibrat/.test(t)) return "Optional modules are internal heating, an intimate motion module and AI voice interaction. The AI voice module is out of stock right now.";
   if (/clean|wash|water|shower|care/.test(t)) return "The exterior is waterproof and hand-washable.";

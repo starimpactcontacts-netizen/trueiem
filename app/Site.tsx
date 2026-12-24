@@ -426,7 +426,7 @@ function Buy({ slug, build, label, crypto }: { slug: string; build?: string; lab
   );
 }
 
-const COUNTRY_NAMES: [string, string][] = [["US", "United States"], ["CA", "Canada"], ["GB", "United Kingdom"], ["IE", "Ireland"], ["AU", "Australia"], ["NZ", "New Zealand"], ["DE", "Germany"], ["FR", "France"], ["NL", "Netherlands"], ["BE", "Belgium"], ["LU", "Luxembourg"], ["AT", "Austria"], ["CH", "Switzerland"], ["NO", "Norway"], ["SE", "Sweden"], ["DK", "Denmark"], ["FI", "Finland"], ["ES", "Spain"], ["PT", "Portugal"], ["IT", "Italy"], ["PL", "Poland"], ["CZ", "Czechia"]];
+const COUNTRY_NAMES: [string, string][] = [["US", "United States"], ["CA", "Canada"], ["GB", "United Kingdom"], ["IE", "Ireland"], ["AU", "Australia"], ["NZ", "New Zealand"], ["DE", "Germany"], ["FR", "France"], ["NL", "Netherlands"], ["BE", "Belgium"], ["LU", "Luxembourg"], ["AT", "Austria"], ["CH", "Switzerland"], ["NO", "Norway"], ["SE", "Sweden"], ["DK", "Denmark"], ["FI", "Finland"], ["ES", "Spain"], ["PT", "Portugal"], ["IT", "Italy"], ["PL", "Poland"], ["CZ", "Czechia"], ["GR", "Greece"], ["RO", "Romania"], ["HU", "Hungary"], ["BG", "Bulgaria"], ["HR", "Croatia"], ["SK", "Slovakia"], ["SI", "Slovenia"], ["LT", "Lithuania"], ["LV", "Latvia"], ["EE", "Estonia"], ["CY", "Cyprus"], ["MT", "Malta"]];
 
 function Copy({ text }: { text: string }) {
   const [done, setDone] = useState(false);
