@@ -22,6 +22,7 @@ export default function Admin({ initial }: { initial: Doc }) {
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const [pwSheet, setPwSheet] = useState(false);
+  const [orders, setOrders] = useState<any[] | null>(null);
 
   useEffect(() => {
     let saved = "";
@@ -89,6 +90,7 @@ export default function Admin({ initial }: { initial: Doc }) {
       <Site doc={doc} editing onEdit={(t) => { setMsg(""); setTarget(t); }} />
       <div className="adm-bar">
         <span>{msg || (dirty ? "Unpublished changes" : "Double-tap anything to edit")}</span>
+        <button onClick={async () => { try { setOrders(await rpc("eve_orders_list", { pw })); } catch (err: any) { setMsg(err.message); } }} className="adm-ghost">Orders</button>
         <button onClick={() => setPwSheet(true)} className="adm-ghost">Password</button>
         <button className="pill sm" disabled={!dirty || busy} onClick={publish}>{busy ? "…" : "Publish"}</button>
       </div>
@@ -104,6 +106,29 @@ export default function Admin({ initial }: { initial: Doc }) {
             </div>
           )}
           {msg && <p className="adm-msg">{msg}</p>}
+        </Sheet>
+      )}
+      {orders && (
+        <Sheet onClose={() => setOrders(null)}>
+          <div className="adm-orders">
+            <p className="adm-oh">Crypto orders ({orders.length})</p>
+            <p className="adm-on">Card orders are in the Stripe dashboard (marked EH, product eveholm).</p>
+            {orders.length === 0 && <p className="adm-on">No crypto orders yet.</p>}
+            {orders.map((o) => (
+              <div key={o.ref} className="adm-o">
+                <p><b>{o.ref}</b> · {Number(o.amount).toFixed(2)} USDT ({o.network}) · {new Date(o.created_at).toLocaleString()}</p>
+                <p>{o.model}{o.build ? `, ${o.build}` : ""}</p>
+                <p>{o.name} · {o.email}{o.phone ? ` · ${o.phone}` : ""}</p>
+                <p>{[o.address?.line1, o.address?.line2, o.address?.city, o.address?.state, o.address?.postal_code, o.address?.country].filter(Boolean).join(", ")}</p>
+                <select value={o.status} onChange={async (e) => {
+                  const st = e.target.value;
+                  try { await rpc("eve_order_status", { pw, order_ref: o.ref, new_status: st }); setOrders((l) => l!.map((x) => x.ref === o.ref ? { ...x, status: st } : x)); } catch (err: any) { setMsg(err.message); }
+                }}>
+                  {["awaiting_payment", "paid", "shipped", "delivered", "cancelled"].map((x) => <option key={x} value={x}>{x.replace("_", " ")}</option>)}
+                </select>
+              </div>
+            ))}
+          </div>
         </Sheet>
       )}
       {pwSheet && (

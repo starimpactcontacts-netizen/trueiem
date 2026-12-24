@@ -21,5 +21,5 @@ export default async function ProductRoute({ params }: P) {
   const { slug } = await params;
   const doc = await loadDoc();
   if (!modelsOf(doc).some((x) => x.slug === slug)) notFound();
-  return <Site doc={doc} product={slug} canBuy={!!process.env.STRIPE_SECRET_KEY && !!priceCents(doc.shop.price)} />;
+  return <Site doc={doc} product={slug} canBuy={!!priceCents(doc.shop.price)} />;
 }

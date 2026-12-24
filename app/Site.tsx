@@ -2,6 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import { modelsOf, type Doc, type Media, type Product } from "@/lib/content";
 import Waitlist from "./Waitlist";
+import { useActionState } from "react";
+import { cryptoOrder, type CryptoResult } from "./actions";
 import Logo from "./Logo";
 
 export type EditKind = "text" | "long" | "media" | "link";
@@ -384,7 +386,8 @@ function Acc({ title, children }: { title: string; children: React.ReactNode }) 
   );
 }
 
-function Buy({ slug, build, label }: { slug: string; build?: string; label: string }) {
+function Buy({ slug, build, label, crypto }: { slug: string; build?: string; label: string; crypto?: { address: string; network?: string; coin?: string } }) {
+  const [payCrypto, setPayCrypto] = useState(false);
   const [age, setAge] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -407,17 +410,72 @@ function Buy({ slug, build, label }: { slug: string; build?: string; label: stri
       </label>
       <button type="button" className="pdp-btn" onClick={go} disabled={busy}>{busy ? "Opening secure checkout…" : label}</button>
       {err && <p className="wl-err">{err}</p>}
-      <p className="pdp-note">Secure checkout by Stripe.</p>
+      {crypto?.address && !payCrypto && (
+        <button type="button" className="pdp-btn pdp-btn2" onClick={() => { if (!age) { setErr("Please confirm you are 18 or older."); return; } setErr(""); setPayCrypto(true); }}>Pay with crypto ({crypto.coin || "USDT"})</button>
+      )}
+      {payCrypto && crypto?.address && <CryptoPay slug={slug} build={build} coin={crypto.coin || "USDT"} />}
+      <p className="pdp-note">Secure card checkout by Stripe{crypto?.address ? `, or pay with ${crypto.coin || "USDT"} for full privacy` : ""}.</p>
     </div>
   );
 }
 
-function Privacy({ billing }: { billing: string }) {
+const COUNTRY_NAMES: [string, string][] = [["US", "United States"], ["CA", "Canada"], ["GB", "United Kingdom"], ["IE", "Ireland"], ["AU", "Australia"], ["NZ", "New Zealand"], ["DE", "Germany"], ["FR", "France"], ["NL", "Netherlands"], ["BE", "Belgium"], ["LU", "Luxembourg"], ["AT", "Austria"], ["CH", "Switzerland"], ["NO", "Norway"], ["SE", "Sweden"], ["DK", "Denmark"], ["FI", "Finland"], ["ES", "Spain"], ["PT", "Portugal"], ["IT", "Italy"], ["PL", "Poland"], ["CZ", "Czechia"]];
+
+function Copy({ text }: { text: string }) {
+  const [done, setDone] = useState(false);
+  return <button type="button" className="copy" onClick={() => { navigator.clipboard?.writeText(text).then(() => { setDone(true); setTimeout(() => setDone(false), 1500); }); }}>{done ? "Copied" : "Copy"}</button>;
+}
+
+function CryptoPay({ slug, build, coin }: { slug: string; build?: string; coin: string }) {
+  const [state, action, pending] = useActionState<CryptoResult | null, FormData>(cryptoOrder, null);
+  if (state?.ok) {
+    const amt = state.amount.toFixed(2);
+    return (
+      <div className="cpay">
+        <p className="cpay-h">Order {state.ref} is reserved</p>
+        <p className="cpay-s">Send exactly this amount. The cents identify your order, so please don&apos;t round it.</p>
+        <div className="cpay-row"><span><small>Amount</small>{amt} {coin}</span><Copy text={amt} /></div>
+        <div className="cpay-row"><span><small>Network</small>{state.network}</span></div>
+        <div className="cpay-row"><span className="cpay-addr"><small>Wallet address</small>{state.address}</span><Copy text={state.address} /></div>
+        <p className="cpay-s">Only send {coin} on the {state.network} network. Other coins or networks can&apos;t be recovered. We email you once the payment is confirmed, usually within 24 hours, and again with tracking when it ships.</p>
+      </div>
+    );
+  }
+  return (
+    <form action={action} className="cform">
+      <input type="hidden" name="model" value={slug} />
+      <input type="hidden" name="build" value={build || ""} />
+      <input type="hidden" name="adult" value="yes" />
+      <p className="cpay-h">Shipping details</p>
+      <input name="email" type="email" required placeholder="Email" autoComplete="email" />
+      <input name="name" required placeholder="Full name" autoComplete="name" />
+      <input name="phone" type="tel" placeholder="Phone (for the courier)" autoComplete="tel" />
+      <input name="line1" required placeholder="Address" autoComplete="address-line1" />
+      <input name="line2" placeholder="Apartment, suite (optional)" autoComplete="address-line2" />
+      <div className="cform-2">
+        <input name="city" required placeholder="City" autoComplete="address-level2" />
+        <input name="postal_code" required placeholder="Postal code" autoComplete="postal-code" />
+      </div>
+      <div className="cform-2">
+        <input name="state" placeholder="State / region" autoComplete="address-level1" />
+        <select name="country" required defaultValue="" autoComplete="country">
+          <option value="" disabled>Country</option>
+          {COUNTRY_NAMES.map(([c, n]) => <option key={c} value={c}>{n}</option>)}
+        </select>
+      </div>
+      <button className="pdp-btn" disabled={pending}>{pending ? "Reserving…" : `Continue to ${coin} payment`}</button>
+      {state && !state.ok && <p className="wl-err">{state.msg}</p>}
+    </form>
+  );
+}
+
+function Privacy({ billing, coin }: { billing: string; coin?: string }) {
   const items = [
     { t: "Discreet billing", b: `Your card statement shows only ${billing}. Nothing about the product.` },
     { t: "Plain packaging", b: "One unmarked, reinforced box with no logos, product names or pictures on the outside." },
     { t: "Quiet emails", b: "Receipts and shipping emails list only the model name and your order number." },
     { t: "Your data stays yours", b: "We never sell or share your details. Card payments are handled by Stripe, so we never see your card number." },
+    ...(coin ? [{ t: `Pay with ${coin}`, b: `Prefer nothing on your bank statement at all? Pay with ${coin} instead of a card.` }] : []),
   ];
   return (
     <div className="priv">
@@ -499,13 +557,13 @@ function ProductPage({ doc, slug, canBuy }: { doc: Doc; slug: string; canBuy?: b
         )}
         <div className="pdp-cta" ref={cta} id="buy">
           {canBuy
-            ? <Buy slug={m.slug} build={p?.builds?.[build]?.name} label={`Buy now${s.price ? ` · ${s.price}` : ""}`} />
+            ? <Buy slug={m.slug} build={p?.builds?.[build]?.name} label={`Buy now${s.price ? ` · ${s.price}` : ""}`} crypto={s.crypto} />
             : <>
                 <Waitlist key={m.slug} label={`${s.cta} ${m.short}`} source={m.slug} block />
                 <p className="pdp-note">{s.note.replace(/^pick your model and join the waitlist\.\s*/i, "")}</p>
               </>}
         </div>
-        <Privacy billing={s.billingName || "EVEHOLM"} />
+        <Privacy billing={s.billingName || "EVEHOLM"} coin={s.crypto?.address ? s.crypto.coin || "USDT" : undefined} />
         <div className="accs">
           <Acc title="Shipping and delivery">
             <p>Ships discreetly in one unmarked, reinforced parcel.{delivery && /\d/.test(delivery) ? ` Parcel size ${delivery.replace(/^.*?(\d)/, "$1")}.` : ""}</p>

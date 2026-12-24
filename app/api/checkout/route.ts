@@ -3,14 +3,26 @@ import { loadDoc, modelsOf, priceCents } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 
+const BRIDGE = process.env.EVE_CHECKOUT_BRIDGE || "https://itflew.com/api/eve";
+
 const COUNTRIES = ["US", "CA", "GB", "IE", "AU", "NZ", "DE", "FR", "NL", "BE", "LU", "AT", "CH", "NO", "SE", "DK", "FI", "ES", "PT", "IT", "PL", "CZ"];
 
 export async function POST(req: Request) {
   const key = process.env.STRIPE_SECRET_KEY;
-  if (!key) return NextResponse.json({ error: "Checkout is not open yet." }, { status: 503 });
   let body: { slug?: unknown; build?: unknown; adult?: unknown };
   try { body = await req.json(); } catch { return NextResponse.json({ error: "Bad request." }, { status: 400 }); }
   if (body.adult !== true) return NextResponse.json({ error: "Please confirm you are 18 or older." }, { status: 400 });
+  if (!key) {
+    // No Stripe key on this project: checkout runs through the shared Stripe account's bridge.
+    try {
+      const r = await fetch(BRIDGE, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug: body.slug, build: body.build, adult: true }), cache: "no-store" });
+      const j = await r.json().catch(() => null);
+      if (r.ok && j?.url) return NextResponse.json({ url: j.url });
+      return NextResponse.json({ error: j?.error || "Checkout is unavailable right now. Try again shortly." }, { status: r.status === 400 ? 400 : 502 });
+    } catch {
+      return NextResponse.json({ error: "Checkout is unavailable right now. Try again shortly." }, { status: 502 });
+    }
+  }
 
   const doc = await loadDoc();
   const m = modelsOf(doc).find((x) => x.slug === body.slug);
@@ -20,7 +32,7 @@ export async function POST(req: Request) {
   const build = typeof body.build === "string" && builds.includes(body.build) ? body.build : builds[0];
 
   const origin = new URL(req.url).origin;
-  const ship = Math.max(0, Math.round(Number(process.env.EVE_SHIPPING_CENTS || 0)) || 0);
+  const ship = Math.max(0, Math.round(Number(doc.shop.shipCents || 0)) || 0);
   const f = new URLSearchParams();
   f.set("mode", "payment");
   f.set("line_items[0][quantity]", "1");
