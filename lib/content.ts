@@ -90,23 +90,21 @@ export const DEFAULT_DOC: Doc = {
     more: "Add more details here.",
   },
   fine: [
-    "Images are for illustrative purposes. Design and specifications may change before release.",
+    "Images are for illustrative purposes.",
   ],
   footer: {
     links: [
-      { label: "Contact Us", href: "mailto:hello@eveholm.com" },
-      { label: "Customer Service", href: "#" },
-      { label: "Legal Notice", href: "#" },
-      { label: "About", href: "#" },
-      { label: "Subscribe", href: "#join" },
+      { label: "Track your order", href: "#track" },
+      { label: "Shop Series 1", href: "/#shop" },
+      { label: "Contact", href: "mailto:hello@eveholm.com" },
     ],
-    socialNote: "Follow our official social accounts.",
+    socialNote: "",
     socials: [
       { label: "Instagram", href: "#" },
       { label: "TikTok", href: "#" },
       { label: "X", href: "#" },
     ],
-    copy: "© 2026 EVEHOLM",
+    copy: "Eveholm © 2026",
   },
 };
 

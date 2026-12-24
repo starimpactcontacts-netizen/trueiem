@@ -1,0 +1,87 @@
+import { NextResponse } from "next/server";
+import { loadDoc } from "@/lib/content";
+
+// Eveholm Assist: store help chat. Uses the Vercel AI Gateway (deployment OIDC token);
+// falls back to fixed answers from the site's own content if the gateway is unavailable.
+type Msg = { role: "user" | "assistant"; content: string };
+const MODEL = "anthropic/claude-haiku-5.5";
+const hits = new Map<string, number[]>();
+
+function facts(doc: Awaited<ReturnType<typeof loadDoc>>) {
+  const s = doc.shop;
+  const models = Object.entries(doc.products || {}).map(([k, p]) => {
+    const pp = p as { summary?: string; builds?: { name: string; body?: string }[]; specs?: { label: string; value: string }[] };
+    return `- Eveholm ${k.charAt(0).toUpperCase() + k.slice(1)}: ${pp.summary || ""}\n  Builds: ${(pp.builds || []).map((b) => b.name + (b.body ? ` (${b.body})` : "")).join("; ")}\n  Specs: ${(pp.specs || []).map((x) => `${x.label}: ${x.value}`).join("; ")}`;
+  }).join("\n");
+  return `Price: ${s.price || "see site"} for any Series 1 model and build. Shipping: ${s.shipCents ? `$${(s.shipCents / 100).toFixed(2)}` : "free"}, in one plain, unmarked box.
+Add-on: ${s.addon ? `${s.addon.name} ${s.addon.price}, currently ${s.addon.status}` : "none"}.
+Payment: card through Stripe checkout (card statement shows ${s.billingName || "EVEHOLM"}, nothing about the product), or USDT on ${s.crypto?.network || "Solana"} (choose "Pay with crypto" on a product page; send the exact amount shown).
+Ships to: US, Canada, UK, Ireland, Australia, New Zealand, Germany, France, Netherlands, Belgium, Luxembourg, Austria, Switzerland, Norway, Sweden, Denmark, Finland, Spain, Portugal, Italy, Poland, Czechia.
+Order tracking: tap the person icon at the top of the site, enter the order number (starts with EH) and the email used.
+Buyers must be 18 or older. Contact: hello@eveholm.com.
+Models:
+${models}`;
+}
+
+function fallback(q: string, doc: Awaited<ReturnType<typeof loadDoc>>) {
+  const t = q.toLowerCase();
+  const s = doc.shop;
+  if (/track|where.*order|status|shipped|deliver/.test(t)) return "Tap the person icon at the top of the page, then enter your order number (it starts with EH) and the email you used. You'll see the live status and tracking.";
+  if (/pay|card|crypto|usdt|bitcoin|klarna|stripe/.test(t)) return `You can pay by card through Stripe, or with USDT on ${s.crypto?.network || "Solana"} using "Pay with crypto" on any product page.`;
+  if (/statement|bank|billing|discreet|privacy|private|package|box/.test(t)) return `Your card statement shows only ${s.billingName || "EVEHOLM"}, nothing about the product. Orders ship in one plain, unmarked box, and our emails never describe what's inside.`;
+  if (/price|cost|how much|\$/.test(t)) return `Every Series 1 model is ${s.price}. Shipping is ${s.shipCents ? `$${(s.shipCents / 100).toFixed(2)}` : "free"}.`;
+  if (/ship|country|countries|international/.test(t)) return "We ship to the US, Canada, the UK, Ireland, Australia, New Zealand and most of Europe, in one plain, unmarked box.";
+  if (/voice|ai|talk/.test(t)) return s.addon ? `The ${s.addon.name} module is ${s.addon.price} and is ${s.addon.status.toLowerCase()} right now.` : "Ask us at hello@eveholm.com.";
+  if (/ruby|onyx|pearl|model|height|weight|size|build|silicone|tpe|hybrid/.test(t)) return "Ruby, Onyx and Pearl are all 165 to 170 cm and come in Full silicone, Hybrid or TPE builds. Each product page lists the full specs.";
+  return "I can help with models, payment, privacy, shipping and order tracking. For anything else, email hello@eveholm.com.";
+}
+
+export async function POST(req: Request) {
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "?";
+  const now = Date.now();
+  const list = (hits.get(ip) || []).filter((x) => now - x < 10 * 60_000);
+  if (list.length >= 30) return NextResponse.json({ reply: "You're sending messages quickly. Give it a minute and try again." });
+  list.push(now); hits.set(ip, list);
+
+  let body: { messages?: Msg[] };
+  try { body = await req.json(); } catch { return NextResponse.json({ error: "Bad request" }, { status: 400 }); }
+  const msgs = (Array.isArray(body.messages) ? body.messages : [])
+    .filter((m) => (m?.role === "user" || m?.role === "assistant") && typeof m.content === "string")
+    .slice(-12)
+    .map((m) => ({ role: m.role, content: m.content.slice(0, 800) }));
+  if (!msgs.length || msgs[msgs.length - 1].role !== "user") return NextResponse.json({ error: "Bad request" }, { status: 400 });
+  const doc = await loadDoc();
+  const last = msgs[msgs.length - 1].content;
+
+  const token = process.env.AI_GATEWAY_API_KEY || req.headers.get("x-vercel-oidc-token") || process.env.VERCEL_OIDC_TOKEN;
+  if (token) {
+    try {
+      const r = await fetch("https://ai-gateway.vercel.sh/v1/chat/completions", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: MODEL,
+          max_tokens: 400,
+          messages: [
+            { role: "system", content: `You are Eveholm Assist, the customer help chat on eveholm.com. Eveholm sells Series 1 adult companions (full-size, lifelike) with an optional AI voice module.
+Answer only questions about Eveholm's products, ordering, payment, privacy, shipping and order tracking, using the facts below. Be warm, brief and plain: two to four short sentences, no markdown, no lists, no emojis.
+Never invent facts, prices, delivery times, discounts, policies or features that are not listed. If you don't know, say so and point to hello@eveholm.com.
+Keep it tasteful: don't write sexual or explicit content, and politely steer back to helping with the store. Don't discuss anything unrelated to Eveholm.
+Facts:
+${facts(doc)}` },
+            ...msgs,
+          ],
+        }),
+        signal: AbortSignal.timeout(20000),
+      });
+      if (r.ok) {
+        const j = await r.json();
+        const reply = String(j?.choices?.[0]?.message?.content || "").trim();
+        if (reply) return NextResponse.json({ reply });
+      } else {
+        console.error("chat gateway", r.status, (await r.text()).slice(0, 200));
+      }
+    } catch (e) { console.error("chat gateway", e); }
+  }
+  return NextResponse.json({ reply: fallback(last, doc) });
+}

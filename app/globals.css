@@ -83,17 +83,13 @@ h2{font-size:clamp(30px,7.4vw,44px);font-weight:600;line-height:1.15;letter-spac
 
 .fine{padding:56px 24px 64px;max-width:760px;display:flex;flex-direction:column;gap:22px;font-size:14px;line-height:1.6;color:#8a8a8a;white-space:pre-line}
 
-.foot{border-top:1px solid var(--line)}
-.foot-links{display:flex;flex-direction:column;gap:20px;padding:56px 24px;font-size:17px}
-.foot-social{border-top:1px solid var(--line);padding:48px 24px 80px;font-size:15px}
-.foot-social>div{display:flex;flex-wrap:wrap;gap:16px 34px;margin-top:32px;font-size:17px}
 .copy{margin-top:48px;font-family:var(--font-display),Georgia,serif;-webkit-text-stroke:.02em currentColor;font-size:16px}
 
 @media (min-width:900px){
   .nav{height:80px;padding:0 32px}.hero{margin-top:-80px}.hero-m{--navh:80px}.logo svg,.logo img{height:22px}
   .card{flex-basis:46vw}.rail{padding:0 27vw}
   .feat-head,.specs{margin:0 auto;text-align:left}
-  .fine,.foot-links,.foot-social{padding-left:max(24px,calc(50vw - 380px));padding-right:max(24px,calc(50vw - 380px))}
+  .fine{padding-left:max(24px,calc(50vw - 380px));padding-right:max(24px,calc(50vw - 380px))}
 }
 
 .shop{padding:56px 16px 64px;scroll-margin-top:72px}
@@ -339,3 +335,51 @@ h2{font-size:clamp(30px,7.4vw,44px);font-weight:600;line-height:1.15;letter-spac
 .adm-ship input[name=url]{grid-column:1/-1}
 .adm-ship button{grid-column:1/-1;justify-self:start}
 .trows .copy{margin:0;align-self:center;font:inherit;font-size:13px;background:#fff;color:var(--ink);cursor:pointer}
+/* footer, Tesla-style */
+.foot{display:flex;flex-direction:column;align-items:center;gap:13px;padding:44px 24px 40px;font-size:12px;color:#5c5e62;text-align:center}
+.foot a:hover{color:var(--ink)}
+.foot-pad{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.foot-soc{display:flex;gap:22px;margin-bottom:8px;color:var(--ink)}
+.foot-soc a{display:grid;place-items:center;width:28px;height:28px}
+/* sticky assist bar */
+.abar{position:fixed;left:0;right:0;bottom:0;z-index:90;display:flex;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid rgba(0,0,0,.06)}
+.abar-chat{flex:none;width:46px;height:44px;border-radius:6px;background:#f4f4f4;border:0;display:grid;place-items:center;color:var(--ink);cursor:pointer}
+.abar-go{flex:1;height:44px;border-radius:6px;background:#f4f4f4;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;color:var(--ink)}
+@media(min-width:760px){.abar{left:auto;right:24px;bottom:24px;width:360px;border-radius:12px;border:1px solid rgba(0,0,0,.07);padding:8px}}
+/* chat */
+.amodal{position:fixed;inset:0;z-index:210;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,0);transition:background .35s}
+.amodal.in{background:rgba(0,0,0,.3)}
+.asheet{position:relative;width:100%;max-width:480px;height:calc(100svh - 56px);background:#fff;border-radius:16px 16px 0 0;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .5s cubic-bezier(.2,.8,.2,1);overflow:hidden}
+.amodal.in .asheet{transform:none}
+@media(min-width:760px){.amodal{justify-content:flex-end;align-items:flex-end;padding:24px}.asheet{height:min(680px,calc(100svh - 48px));border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.18)}}
+.ahead{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;padding:12px 10px;border-bottom:1px solid #f0f0f0}
+.ahead p{text-align:center;font-size:14px;font-weight:500}
+.ahead button{width:40px;height:40px;display:grid;place-items:center;background:none;border:0;color:var(--ink);cursor:pointer}
+.alist{flex:1;overflow:auto;padding:18px 16px;display:flex;flex-direction:column;gap:12px}
+.amsg{align-self:flex-start;max-width:86%;background:#f4f4f4;border-radius:8px;padding:11px 13px;font-size:14px;line-height:1.5;white-space:pre-wrap;animation:amin .35s cubic-bezier(.2,.8,.2,1) both}
+.amsg.me{align-self:flex-end;background:var(--ink);color:#fff}
+@keyframes amin{from{opacity:0;transform:translateY(6px)}}
+.ablock{display:flex;flex-direction:column;gap:6px}
+.atools{display:flex;gap:4px;color:#8a8a8a}
+.atools button{width:28px;height:26px;display:grid;place-items:center;background:none;border:0;color:inherit;cursor:pointer;border-radius:6px}
+.atools button.on{color:var(--ink);background:#f0f0f0}
+.atools .dn svg{transform:scaleY(-1)}
+.atools small{font-size:11px}
+.atyping{display:flex;gap:4px;padding:14px}
+.atyping i{width:6px;height:6px;border-radius:50%;background:#9a9a9a;animation:adot 1s infinite ease-in-out}
+.atyping i:nth-child(2){animation-delay:.15s}.atyping i:nth-child(3){animation-delay:.3s}
+@keyframes adot{0%,80%,100%{opacity:.3;transform:none}40%{opacity:1;transform:translateY(-3px)}}
+.aended{display:flex;gap:12px;font-size:13px;color:#5c5e62}
+.aended span{color:var(--ink)}
+.anew{align-self:flex-end;height:38px;padding:0 14px;border:1px solid #d0d0d0;border-radius:6px;background:#fff;font-size:13px;cursor:pointer;color:var(--ink)}
+.aform{padding:8px 16px calc(14px + env(safe-area-inset-bottom))}
+.adisc{font-size:11px;color:#5c5e62;text-align:center;margin-bottom:8px}
+.ainput{display:flex;align-items:center;border:1px solid #d7d7d7;border-radius:8px;padding:4px 4px 4px 14px}
+.ainput input{flex:1;min-width:0;height:40px;border:0;outline:0;font-size:16px;background:none;color:var(--ink)}
+.ainput button{width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;border:0;display:grid;place-items:center;cursor:pointer;transition:opacity .2s}
+.ainput button:disabled{opacity:.18;cursor:default}
+.aconfirm{position:absolute;inset:0;background:rgba(255,255,255,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:flex-end;padding:12px;animation:amin .25s both}
+.aconfirm>div{width:100%;background:#fff;border-radius:10px;border:1px solid #ececec;box-shadow:0 8px 30px rgba(0,0,0,.08);padding:22px 20px 20px;text-align:center}
+.aconfirm p{font-size:15px;font-weight:500;margin-bottom:16px}
+.aconfirm>div>div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.aconfirm button{height:42px;border-radius:6px;border:0;background:#f4f4f4;font-size:14px;cursor:pointer;color:var(--ink)}
