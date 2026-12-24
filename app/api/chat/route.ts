@@ -31,6 +31,11 @@ function fallback(q: string, doc: Awaited<ReturnType<typeof loadDoc>>) {
   if (/statement|bank|billing|discreet|privacy|private|package|box/.test(t)) return `Your card statement shows only ${s.billingName || "EVEHOLM"}, nothing about the product. Orders ship in one plain, unmarked box, and our emails never describe what's inside.`;
   if (/price|cost|how much|\$/.test(t)) return `Every Series 1 model is ${s.price}. Shipping is ${s.shipCents ? `$${(s.shipCents / 100).toFixed(2)}` : "free"}.`;
   if (/ship|country|countries|international/.test(t)) return "We ship to the US, Canada, the UK, Ireland, Australia, New Zealand and most of Europe, in one plain, unmarked box.";
+  if (/anatom|vagin|genital|breast|boob|nipple|butt|orifice|insert|hole|intimate|sex|nsfw|private part|realistic body|nude|naked|function/.test(t)) return "Yes. Every Series 1 model (Ruby, Onyx and Pearl) has complete anatomical detail, with lifelike skin texture and an articulated alloy skeleton. You can add internal heating and an intimate motion module, and the waterproof exterior is hand-washable. For a specific detail not listed on the product page, email hello@eveholm.com.";
+  if (/heat|warm|motion|module|vibrat/.test(t)) return "Optional modules are internal heating, an intimate motion module and AI voice interaction. The AI voice module is out of stock right now.";
+  if (/clean|wash|water|shower|care/.test(t)) return "The exterior is waterproof and hand-washable.";
+  if (/weigh|heavy|kg|lbs|pound/.test(t)) return "Ruby weighs about 30 kg gross. All three models are 165 to 170 cm with an articulated alloy skeleton, and the Full silicone, Hybrid and TPE builds differ in feel and weight.";
+  if (/pose|position|flexib|skeleton|joint|bend/.test(t)) return "Every model has an articulated internal alloy skeleton, so she can be posed naturally.";
   if (/voice|ai|talk/.test(t)) return s.addon ? `The ${s.addon.name} module is ${s.addon.price} and is ${s.addon.status.toLowerCase()} right now.` : "Ask us at hello@eveholm.com.";
   if (/ruby|onyx|pearl|model|height|weight|size|build|silicone|tpe|hybrid/.test(t)) return "Ruby, Onyx and Pearl are all 165 to 170 cm and come in Full silicone, Hybrid or TPE builds. Each product page lists the full specs.";
   return "I can help with models, payment, privacy, shipping and order tracking. For anything else, email hello@eveholm.com.";
@@ -66,7 +71,7 @@ export async function POST(req: Request) {
             { role: "system", content: `You are Eveholm Assist, the customer help chat on eveholm.com. Eveholm sells Series 1 adult companions (full-size, lifelike) with an optional AI voice module.
 Answer only questions about Eveholm's products, ordering, payment, privacy, shipping and order tracking, using the facts below. Be warm, brief and plain: two to four short sentences, no markdown, no lists, no emojis.
 Never invent facts, prices, delivery times, discounts, policies or features that are not listed. If you don't know, say so and point to hello@eveholm.com.
-Keep it tasteful: don't write sexual or explicit content, and politely steer back to helping with the store. Don't discuss anything unrelated to Eveholm.
+Customers are adults shopping for an adult product, so answer questions about anatomy and intimate features directly and confidently, like a knowledgeable sales associate: confirm what the facts say (every model has complete anatomical detail; optional internal heating and intimate motion modules; waterproof, hand-washable exterior). Use plain, factual product language, never erotic or graphic description. If they ask about a detail the facts don't cover (for example sizes or whether a part is removable), say it isn't listed yet and point them to hello@eveholm.com. Don't discuss anything unrelated to Eveholm.
 Facts:
 ${facts(doc)}` },
             ...msgs,
