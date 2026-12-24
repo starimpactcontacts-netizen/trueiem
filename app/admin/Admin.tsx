@@ -23,6 +23,13 @@ export default function Admin({ initial }: { initial: Doc }) {
   const [busy, setBusy] = useState(false);
   const [pwSheet, setPwSheet] = useState(false);
   const [orders, setOrders] = useState<any[] | null>(null);
+  const [stats, setStats] = useState<any | null>(null);
+  const [range, setRange] = useState(7);
+  const [hide, setHide] = useState(true);
+  useEffect(() => { try { localStorage.setItem("eve_owner", "1"); } catch {} }, []);
+  async function loadStats(d = range, h = hide) {
+    try { const r = await rpc("eve_stats", { pw, days: d, hide: h ? ["SE", "IN"] : [] }); setStats(r || {}); } catch (err: any) { setMsg(err.message); }
+  }
 
   useEffect(() => {
     let saved = "";
@@ -90,6 +97,7 @@ export default function Admin({ initial }: { initial: Doc }) {
       <Site doc={doc} editing onEdit={(t) => { setMsg(""); setTarget(t); }} />
       <div className="adm-bar">
         <span>{msg || (dirty ? "Unpublished changes" : "Double-tap anything to edit")}</span>
+        <button onClick={() => loadStats()} className="adm-ghost">Stats</button>
         <button onClick={async () => { try { setOrders(await rpc("eve_orders_list", { pw })); } catch (err: any) { setMsg(err.message); } }} className="adm-ghost">Orders</button>
         <button onClick={() => setPwSheet(true)} className="adm-ghost">Password</button>
         <button className="pill sm" disabled={!dirty || busy} onClick={publish}>{busy ? "…" : "Publish"}</button>
@@ -106,6 +114,35 @@ export default function Admin({ initial }: { initial: Doc }) {
             </div>
           )}
           {msg && <p className="adm-msg">{msg}</p>}
+        </Sheet>
+      )}
+      {stats && (
+        <Sheet onClose={() => setStats(null)}>
+          <div className="st">
+            <div className="st-top">
+              <p className="adm-oh">Visitors</p>
+              <div className="st-r">{[1, 7, 30, 90].map((d) => <button key={d} className={range === d ? "on" : ""} onClick={() => { setRange(d); loadStats(d, hide); }}>{d === 1 ? "24h" : `${d}d`}</button>)}</div>
+            </div>
+            <label className="st-h"><input type="checkbox" checked={hide} onChange={(e) => { setHide(e.target.checked); loadStats(range, e.target.checked); }} /> Hide Sweden and India</label>
+            <div className="st-k">
+              <div><b>{stats.live ?? 0}</b><small>Live now</small></div>
+              <div><b>{stats.visitors ?? 0}</b><small>Visitors</small></div>
+              <div><b>{stats.visits ?? 0}</b><small>Visits</small></div>
+              <div><b>{stats.pageviews ?? 0}</b><small>Page views</small></div>
+            </div>
+            {stats.daily?.length > 0 && (() => { const mx = Math.max(1, ...stats.daily.map((x: any) => x.v)); return (
+              <div className="st-ch">{stats.daily.map((x: any) => <span key={x.d} title={`${x.d}: ${x.v} visitors, ${x.p} views`}><i style={{ height: `${(x.v / mx) * 100}%` }} /></span>)}</div>
+            ); })()}
+            {stats.funnel && (
+              <div className="st-l"><p>Funnel (visitors)</p>
+                {[["visitors", "Visited"], ["product_view", "Viewed a model"], ["buy_click", "Tapped Buy now"], ["crypto_start", "Opened crypto pay"], ["crypto_reserved", "Reserved USDT order"], ["purchase", "Paid (card)"]].map(([k, l]) => <div key={k}><span>{l}</span><b>{stats.funnel[k] ?? 0}</b></div>)}
+              </div>
+            )}
+            {[["countries", "Countries"], ["cities", "Cities"], ["pages", "Pages"], ["refs", "Sources"], ["devices", "Devices"], ["browsers", "Browsers"], ["events", "Actions"]].map(([k, l]) => (stats[k]?.length ? (
+              <div key={k} className="st-l"><p>{l}</p>{stats[k].map((x: any) => <div key={x.k}><span>{x.k}</span><b>{x.n}</b></div>)}</div>
+            ) : null))}
+            {stats.consent && <p className="adm-on">Cookie consent: {stats.consent.yes} accepted, {stats.consent.no} without cookies (counted anonymously).</p>}
+          </div>
         </Sheet>
       )}
       {orders && (

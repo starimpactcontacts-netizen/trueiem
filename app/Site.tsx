@@ -4,6 +4,8 @@ import { modelsOf, type Doc, type Media, type Product } from "@/lib/content";
 import Waitlist from "./Waitlist";
 import Track from "./Track";
 import Assist, { AssistBar } from "./Assist";
+import Cookies from "./Cookies";
+import { track as trackEvent } from "@/lib/track";
 import { useActionState } from "react";
 import { cryptoOrder, type CryptoResult } from "./actions";
 import Logo from "./Logo";
@@ -397,6 +399,7 @@ function Buy({ slug, build, label, crypto }: { slug: string; build?: string; lab
     if (!age) { setErr("Please confirm you are 18 or older."); return; }
     setBusy(true); setErr("");
     try {
+      trackEvent("buy_click", { model: slug, build });
       const r = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug, build, adult: true }) });
       const j = await r.json();
       if (r.ok && j.url) { window.location.href = j.url; return; }
@@ -413,7 +416,7 @@ function Buy({ slug, build, label, crypto }: { slug: string; build?: string; lab
       <button type="button" className="pdp-btn" onClick={go} disabled={busy}>{busy ? "Opening secure checkout…" : label}</button>
       {err && <p className="wl-err">{err}</p>}
       {crypto?.address && !payCrypto && (
-        <button type="button" className="pdp-btn pdp-btn2" onClick={() => { if (!age) { setErr("Please confirm you are 18 or older."); return; } setErr(""); setPayCrypto(true); }}>Pay with crypto ({crypto.coin || "USDT"})</button>
+        <button type="button" className="pdp-btn pdp-btn2" onClick={() => { if (!age) { setErr("Please confirm you are 18 or older."); return; } setErr(""); setPayCrypto(true); trackEvent("crypto_start", { model: slug, build }); }}>Pay with crypto ({crypto.coin || "USDT"})</button>
       )}
       {payCrypto && crypto?.address && <CryptoPay slug={slug} build={build} coin={crypto.coin || "USDT"} />}
       <p className="pdp-note">Secure card checkout by Stripe{crypto?.address ? `, or pay with ${crypto.coin || "USDT"} for full privacy` : ""}.</p>
@@ -430,6 +433,7 @@ function Copy({ text }: { text: string }) {
 
 function CryptoPay({ slug, build, coin }: { slug: string; build?: string; coin: string }) {
   const [state, action, pending] = useActionState<CryptoResult | null, FormData>(cryptoOrder, null);
+  useEffect(() => { if (state?.ok) trackEvent("crypto_reserved", { model: slug, ref: state.ref }); }, [state, slug]);
   if (state?.ok) {
     const amt = state.amount.toFixed(2);
     return (
@@ -676,6 +680,12 @@ export default function Site({ doc, editing, onEdit, product, canBuy, thanks }: 
   const [track, setTrack] = useState(false);
   const [chat, setChat] = useState(false);
   const closeMenu = useCallback(() => setMenu(false), []);
+  useEffect(() => {
+    if (editing) return;
+    trackEvent("pageview");
+    if (product) trackEvent("product_view", { model: product });
+    if (thanks) trackEvent("purchase", { ref: thanks.ref });
+  }, [editing, product, thanks]);
   const closeTrack = useCallback(() => { setTrack(false); if (location.hash === "#track") history.replaceState(null, "", location.pathname + location.search); }, []);
   useEffect(() => {
     const h = () => { if (location.hash === "#track") setTrack(true); };
@@ -792,6 +802,7 @@ export default function Site({ doc, editing, onEdit, product, canBuy, thanks }: 
       </main>
       <Track open={track} onClose={closeTrack} />
       <Assist open={chat} onClose={() => setChat(false)} />
+      {!editing && <Cookies raised={!product && !thanks} />}
       {!editing && !product && !thanks && <AssistBar onChat={() => setChat(true)} cta="Shop Series 1" href="#shop" />}
 
       <footer className={`foot${!editing && !product && !thanks ? " foot-pad" : ""}`}>

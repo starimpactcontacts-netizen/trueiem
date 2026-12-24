@@ -1,6 +1,7 @@
 "use client";
 import { useActionState, useEffect, useMemo, useState } from "react";
 import { trackOrder, type TrackResult } from "./actions";
+import { track } from "@/lib/track";
 import { MAP_W, MAP_H, MAP_DOTS, MAP_PINS } from "@/lib/worldmap";
 
 const STEPS = ["Ordered", "Confirmed", "Shipped", "Delivered"];
@@ -82,6 +83,8 @@ function Result({ o, again }: { o: Extract<TrackResult, { ok: true }>["order"]; 
 export default function Track({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [state, action, pending] = useActionState<TrackResult | null, FormData>(trackOrder, null);
   const [k, setK] = useState(0);
+  useEffect(() => { if (state) track("track_lookup", { found: !!state.ok }); }, [state]);
+  useEffect(() => { if (open) track("track_open"); }, [open]);
   const [shown, setShown] = useState(false);
   useEffect(() => {
     if (!open) return;

@@ -395,3 +395,28 @@ h2{font-size:clamp(30px,7.4vw,44px);font-weight:600;line-height:1.15;letter-spac
 .mn-foot small{font-size:12px;font-weight:400;color:#5c5e62;margin-top:2px}
 @media(min-width:760px){.mn{left:auto;width:420px;box-shadow:-20px 0 60px rgba(0,0,0,.08)}}
 @media (prefers-reduced-motion:reduce){.mn,.mn-list a,.mn-foot>*{transition:none}}
+/* cookie banner */
+.ck{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:120;max-width:400px;padding:14px 16px;border-radius:12px;background:rgba(236,236,238,.86);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 8px 30px rgba(0,0,0,.12);color:var(--ink);opacity:0;transform:translateY(12px);transition:opacity .4s ease,transform .45s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.ck.in{opacity:1;transform:none;pointer-events:auto}
+.ck.up{bottom:calc(76px + env(safe-area-inset-bottom))}
+.ck-h{font-size:14px;font-weight:600;margin-bottom:4px}
+.ck-b{font-size:12.5px;line-height:1.45;color:#3e3e42}
+.ck-a{display:flex;gap:8px;margin-top:11px}
+.ck-a button{height:32px;padding:0 18px;border-radius:6px;border:0;background:#fff;font-size:13px;font-weight:500;color:var(--ink);cursor:pointer}
+@media(min-width:760px){.ck{left:24px;right:auto;bottom:24px}.ck.up{bottom:24px}}
+.st{display:flex;flex-direction:column;gap:14px;max-height:72svh;overflow:auto}
+.st-top{display:flex;align-items:center;justify-content:space-between}
+.st-r{display:flex;gap:4px}
+.st-r button{height:30px;padding:0 10px;border-radius:6px;border:1px solid var(--line);background:#fff;font-size:12px}
+.st-r button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.st-h{font-size:12px;color:#6b6b6b;display:flex;gap:6px;align-items:center}
+.st-k{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.st-k div{background:#f5f5f5;border-radius:10px;padding:10px}
+.st-k b{display:block;font-size:20px;font-weight:600}
+.st-k small{font-size:11px;color:#6b6b6b}
+.st-ch{display:flex;align-items:flex-end;gap:3px;height:70px;padding:4px 0;border-bottom:1px solid var(--line)}
+.st-ch span{flex:1;height:100%;display:flex;align-items:flex-end}
+.st-ch i{display:block;width:100%;background:var(--ink);border-radius:2px 2px 0 0;min-height:2px}
+.st-l p{font-size:12px;color:#6b6b6b;margin-bottom:4px}
+.st-l>div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:13px}
+.st-l span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

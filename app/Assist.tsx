@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { track } from "@/lib/track";
 
 type Msg = { role: "user" | "assistant"; content: string; vote?: 1 | -1 };
 const HELLO: Msg = { role: "assistant", content: "Hello! How can I help you today?" };
@@ -37,6 +38,7 @@ export default function Assist({ open, onClose }: { open: boolean; onClose: () =
   useEffect(() => { list.current?.scrollTo({ top: list.current.scrollHeight, behavior: "smooth" }); }, [msgs, busy, ended, open]);
   useEffect(() => {
     if (!open) { setShown(false); return; }
+    track("chat_open");
     const r = requestAnimationFrame(() => setShown(true));
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -50,6 +52,7 @@ export default function Assist({ open, onClose }: { open: boolean; onClose: () =
     if (!q || busy || ended) return;
     const next: Msg[] = [...msgs, { role: "user", content: q }];
     setMsgs(next); setText(""); setBusy(true);
+    track("chat_message");
     try {
       const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: next.slice(1).map(({ role, content }) => ({ role, content })) }) });
       const j = await r.json().catch(() => null);
