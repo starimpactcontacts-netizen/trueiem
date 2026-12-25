@@ -14,7 +14,7 @@ export default async function Home() {
   const ld = {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "Organization", "@id": `${SITE}/#org`, name: "Eveholm", description: "Online store for life-size, realistic AI companion dolls.", url: SITE, logo: `${SITE}/icon.png`, email: "hello@eveholm.com" },
+      { "@type": "Organization", "@id": `${SITE}/#org`, name: "Eveholm", description: "Online store for life-size, realistic AI companion dolls.", url: SITE, logo: `${SITE}/icon.png`, email: "hello@eveholm.com", sameAs: ["https://www.trustpilot.com/review/eveholm.com"] },
       { "@type": "WebSite", "@id": `${SITE}/#site`, name: "Eveholm", url: SITE, publisher: { "@id": `${SITE}/#org` } },
       { "@type": "ItemList", name: doc.shop.title, itemListElement: catalog(doc).map((m, i) => ({ "@type": "ListItem", position: i + 1, name: m.name, url: m.url })) },
     ],

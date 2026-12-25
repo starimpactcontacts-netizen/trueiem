@@ -7,7 +7,7 @@ import Waitlist from "./Waitlist";
 import Track from "./Track";
 import Assist, { AssistBar } from "./Assist";
 import Cookies from "./Cookies";
-import Trust from "./Trust";
+import Trust, { TrustStrip, TRUSTPILOT } from "./Trust";
 import { Price, RegionPop, RegionLink, useQuote, useRegion, setRegion, fmt, money } from "./Region";
 import { track as trackEvent } from "@/lib/track";
 import { useActionState } from "react";
@@ -398,10 +398,9 @@ function Acc({ title, children }: { title: string; children: React.ReactNode }) 
   );
 }
 
-// Answers are plain text; the contact address becomes a link.
+// Answers are plain text; the contact and Trustpilot addresses become links.
 function Answer({ text }: { text: string }) {
-  const mail = "hello@eveholm.com";
-  return <p>{text.split(mail).map((t, i) => <span key={i}>{i > 0 && <a href={`mailto:${mail}`}>{mail}</a>}{t}</span>)}</p>;
+  return <p>{text.split(/(hello@eveholm\.com|trustpilot\.com\/review\/eveholm\.com)/).map((t, i) => i % 2 === 0 ? t : t.includes("@") ? <a key={i} href={`mailto:${t}`}>{t}</a> : <a key={i} href={TRUSTPILOT} target="_blank" rel="noopener">{t}</a>)}</p>;
 }
 
 function FaqList({ items }: { items: Faq[] }) {
@@ -425,6 +424,7 @@ function FaqPage({ doc }: { doc: Doc }) {
     <section className="faq faq-p">
       <h1>AI companion dolls: your questions, answered</h1>
       <p className="faq-in">What they are, what they cost, how they arrive and how to look after one.</p>
+      <TrustStrip />
       {faqs(doc).map((g) => <div key={g.title} className="faq-g"><h2>{g.title}</h2><FaqList items={g.items} /></div>)}
       <div className="center"><a className="pdp-btn" href="/#shop">Shop Series 1</a></div>
     </section>
@@ -892,6 +892,7 @@ export default function Site({ doc: source, editing, onEdit, product, canBuy, fa
         <Demos doc={doc} editing={editing} />
         {doc.sections.map((s, si) => (editing || s.cards.some((c) => c.media)) && <Carousel key={si} doc={doc} si={si} editing={editing} />)}
         <Specs doc={doc} editing={editing} />
+        {!editing && <TrustStrip />}
         {!editing && <FaqHome doc={source} />}
         </>}
 
@@ -908,6 +909,7 @@ export default function Site({ doc: source, editing, onEdit, product, canBuy, fa
       <footer className={`foot${!editing && !product && !thanks ? " foot-pad" : ""}`}>
         <p {...ed(editing, "footer.copy", "text")}>{doc.footer.copy}</p>
         {doc.footer.links.map((l, i) => <a key={i} href={l.href} {...ed(editing, `footer.links.${i}`, "link", "footer.links", i)}>{l.label}</a>)}
+        {!editing && <a href={TRUSTPILOT} target="_blank" rel="noopener">Trustpilot</a>}
         {!editing && <RegionLink />}
       </footer>
     </div>

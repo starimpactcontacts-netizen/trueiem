@@ -58,7 +58,7 @@ export function faqs(doc: Doc): FaqGroup[] {
       { q: "How should I store her?", a: "Keep her in a relaxed, neutral position, lying on something soft, away from direct sun and heat. Don't leave her in a bent pose for days." },
     ]),
     group("Trust and returns", [
-      { home: true, q: "Is Eveholm legit?", a: "Yes. Eveholm is a real store that sells and ships Series 1. Card payments go through Stripe, so we never see your card number. Every order gets an order number you can track, you have 14 days to return it, and you can reach us at hello@eveholm.com." },
+      { home: true, q: "Is Eveholm legit?", a: "Yes. Eveholm is a real store that sells and ships Series 1. Card payments go through Stripe, so we never see your card number. Every order gets an order number you can track, you have 14 days to return it, and you can reach us at hello@eveholm.com. Our reviews page is trustpilot.com/review/eveholm.com." },
       { home: true, product: true, q: "Can I return her?", a: "Yes. You have 14 days from the day your order arrives. Email hello@eveholm.com with your order number and we send you the return details." },
       { q: "What if something arrives damaged?", a: "Take photos of the box and the damage, keep the packaging and email hello@eveholm.com with your order number as soon as you can." },
       { q: "How do I contact Eveholm?", a: "Email hello@eveholm.com, or use the chat on the site for quick answers about models, payment, delivery and tracking." },

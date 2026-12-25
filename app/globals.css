@@ -466,3 +466,27 @@ h2{font-size:clamp(30px,7.4vw,44px);font-weight:600;line-height:1.15;letter-spac
 .pdp-faq h2{font-size:15px;font-weight:500}
 .pdp-faq .accs{margin-top:14px}
 .pdp-faq>a{display:inline-block;margin-top:16px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.trust li a{display:inline-flex;align-items:center;gap:6px}
+.trust li .ext,.trust-s .ext{margin:0;color:#8a8a8a;transition:transform .2s ease}
+.trust li a:hover .ext,.trust-s a:hover .ext{transform:translate(1px,-1px)}
+.trust-s{max-width:760px;margin:0 auto;padding:24px}
+.trust-s ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.trust-s li{display:flex;flex-direction:column;gap:14px;padding:24px 16px 24px 0;border-bottom:1px solid var(--line);font-size:15px;font-weight:500;line-height:1.35}
+.trust-s li:nth-child(even){padding-left:16px;padding-right:0;border-left:1px solid var(--line)}
+.trust-s li a{display:inline-flex;align-items:center;gap:6px}
+.trust-s small{display:block;margin-top:5px;font-size:13px;font-weight:400;line-height:1.5;color:#6b6b6b}
+.faq .acc-h{padding:22px 0;font-size:17px;font-weight:500;line-height:1.35}
+.faq .acc-b{padding:0 36px 26px 0;font-size:16px;line-height:1.6}
+.faq-p .trust-s{padding:0;margin:40px 0 0;max-width:none}
+@media(min-width:900px){
+.trust-s{max-width:1080px}
+.trust-s ul{grid-template-columns:repeat(4,1fr)}
+.trust-s li,.trust-s li:nth-child(even){padding:30px 24px;border-left:1px solid var(--line)}
+.trust-s li:first-child{padding-left:0;border-left:0}
+.faq-p{max-width:1128px;padding-top:72px}
+.faq-p h1{font-size:56px;letter-spacing:-.025em;max-width:16ch}
+.faq-in{font-size:19px}
+.faq-g{display:grid;grid-template-columns:280px 1fr;gap:40px;margin-top:80px}
+.faq-g h2{font-size:24px;padding-top:20px}
+.faq-g .accs{margin-top:0}
+}

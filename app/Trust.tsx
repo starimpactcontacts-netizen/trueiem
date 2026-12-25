@@ -14,17 +14,38 @@ const MARKS = [
 
 const line = { width: 22, height: 22, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.4, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
 
+export const TRUSTPILOT = "https://www.trustpilot.com/review/eveholm.com";
+
+const POINTS = [
+  { icon: <svg {...line}><rect x="5" y="10.5" width="14" height="10" rx="2" /><path d="M8 10.5V7.5a4 4 0 018 0v3" /></svg>, title: "Secure checkout", body: "Encrypted card payments, processed by Stripe" },
+  { icon: <svg {...line}><path d="M4 9h11a5 5 0 010 10H9" /><path d="M8 5L4 9l4 4" /></svg>, title: "14-day returns", body: "Changed your mind? Return it within 14 days of delivery" },
+  { icon: <svg {...line}><path d="M12 3l8 4.2v9.6L12 21l-8-4.2V7.2z" /><path d="M4 7.2l8 4.3 8-4.3M12 11.5V21" /></svg>, title: "Discreet delivery", body: "One plain, unmarked box with tracking" },
+];
+
+// The four trust points. Trustpilot is a plain link: no stars or scores, since those live on Trustpilot.
+export function TrustPoints() {
+  return (
+    <ul>
+      {POINTS.map((p) => <li key={p.title}>{p.icon}<span>{p.title}<small>{p.body}</small></span></li>)}
+      <li>
+        <svg width="22" height="22" viewBox="-1.5 -1.5 27 27" fill="currentColor" aria-hidden><path d="M17.227 16.67l2.19 6.742-7.413-5.388 5.223-1.354zM24 9.31h-9.165L12.005.589l-2.84 8.723L0 9.3l7.422 5.397-2.84 8.714 7.422-5.388 4.583-3.326L24 9.311z" /></svg>
+        <span><a href={TRUSTPILOT} target="_blank" rel="noopener">Trustpilot<svg className="ext" width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden><path d="M2 9l7-7M3.5 2H9v5.5" /></svg></a><small>Read our reviews or leave your own</small></span>
+      </li>
+    </ul>
+  );
+}
+
+export function TrustStrip() {
+  return <section className="trust-s" aria-label="Buying from Eveholm"><TrustPoints /></section>;
+}
+
 // Reassurance under the buy buttons: secure payment, returns, plain box, accepted methods.
 export default function Trust({ crypto }: { crypto?: boolean }) {
   const q = useQuote();
   const marks = MARKS.filter((m) => (m.id === "klarna" ? q?.klarna || q?.home : m.id === "tether" ? crypto : true));
   return (
     <div className="trust">
-      <ul>
-        <li><svg {...line}><rect x="5" y="10.5" width="14" height="10" rx="2" /><path d="M8 10.5V7.5a4 4 0 018 0v3" /></svg><span>Secure checkout<small>Encrypted card payments, processed by Stripe</small></span></li>
-        <li><svg {...line}><path d="M4 9h11a5 5 0 010 10H9" /><path d="M8 5L4 9l4 4" /></svg><span>14-day returns<small>Changed your mind? Return it within 14 days of delivery</small></span></li>
-        <li><svg {...line}><path d="M12 3l8 4.2v9.6L12 21l-8-4.2V7.2z" /><path d="M4 7.2l8 4.3 8-4.3M12 11.5V21" /></svg><span>Discreet delivery<small>One plain, unmarked box with tracking</small></span></li>
-      </ul>
+      <TrustPoints />
       <div className="marks" aria-label="Accepted payment methods">
         {marks.map((m) => <span key={m.id} className={`mk mk-${m.id}`}><svg viewBox={m.box} fill="currentColor" role="img" aria-label={m.name}><path d={m.d} /></svg></span>)}
       </div>
