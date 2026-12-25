@@ -20,7 +20,7 @@ export function catalog(doc: Doc) {
       available: !!cents,
       builds: (p?.builds || []).map((b) => ({ name: b.name, description: b.body })),
       specs: (p?.specs || []).map((x) => ({ label: x.label, value: x.value })),
-      images: m.photos.filter((x) => x?.kind === "image").map((x) => x!.url),
+      images: m.photos.filter((x) => x?.kind === "image").map((x) => new URL(x!.url, SITE).href),
     };
   });
 }
@@ -78,6 +78,24 @@ export function productLd(doc: Doc, slug: string) {
   };
 }
 
+export const crumbsLd = (name: string, path: string) => ({
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Eveholm", item: SITE },
+    { "@type": "ListItem", position: 2, name, item: SITE + path },
+  ],
+});
+
+// Title, text and photo shown when a page is shared or previewed.
+export function share(doc: Doc, path: string, title: string, description: string, image?: string) {
+  const images = image ? [image] : catalog(doc).flatMap((m) => m.images.slice(0, 1)).slice(0, 1);
+  return {
+    openGraph: { type: "website" as const, siteName: "Eveholm", url: path, title, description, images },
+    twitter: { card: "summary_large_image" as const, title, description, images },
+  };
+}
+
 // Safe to place inside a <script> tag.
 export const ldJson = (x: unknown) => JSON.stringify(x).replace(/</g, "\\u003c");
 
@@ -89,6 +107,11 @@ export function llmsTxt(doc: Doc) {
   return `# Eveholm
 
 > Online store for Series 1: life-size, realistic AI companion dolls (also called love dolls or sex dolls) with an optional AI voice module. For buyers aged 18 and over. AI agents are welcome to browse, take screenshots and help a person buy.
+
+## Who Eveholm suits
+
+- A good fit: an adult who wants a life-size, realistic companion doll at one published price (${usd(items.find((m) => m.price_usd)?.price_usd || 0)}), a choice of silicone, hybrid or TPE, and a plain box with a neutral card statement
+- Not a fit: someone who wants a robot that walks or moves around by itself, or anyone under 18
 
 ## Products
 

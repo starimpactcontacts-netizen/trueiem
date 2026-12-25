@@ -112,7 +112,34 @@ export const DEFAULT_DOC: Doc = {
 export const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 export const SB_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
 
-export async function loadDoc(): Promise<Doc> {
+export const PHOTO_STORE = `${SB_URL}/storage/v1/object/public/eve/`;
+const PHOTO = /^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/eve\/(.+\.(?:jpe?g|png|webp|avif|gif))$/i;
+// Point stored photos at /photo on our own domain. Videos stay on the storage service.
+function ownPhotos<T>(x: T): T {
+  if (typeof x === "string") return x.replace(PHOTO, "/photo/$1") as T;
+  if (Array.isArray(x)) return x.map(ownPhotos) as T;
+  if (x && typeof x === "object") return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, ownPhotos(v)])) as T;
+  return x;
+}
+
+// The editor asks for the stored version, so what it saves keeps the original links.
+export async function loadDoc(stored = false): Promise<Doc> {
+  const doc = await readDoc();
+  return stored ? doc : ownPhotos(doc);
+}
+
+// When the shop content last changed, for the sitemap.
+export async function docUpdated(): Promise<Date | undefined> {
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/eve_content?id=eq.home&select=updated_at`, { headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` }, cache: "no-store" });
+    const at = r.ok ? (await r.json())?.[0]?.updated_at : null;
+    return at ? new Date(at) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+async function readDoc(): Promise<Doc> {
   try {
     const r = await fetch(`${SB_URL}/rest/v1/eve_content?id=eq.home&select=doc`, {
       headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` },

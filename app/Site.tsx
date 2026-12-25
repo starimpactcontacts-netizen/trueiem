@@ -26,9 +26,9 @@ function ed(editing: boolean | undefined, p: string, t: EditKind, list?: string,
   return { "data-p": p, "data-t": t, ...(list ? { "data-list": list, "data-i": String(i) } : {}) };
 }
 
-function MediaView({ m, editing, className }: { m: Media; editing?: boolean; className?: string }) {
+function MediaView({ m, editing, className, alt = "" }: { m: Media; editing?: boolean; className?: string; alt?: string }) {
   if (m?.kind === "video") return <video className={className} src={m.url} autoPlay muted loop playsInline />;
-  if (m?.kind === "image") return <img className={className} src={m.url} alt="" />;
+  if (m?.kind === "image") return <img className={className} src={m.url} alt={alt} />;
   return <div className={`${className ?? ""} m-empty`}>{editing && <span>Double-tap to add photo or video</span>}</div>;
 }
 
@@ -170,7 +170,7 @@ function Design({ doc, editing }: { doc: Doc; editing?: boolean }) {
       <div className="rail" ref={ref}>
         {d.cards.map((c, i) => (
           <div className="card white" key={i} {...ed(editing, `design.cards.${i}.media`, "media", "design.cards", i)}>
-            <MediaView m={c.media} editing={editing} className="card-m" />
+            <MediaView alt={`${c.name}, life-size realistic AI companion doll`} m={c.media} editing={editing} className="card-m" />
           </div>
         ))}
       </div>
@@ -870,7 +870,7 @@ export default function Site({ doc: source, editing, onEdit, product, canBuy, fa
             </div>
           ) : (
             <div className="hero-m" {...ed(editing, "hero.media", "media")}>
-              <MediaView m={doc.hero.media} editing={editing} className="fill" />
+              <MediaView alt="Eveholm AI companion doll" m={doc.hero.media} editing={editing} className="fill" />
               <HeroOver doc={doc} editing={editing} />
             </div>
           )}

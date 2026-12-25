@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: "AI Companion Dolls | Life-Size, Realistic Love Dolls | Eveholm",
   description: "Shop life-size, realistic AI companion dolls in silicone, hybrid or TPE. Meet Ruby, Onyx and Pearl. Optional AI voice module, free sea freight, plain box and discreet billing. 18+.",
   metadataBase: new URL("https://eveholm.com"),
+  robots: { "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

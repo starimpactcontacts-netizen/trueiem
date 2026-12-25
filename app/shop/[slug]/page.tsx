@@ -4,7 +4,7 @@ import Site from "../../Site";
 import { RegionProvider } from "../../Region";
 import { visitorQuote } from "@/lib/quote";
 import { loadDoc, modelsOf, priceCents } from "@/lib/content";
-import { ldJson, productLd } from "@/lib/agent";
+import { crumbsLd, ldJson, productLd, share } from "@/lib/agent";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +18,9 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const p = doc.products?.[slug];
   const img = m.photos.find((x) => x?.kind === "image")?.url;
   const h = p?.specs.find((x) => /^height$/i.test(x.label))?.value.split(" (")[0];
-  return { title: `${m.name}: ${h ? `${h} ` : ""}Realistic AI Companion Doll, Silicone or TPE`, description: `${p?.summary || ""} A life-size love doll in full silicone, hybrid or TPE. Plain box, discreet billing, 14-day returns. 18+.`.trim(), alternates: { canonical: `/shop/${slug}`, types: { "text/plain": "/llms.txt" } }, openGraph: img ? { images: [img] } : undefined };
+  const title = `${m.name}: ${h ? `${h} ` : ""}Realistic AI Companion Doll, Silicone or TPE`;
+  const description = `${p?.summary || ""} A life-size love doll in full silicone, hybrid or TPE. Plain box, discreet billing, 14-day returns. 18+.`.trim();
+  return { title, description, alternates: { canonical: `/shop/${slug}`, types: { "text/plain": "/llms.txt" } }, ...share(doc, `/shop/${slug}`, title, description, img) };
 }
 
 export default async function ProductRoute({ params }: P) {
@@ -27,7 +29,7 @@ export default async function ProductRoute({ params }: P) {
   if (!modelsOf(doc).some((x) => x.slug === slug)) notFound();
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(productLd(doc, slug)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson([productLd(doc, slug), crumbsLd(modelsOf(doc).find((x) => x.slug === slug)!.name, `/shop/${slug}`)]) }} />
       <RegionProvider start={start}><Site doc={doc} product={slug} canBuy={!!priceCents(doc.shop.price)} /></RegionProvider>
     </>
   );
