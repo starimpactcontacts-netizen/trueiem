@@ -11,14 +11,14 @@ const nice = (m: string) => (m ? m.charAt(0).toUpperCase() + m.slice(1) : "Eveho
 function SignIn() {
   const [s, action, pending] = useActionState<Step, FormData>(signIn, { step: "email", email: "" });
   return (
-    <section className="acc">
+    <section className="acct">
       <h1>{s.step === "code" ? "Check your email" : "Sign in"}</h1>
-      <p className="acc-sub">{s.step === "code" ? <>We sent a six-digit code to {s.email}.</> : "No password. We email you a code, and new accounts are created automatically."}</p>
+      <p className="acct-sub">{s.step === "code" ? <>We sent a six-digit code to {s.email}.</> : "No password. We email you a code, and new accounts are created automatically."}</p>
       <form action={action} className="tform" key={s.step}>
         {s.step === "code" ? (
           <>
             <input type="hidden" name="email" value={s.email} />
-            <input className="acc-code" name="code" required inputMode="numeric" autoComplete="one-time-code" maxLength={7} placeholder="000000" aria-label="Six-digit code" autoFocus />
+            <input className="acct-code" name="code" required inputMode="numeric" autoComplete="one-time-code" maxLength={7} placeholder="000000" aria-label="Six-digit code" autoFocus />
             <button className="pdp-btn" name="intent" value="verify" disabled={pending}>{pending ? "Signing in…" : "Sign in"}</button>
           </>
         ) : (
@@ -30,7 +30,7 @@ function SignIn() {
         {s.msg && <p className="wl-err" role="alert">{s.msg}</p>}
         {s.step === "code" && <button className="tagain" name="intent" value="restart" formNoValidate disabled={pending}>Use another email or get a new code</button>}
       </form>
-      <div className="acc-rows">
+      <div className="acct-rows">
         <a href="#track"><span>Track your order<small>No account needed</small></span></a>
         <a href={REVIEW_FORM} target="_blank" rel="noopener"><span>Leave a review<small>Share your experience on Trustpilot</small></span></a>
       </div>
@@ -45,7 +45,7 @@ function Review({ a }: { a: Account }) {
   const can = a.orders.some((o) => PAID.includes(o.status) && !o.invited) || (a.chatted && !a.chat_invited);
   const invited = a.chat_invited || a.orders.some((o) => o.invited);
   return (
-    <div className="acc-card">
+    <div className="acct-card">
       <h2>Leave a review</h2>
       {sent ? <p>Trustpilot is emailing your personal review link to {a.email}. It can take a few minutes.</p>
         : can ? <p>Get your personal Trustpilot link by email and share your experience, good or bad.</p>
@@ -69,13 +69,13 @@ function Review({ a }: { a: Account }) {
 export default function AccountView({ account: a }: { account: Account | null }) {
   if (!a) return <SignIn />;
   return (
-    <section className="acc">
+    <section className="acct">
       <h1>Your account</h1>
-      <p className="acc-sub">{a.email}</p>
+      <p className="acct-sub">{a.email}</p>
       <Review a={a} />
-      <h2 className="acc-h">Orders</h2>
+      <h2 className="acct-h">Orders</h2>
       {a.orders.length ? (
-        <ul className="acc-orders">
+        <ul className="acct-orders">
           {a.orders.map((o) => (
             <li key={o.ref}>
               <span>Eveholm {nice(o.model)}{o.build ? `, ${o.build}` : ""}<small>{o.ref}</small></span>
@@ -83,8 +83,8 @@ export default function AccountView({ account: a }: { account: Account | null })
             </li>
           ))}
         </ul>
-      ) : <p className="acc-none">Orders placed with this email appear here.</p>}
-      <div className="acc-rows">
+      ) : <p className="acct-none">Orders placed with this email appear here.</p>}
+      <div className="acct-rows">
         <a href="#track"><span>Track your order<small>With your order number</small></span></a>
         <a href="mailto:hello@eveholm.com"><span>Contact<small>hello@eveholm.com</small></span></a>
       </div>
