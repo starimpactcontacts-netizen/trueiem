@@ -698,3 +698,20 @@ h2{font-size:clamp(30px,7.4vw,44px);font-weight:600;line-height:1.15;letter-spac
 .gd-ck p{flex:1 1 100%;font-size:15px;color:#555}
 .gd-ck button{height:40px;padding:0 20px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font-size:15px;font-weight:500}
 .gd-ck button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.cko-kl{display:flex;gap:14px;align-items:flex-start;margin-top:28px}
+.cko-k{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:#ffa8cd;color:#0b051d}
+.cko-k.dark{background:var(--ink);color:#fff}
+.cko-kl h1{font-family:inherit;-webkit-text-stroke:0;font-size:22px;font-weight:600;line-height:1.2;letter-spacing:-.01em}
+.cko-kl p{margin-top:5px;font-size:14px;line-height:1.5;color:#555}
+.cko-f select{width:100%;height:62px;padding:0 13px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:16px;color:var(--ink);appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23555' stroke-width='1.5'%3E%3Cpath d='M3 6l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center}
+.cko-f select:focus{outline:none;border-color:var(--ink)}
+.cko-in{display:grid;gap:10px}
+.cko-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cko-pays{margin-top:24px;padding:20px;border:1px solid var(--line);border-radius:16px}
+.cko-pays .cpay-row:first-of-type{border-top:0;padding-top:0}
+.cko-pays .cpay-row>span{display:block}
+.cko .copy{margin:0;background:#fff;-webkit-text-stroke:0;font-size:13px;font-family:inherit;color:var(--ink);cursor:pointer}
+.cko-amt{font-size:28px;font-weight:600;letter-spacing:-.01em;line-height:1.2}
+.cko-qr{display:block;width:196px;height:196px;margin:18px auto 4px}
+.cko-warn{margin-top:18px;font-size:14px;line-height:1.55;color:#4a4a4a}
+.cko-warn+.cko-warn{margin-top:10px}

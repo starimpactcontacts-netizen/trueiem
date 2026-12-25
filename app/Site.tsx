@@ -2,7 +2,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { modelsOf, priceCents, type Doc, type Media, type Product } from "@/lib/content";
 import { localText, type Quote } from "@/lib/regions";
-import { COUNTRY_NAMES } from "@/lib/countries";
 import Waitlist from "./Waitlist";
 import Track from "./Track";
 import Made, { Skin } from "./Made";
@@ -12,8 +11,6 @@ import Trust, { TrustStrip, REVIEW_FORM, TRUSTPILOT } from "./Trust";
 import Value from "./Value";
 import { Price, RegionPop, RegionLink, useQuote, useRegion, setRegion, fmt, money } from "./Region";
 import { track as trackEvent } from "@/lib/track";
-import { useActionState } from "react";
-import { cryptoOrder, type CryptoResult } from "./actions";
 import Logo from "./Logo";
 import { faqs, type Faq } from "@/lib/faq";
 
@@ -436,9 +433,8 @@ function FaqPage({ doc }: { doc: Doc }) {
 function Buy({ slug, build, label, delivery, crypto }: { slug: string; build?: string; label: string; delivery: "sea" | "air"; crypto?: { address: string; network?: string; coin?: string } }) {
   const region = useRegion();
   const quote = useQuote();
-  const [payCrypto, setPayCrypto] = useState(false);
   const [age, setAge] = useState(false);
-  const [busy, setBusy] = useState<"" | "plan" | "buy">("");
+  const [busy, setBusy] = useState<"" | "plan" | "buy" | "crypto">("");
   // Coming back from Stripe or Klarna with the browser's back button: make the buttons usable again.
   useEffect(() => {
     const back = (e: PageTransitionEvent) => { if (e.persisted) setBusy(""); };
@@ -447,16 +443,17 @@ function Buy({ slug, build, label, delivery, crypto }: { slug: string; build?: s
   }, []);
   const [err, setErr] = useState("");
   // plan: checkout with Klarna only, in the currency Klarna works in for this shopper.
-  function go(plan: boolean) {
+  function go(kind: "plan" | "buy" | "crypto") {
+    const plan = kind === "plan";
     if (!age) { setErr("Please confirm you are 18 or older."); return; }
     // Klarna only takes the shopper's own currency. With EU picked, one tap still works:
     // the page switches to that currency while checkout opens, so the amounts match.
     const country = (plan && quote?.home) || region;
     if (country !== region) setRegion(country, false);
-    setBusy(plan ? "plan" : "buy"); setErr("");
-    trackEvent(plan ? "plan_click" : "buy_click", { model: slug, build });
+    setBusy(kind); setErr("");
+    trackEvent(kind === "crypto" ? "crypto_start" : plan ? "plan_click" : "buy_click", { model: slug, build });
     try { sessionStorage.setItem("eve_adult", "1"); } catch {}
-    window.location.href = `/checkout?${new URLSearchParams({ model: slug, build: build || "", delivery, country, ...(plan ? { plan: "1" } : {}) })}`;
+    window.location.href = `/checkout?${new URLSearchParams({ model: slug, build: build || "", delivery, country, ...(plan ? { plan: "1" } : kind === "crypto" ? { pay: "crypto" } : {}) })}`;
   }
   return (
     <div className="buy">
@@ -465,67 +462,15 @@ function Buy({ slug, build, label, delivery, crypto }: { slug: string; build?: s
         <span>I confirm I am 18 or older</span>
       </label>
       {!!quote?.month && (
-        <button type="button" className="pdp-btn pdp-btn2" onClick={() => go(true)} disabled={!!busy}>{busy === "plan" ? "Opening checkout…" : `Payment plan · from ${money(quote, delivery === "air" ? Math.round((quote.month * (quote.amount + (quote.air || 0))) / quote.amount) : quote.month)}/mo`}</button>
+        <button type="button" className="pdp-btn pdp-btn2" onClick={() => go("plan")} disabled={!!busy}>{busy === "plan" ? "Opening checkout…" : `Payment plan · from ${money(quote, delivery === "air" ? Math.round((quote.month * (quote.amount + (quote.air || 0))) / quote.amount) : quote.month)}/mo`}</button>
       )}
-      <button type="button" className="pdp-btn" onClick={() => go(false)} disabled={!!busy}>{busy === "buy" ? "Opening checkout…" : label}</button>
+      <button type="button" className="pdp-btn" onClick={() => go("buy")} disabled={!!busy}>{busy === "buy" ? "Opening checkout…" : label}</button>
       {err && <p className="wl-err" role="alert">{err}</p>}
-      {crypto?.address && !payCrypto && (
-        <button type="button" className="pdp-btn pdp-btn2" onClick={() => { if (!age) { setErr("Please confirm you are 18 or older."); return; } setErr(""); setPayCrypto(true); trackEvent("crypto_start", { model: slug, build }); }}>Pay with crypto ({crypto.coin || "USDT"})</button>
+      {crypto?.address && (
+        <button type="button" className="pdp-btn pdp-btn2" onClick={() => go("crypto")} disabled={!!busy}>{busy === "crypto" ? "Opening checkout…" : `Pay with crypto (${crypto.coin || "USDT"})`}</button>
       )}
-      {payCrypto && crypto?.address && <CryptoPay slug={slug} build={build} delivery={delivery} coin={crypto.coin || "USDT"} />}
       <p className="pdp-note">Secure card checkout by Stripe{crypto?.address ? `, or pay with ${crypto.coin || "USDT"} for full privacy` : ""}.</p>
     </div>
-  );
-}
-
-function Copy({ text }: { text: string }) {
-  const [done, setDone] = useState(false);
-  return <button type="button" className="copy" onClick={() => { navigator.clipboard?.writeText(text).then(() => { setDone(true); setTimeout(() => setDone(false), 1500); }); }}>{done ? "Copied" : "Copy"}</button>;
-}
-
-function CryptoPay({ slug, build, delivery, coin }: { slug: string; build?: string; delivery: "sea" | "air"; coin: string }) {
-  const [state, action, pending] = useActionState<CryptoResult | null, FormData>(cryptoOrder, null);
-  useEffect(() => { if (state?.ok) trackEvent("crypto_reserved", { model: slug, ref: state.ref }); }, [state, slug]);
-  if (state?.ok) {
-    const amt = state.amount.toFixed(2);
-    return (
-      <div className="cpay">
-        <p className="cpay-h">Order {state.ref} is reserved</p>
-        <p className="cpay-s">Send exactly this amount. The cents identify your order, so please don&apos;t round it.</p>
-        <div className="cpay-row"><span><small>Amount</small>{amt} {coin}</span><Copy text={amt} /></div>
-        <div className="cpay-row"><span><small>Network</small>{state.network}</span></div>
-        <div className="cpay-row"><span className="cpay-addr"><small>Wallet address</small>{state.address}</span><Copy text={state.address} /></div>
-        <p className="cpay-s">Only send {coin} on the {state.network} network. Other coins or networks can&apos;t be recovered. We email you once the payment is confirmed, usually within 24 hours, and again with tracking when it ships.</p>
-      </div>
-    );
-  }
-  return (
-    <form action={action} className="cform">
-      <input type="hidden" name="model" value={slug} />
-      <input type="hidden" name="build" value={build || ""} />
-      <input type="hidden" name="delivery" value={delivery} />
-      <input type="hidden" name="adult" value="yes" />
-      <p className="cpay-h">Shipping details</p>
-      <input name="email" type="email" required placeholder="Email" aria-label="Email" autoComplete="email" />
-      <input name="name" required placeholder="Full name" aria-label="Full name" autoComplete="name" />
-      <input name="phone" type="tel" placeholder="Phone (for the courier)" aria-label="Phone (for the courier)" autoComplete="tel" />
-      <input name="line1" required placeholder="Address" aria-label="Address" autoComplete="address-line1" />
-      <input name="line2" placeholder="Apartment, suite (optional)" aria-label="Apartment, suite (optional)" autoComplete="address-line2" />
-      <div className="cform-2">
-        <input name="city" required placeholder="City" aria-label="City" autoComplete="address-level2" />
-        <input name="postal_code" required placeholder="Postal code" aria-label="Postal code" autoComplete="postal-code" />
-      </div>
-      <div className="cform-2">
-        <input name="state" placeholder="State / region" aria-label="State / region" autoComplete="address-level1" />
-        <select name="country" aria-label="Country" required defaultValue="" autoComplete="country">
-          <option value="" disabled>Country</option>
-          {COUNTRY_NAMES.map(([c, n]) => <option key={c} value={c}>{n}</option>)}
-        </select>
-      </div>
-      <p className="cpay-s cpay-l">By ordering you agree to our <a href="/terms" target="_blank">terms of sale</a>. See how we handle your data in our <a href="/privacy" target="_blank">privacy policy</a>.</p>
-      <button className="pdp-btn" disabled={pending}>{pending ? "Reserving…" : `Continue to ${coin} payment`}</button>
-      {state && !state.ok && <p className="wl-err">{state.msg}</p>}
-    </form>
   );
 }
 

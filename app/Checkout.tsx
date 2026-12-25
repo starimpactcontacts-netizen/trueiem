@@ -65,8 +65,8 @@ const appearance = {
   },
 };
 
-const Back = () => <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden><path d="M20 12H4M10 6l-6 6 6 6" /></svg>;
-const Lock = () => <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden><rect x="5" y="10.5" width="14" height="9.5" rx="1.5" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" /></svg>;
+export const Back = () => <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden><path d="M20 12H4M10 6l-6 6 6 6" /></svg>;
+export const Lock = () => <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden><rect x="5" y="10.5" width="14" height="9.5" rx="1.5" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" /></svg>;
 
 // Back from Klarna or a bank without paying: reopen the checkout they were on.
 export function Resume() {
@@ -74,9 +74,9 @@ export function Resume() {
   return <main className="cko" />;
 }
 
-type Props = { slug: string; name: string; build: string; photo: string; billing: string; delivery: "sea" | "air"; plan: boolean; country: string; failed: boolean };
+type Props = { slug: string; name: string; build: string; photo: string; billing: string; delivery: "sea" | "air"; plan: boolean; month: { sea: string; air: string } | null; country: string; failed: boolean };
 
-export default function Checkout({ slug, name, build, photo, billing, delivery, plan, country, failed }: Props) {
+export default function Checkout({ slug, name, build, photo, billing, delivery, plan, month, country, failed }: Props) {
   const express = useRef<HTMLDivElement>(null), address = useRef<HTMLDivElement>(null), payment = useRef<HTMLDivElement>(null);
   const actions = useRef<Actions | null>(null);
   const [ses, setSes] = useState<Session | null>(null);
@@ -184,6 +184,7 @@ export default function Checkout({ slug, name, build, photo, billing, delivery, 
   }
 
   const chosen = ses?.shipping?.shippingOption.id ?? ses?.shippingOptions[0]?.id;
+  const air = /air/i.test(ses?.shippingOptions.find((o) => o.id === chosen)?.displayName || delivery);
   const ship = ses?.total.shippingRate.minorUnitsAmount ?? 0;
   return (
     <main className="cko">
@@ -210,6 +211,15 @@ export default function Checkout({ slug, name, build, photo, billing, delivery, 
           </ul>
         </aside>
         <form className="cko-f" onSubmit={pay} noValidate>
+          {plan && (
+            <div className="cko-kl">
+              <span className="cko-k" aria-hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M4.592 2v20H0V2h4.592zm11.46 0c0 4.194-1.583 8.105-4.415 11.068l-.278.283L17.702 22h-5.668l-6.893-9.4 1.779-1.332c2.858-2.14 4.535-5.378 4.637-8.924L11.562 2h4.49zM21.5 17a2.5 2.5 0 110 5 2.5 2.5 0 010-5z" /></svg></span>
+              <div>
+                <h1>{month ? `From ${air ? month.air : month.sea}/mo with Klarna` : "Pay monthly with Klarna"}</h1>
+                <p>Enter your details here. You then pick your plan and approve it with Klarna.</p>
+              </div>
+            </div>
+          )}
           <div className={wallets ? "cko-ex" : "cko-ex off"}><div ref={express} /><small>By paying you confirm you are 18 or older and agree to our <a href="/terms" target="_blank">terms of sale</a>. See our <a href="/privacy" target="_blank">privacy policy</a>.</small><p>Or pay another way</p></div>
           <section>
             <h2>Contact</h2>
@@ -232,13 +242,13 @@ export default function Checkout({ slug, name, build, photo, billing, delivery, 
             </section>
           )}
           <section>
-            <h2>Payment</h2>
+            <h2>{plan ? "Payment plan" : "Payment"}</h2>
             <div ref={payment} className={ready ? "" : "cko-wait"} />
           </section>
           {err && <p className="cko-e cko-err" role="alert">{err}</p>}
           <p className="cko-note cko-agree">By paying you confirm you are 18 or older and agree to our <a href="/terms" target="_blank">terms of sale</a>. See how we handle your data in our <a href="/privacy" target="_blank">privacy policy</a>.</p>
-          <button className="pdp-btn cko-pay" disabled={!ready || busy}>{busy ? "Processing…" : ses && ready ? `Pay ${money(ses.total.total.minorUnitsAmount)}` : "Loading secure payment…"}</button>
-          <p className="cko-note">Payments are processed securely by Stripe. We never see your card number.</p>
+          <button className="pdp-btn cko-pay" disabled={!ready || busy}>{busy ? (plan ? "Opening Klarna…" : "Processing…") : plan && ready ? "Continue to Klarna" : ses && ready ? `Pay ${money(ses.total.total.minorUnitsAmount)}` : "Loading secure payment…"}</button>
+          <p className="cko-note">{plan ? "Klarna decides who is approved and shows the exact cost and terms before you agree to anything." : "Payments are processed securely by Stripe. We never see your card number."}</p>
           <p className="cko-note">Questions? <a href="mailto:hello@eveholm.com">hello@eveholm.com</a></p>
         </form>
       </div>
