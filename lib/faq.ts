@@ -60,7 +60,7 @@ export function faqs(doc: Doc): FaqGroup[] {
     group("Trust and returns", [
       { home: true, q: "Is Eveholm legit?", a: "Yes. Eveholm is a real store that sells and ships Series 1. Card payments go through Stripe, so we never see your card number. Every order gets an order number you can track, you have 14 days to return it, and you can reach us at hello@eveholm.com. Our reviews page is trustpilot.com/review/eveholm.com." },
       { home: true, product: true, q: "Can I return her?", a: "Yes. You have 14 days from the day your order arrives. Email hello@eveholm.com with your order number and we send you the return details." },
-      { q: "How do I leave a review?", a: "After you pay by card, Trustpilot emails you a personal review link for your order. Use it whenever you like, good or bad. No email, or paid with crypto? Open trustpilot.com/evaluate/eveholm.com instead. Trustpilot may ask you to log in or show proof of purchase, and your order confirmation with the EH order number works for that." },
+      { q: "How do I leave a review?", a: "Open trustpilot.com/evaluate/eveholm.com and share your experience, good or bad. You don't need to have bought anything: contacting us or using our service counts too. Trustpilot may ask you to log in or show proof of your experience, such as an email or chat with us. If you pay by card, Trustpilot also emails you a personal review link." },
       { q: "What if something arrives damaged?", a: "Take photos of the box and the damage, keep the packaging and email hello@eveholm.com with your order number as soon as you can." },
       { q: "How do I contact Eveholm?", a: "Email hello@eveholm.com, or use the chat on the site for quick answers about models, payment, delivery and tracking." },
     ]),
