@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
+import { db, token as accountToken } from "@/lib/account";
 import { loadDoc } from "@/lib/content";
 
 // Eveholm Assist: store help chat. Uses the Vercel AI Gateway (deployment OIDC token);
@@ -58,6 +59,9 @@ export async function POST(req: Request) {
     .slice(-12)
     .map((m) => ({ role: m.role, content: m.content.slice(0, 800) }));
   if (!msgs.length || msgs[msgs.length - 1].role !== "user") return NextResponse.json({ error: "Bad request" }, { status: 400 });
+  // A signed-in visitor who used the chat has had a real experience with us, so they can be invited to review it.
+  const acc = await accountToken();
+  if (acc) after(async () => { await db().rpc("eve_account_chat", { token: acc }); });
   const doc = await loadDoc();
   const last = msgs[msgs.length - 1].content;
 

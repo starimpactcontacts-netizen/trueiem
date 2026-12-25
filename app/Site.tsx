@@ -855,7 +855,7 @@ export default function Site({ doc: source, editing, onEdit, product, canBuy, fa
         </div>
         <a href="/" className="logo" aria-label={doc.brand} {...ed(editing, "logo", "media")}>{doc.logo ? <img src={doc.logo.url} alt={doc.brand} /> : <Logo />}</a>
         <div className="nav-r">
-          <button type="button" className="navb" aria-label="Track your order" onClick={() => setTrack(true)}>{Icon.user}</button>
+          <a href="/account" aria-label="Account">{Icon.user}</a>
           <a href={sub ? "/#shop" : "#shop"} aria-label="Shop">{Icon.bag}</a>
         </div>
       </header>
