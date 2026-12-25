@@ -16,17 +16,17 @@ function Clip({ name, w, h, label }: { name: string; w: number; h: number; label
 }
 
 const FACTS = [
-  { t: "Alloy skeleton", b: "Articulated inside, so she can be posed naturally." },
-  { t: "Poured skin", b: "Medical-grade platinum silicone or soft TPE, depending on the build." },
-  { t: "Trimmed by hand", b: "Seams are cut and smoothed by a person, not a machine." },
+  { t: "Lifelike skin", b: "Medical-grade platinum silicone or soft TPE, with fine skin texture." },
+  { t: "Natural poses", b: "An articulated alloy skeleton, so she moves into natural poses and holds them." },
+  { t: "AI voice", b: "An optional AI voice module lets her talk back. Currently out of stock." },
 ];
 
-export default function Made({ compact }: { compact?: boolean }) {
+export default function Made({ compact, name }: { compact?: boolean; name?: string }) {
   return (
-    <section className={compact ? "made made-c" : "made"} aria-label="How she is built">
+    <section className={compact ? "made made-c" : "made"} aria-label="Newest models and technology">
       <div className="made-h">
-        <h2>Built for you, by hand.</h2>
-        <p>The skeleton goes into the mould first. The skin is poured around it, then every seam is finished by hand.</p>
+        <h2>The newest in realistic AI companion dolls.</h2>
+        <p>{name ? `${name} is chosen for one thing: being as real as possible.` : "We choose every model for one thing: being as real as possible."} The latest materials, lifelike skin and optional AI voice, all in one companion.</p>
       </div>
       <Clip name="made" w={1280} h={720} label="A companion being built: alloy skeleton set in the mould, skin poured, seams trimmed by hand" />
       {!compact && <ul>{FACTS.map((f) => <li key={f.t}>{f.t}<small>{f.b}</small></li>)}</ul>}

@@ -649,7 +649,7 @@ function ProductPage({ doc, slug, canBuy }: { doc: Doc; slug: string; canBuy?: b
         </div>
         <Privacy billing={s.billingName || "EVEHOLM"} coin={s.crypto?.address ? s.crypto.coin || "USDT" : undefined} />
         <Skin compact ruby={m.slug === "ruby" ? null : undefined} />
-        <Made compact />
+        <Made compact name={m.short} />
         <div className="accs">
           <Acc title="Shipping and delivery">
             <p>Ships discreetly in one unmarked, reinforced parcel.{delivery && /\d/.test(delivery) ? ` Parcel size ${delivery.replace(/^.*?(\d)/, "$1")}.` : ""}</p>
