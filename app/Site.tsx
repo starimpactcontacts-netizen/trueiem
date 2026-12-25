@@ -7,7 +7,7 @@ import Waitlist from "./Waitlist";
 import Track from "./Track";
 import Assist, { AssistBar } from "./Assist";
 import Cookies from "./Cookies";
-import Trust, { TrustStrip, TRUSTPILOT } from "./Trust";
+import Trust, { TrustStrip, REVIEW_FORM, TRUSTPILOT } from "./Trust";
 import { Price, RegionPop, RegionLink, useQuote, useRegion, setRegion, fmt, money } from "./Region";
 import { track as trackEvent } from "@/lib/track";
 import { useActionState } from "react";
@@ -400,7 +400,7 @@ function Acc({ title, children }: { title: string; children: React.ReactNode }) 
 
 // Answers are plain text; the contact and Trustpilot addresses become links.
 function Answer({ text }: { text: string }) {
-  return <p>{text.split(/(hello@eveholm\.com|trustpilot\.com\/review\/eveholm\.com)/).map((t, i) => i % 2 === 0 ? t : t.includes("@") ? <a key={i} href={`mailto:${t}`}>{t}</a> : <a key={i} href={TRUSTPILOT} target="_blank" rel="noopener">{t}</a>)}</p>;
+  return <p>{text.split(/(hello@eveholm\.com|trustpilot\.com\/(?:review|evaluate)\/eveholm\.com)/).map((t, i) => i % 2 === 0 ? t : t.includes("@") ? <a key={i} href={`mailto:${t}`}>{t}</a> : <a key={i} href={t.includes("evaluate") ? REVIEW_FORM : TRUSTPILOT} target="_blank" rel="noopener">{t}</a>)}</p>;
 }
 
 function FaqList({ items }: { items: Faq[] }) {
@@ -912,6 +912,7 @@ export default function Site({ doc: source, editing, onEdit, product, canBuy, fa
         <p {...ed(editing, "footer.copy", "text")}>{doc.footer.copy}</p>
         {doc.footer.links.map((l, i) => <a key={i} href={l.href} {...ed(editing, `footer.links.${i}`, "link", "footer.links", i)}>{l.label}</a>)}
         {!editing && <a href={TRUSTPILOT} target="_blank" rel="noopener">Trustpilot</a>}
+        {!editing && <a href={REVIEW_FORM} target="_blank" rel="noopener">Leave a review</a>}
         {!editing && <RegionLink />}
       </footer>
     </div>

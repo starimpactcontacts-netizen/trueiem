@@ -574,3 +574,5 @@ h2{font-size:clamp(30px,7.4vw,44px);font-weight:600;line-height:1.15;letter-spac
 .art-shop h2{font-size:38px}
 .art-shots{gap:20px}
 }
+.trust li a.rev,.trust-s li a.rev{display:inline;text-decoration:underline;text-underline-offset:3px}
+.tres .pdp-btn+.pdp-btn{margin-top:10px}

@@ -15,6 +15,8 @@ const MARKS = [
 const line = { width: 22, height: 22, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.4, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
 
 export const TRUSTPILOT = "https://www.trustpilot.com/review/eveholm.com";
+// Opens the review form itself, not the profile page.
+export const REVIEW_FORM = "https://www.trustpilot.com/evaluate/eveholm.com";
 
 const POINTS = [
   { icon: <svg {...line}><rect x="5" y="10.5" width="14" height="10" rx="2" /><path d="M8 10.5V7.5a4 4 0 018 0v3" /></svg>, title: "Secure checkout", body: "Encrypted card payments, processed by Stripe" },
@@ -29,7 +31,7 @@ export function TrustPoints() {
       {POINTS.map((p) => <li key={p.title}>{p.icon}<span>{p.title}<small>{p.body}</small></span></li>)}
       <li>
         <svg width="22" height="22" viewBox="-1.5 -1.5 27 27" fill="currentColor" aria-hidden><path d="M17.227 16.67l2.19 6.742-7.413-5.388 5.223-1.354zM24 9.31h-9.165L12.005.589l-2.84 8.723L0 9.3l7.422 5.397-2.84 8.714 7.422-5.388 4.583-3.326L24 9.311z" /></svg>
-        <span><a href={TRUSTPILOT} target="_blank" rel="noopener">Trustpilot<svg className="ext" width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden><path d="M2 9l7-7M3.5 2H9v5.5" /></svg></a><small>Read our reviews or leave your own</small></span>
+        <span><a href={TRUSTPILOT} target="_blank" rel="noopener">Trustpilot<svg className="ext" width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden><path d="M2 9l7-7M3.5 2H9v5.5" /></svg></a><small>Read our reviews or <a className="rev" href={REVIEW_FORM} target="_blank" rel="noopener">leave your own</a></small></span>
       </li>
     </ul>
   );

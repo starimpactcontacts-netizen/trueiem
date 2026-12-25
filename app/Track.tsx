@@ -2,6 +2,7 @@
 import { useActionState, useEffect, useMemo, useState } from "react";
 import { trackOrder, type TrackResult } from "./actions";
 import { track } from "@/lib/track";
+import { REVIEW_FORM } from "./Trust";
 import { MAP_W, MAP_H, MAP_DOTS, MAP_PINS } from "@/lib/worldmap";
 
 const STEPS = ["Ordered", "Confirmed", "Shipped", "Delivered"];
@@ -75,6 +76,7 @@ function Result({ o, again }: { o: Extract<TrackResult, { ok: true }>["order"]; 
         )}
       </div>
       {o.tracking_url && <a className="pdp-btn" href={o.tracking_url} target="_blank" rel="noopener noreferrer">Track with {o.carrier || "carrier"}</a>}
+      {o.status === "delivered" && <a className="pdp-btn" href={REVIEW_FORM} target="_blank" rel="noopener">Leave a review</a>}
       <button type="button" className="tagain" onClick={again}>Track another order</button>
     </div>
   );
