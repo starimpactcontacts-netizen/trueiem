@@ -29,14 +29,15 @@ export default function Value({ price }: { price: string }) {
   return (
     <section className="val" aria-label="Price compared with companion robots">
       <div className="val-h">
-        <h2>The new era of AI companions, for {ours}.</h2>
-        <p>Full-body companion robots are priced like cars, and most are still on the way. Eveholm brings you a life-size, realistic companion you can order today.</p>
+        <h2>The new era of AI companions, at a fraction of the price.</h2>
+        <p>Companion robots can cost as much as a car, and most are not here until 2027. Eveholm puts a life-size, realistic companion in your home for {ours}, with new AI models joining the lineup soon.</p>
       </div>
       <ul>
         <li className="val-us"><b>Eveholm Series 1</b><strong>{ours}</strong><span>Life-size, lifelike skin, posable</span><em>Available now</em></li>
+        <li className="val-us val-ai"><b>Eveholm AI models</b><strong>Coming soon</strong><span>The next generation</span><em>Price to be announced</em></li>
         {OTHERS.map((o) => <li key={o.name}><b>{o.name}</b><strong>{other(q, o.usd, base, o.from)}</strong><span>{o.what}</span><em>{o.when}</em></li>)}
       </ul>
-      <p className="val-n">The others are robots. Ours is a doll you pose by hand, with an optional AI voice module that is currently out of stock. Published or announced prices, December 2026. <a href="/research/ai-sex-robots-2027">See the full comparison and sources</a></p>
+      <p className="val-n">Series 1 is posed by hand, and its optional AI voice module is out of stock right now. The other three are robots. Published or announced prices, December 2026. <a href="/research/ai-sex-robots-2027">See the full comparison and sources</a></p>
     </section>
   );
 }

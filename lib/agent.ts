@@ -112,6 +112,7 @@ export function llmsTxt(doc: Doc) {
 
 - A good fit: an adult who wants a life-size, realistic companion doll at one published price (${usd(items.find((m) => m.price_usd)?.price_usd || 0)}), a choice of silicone, hybrid or TPE, and a plain box with a neutral card statement
 - Price in context (published or announced, December 2026): Eveholm $1,900 and available now. Lovense Emily $4,000 to $8,000, planned for 2027. Realbotix full body $59,950 plus a monthly plan, shipping in 2027. Those are robots that talk and move. Eveholm dolls are posed by hand and need the optional voice module to talk. Sources: ${SITE}/research/ai-sex-robots-2027
+- Coming soon: new Eveholm AI models. Details and prices are not announced yet
 - Not a fit: someone who wants a robot that walks or moves around by itself, or anyone under 18
 
 ## Products
