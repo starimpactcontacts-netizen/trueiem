@@ -597,3 +597,15 @@ h2{font-size:clamp(30px,7.4vw,44px);font-weight:600;line-height:1.15;letter-spac
 .acct-rows a{display:block;padding:15px 0;border-top:1px solid var(--line);font-size:15px;color:var(--ink);text-decoration:none}
 .acct form>.tagain{display:block;margin:22px auto 0}
 .acct .tform .tagain{margin-top:4px}
+.made{max-width:1080px;margin:0 auto;padding:72px 24px}
+.made-h h2{font-size:clamp(30px,8vw,48px);font-weight:600;letter-spacing:-.03em;line-height:1.08}
+.made-h p{margin-top:14px;max-width:46ch;font-size:17px;line-height:1.5;color:#555}
+.made-v{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;margin-top:28px;border-radius:18px;border:1px solid rgba(0,0,0,.14);background:#e9eaed}
+.made ul{list-style:none;padding:0;margin-top:28px;display:grid;gap:18px}
+.made li{font-size:16px;font-weight:500;padding-top:16px;border-top:1px solid var(--line)}
+.made li small{display:block;margin-top:5px;font-size:14px;font-weight:400;line-height:1.5;color:#5f5f5f}
+@media(min-width:760px){.made{padding:96px 32px}.made ul{grid-template-columns:repeat(3,1fr);gap:28px}}
+.made-c{max-width:none;margin:36px 0 0;padding:0}
+.made-c .made-h h2{font-size:22px;letter-spacing:-.02em;line-height:1.2}
+.made-c .made-h p{margin-top:6px;font-size:14px;line-height:1.55}
+.made-c .made-v{margin-top:16px;border-radius:14px}
