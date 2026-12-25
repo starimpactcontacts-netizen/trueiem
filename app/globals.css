@@ -676,3 +676,18 @@ h2{font-size:clamp(30px,7.4vw,44px);font-weight:600;line-height:1.15;letter-spac
 .val-n{margin-top:18px;max-width:72ch;font-size:13px;line-height:1.55;color:#5f5f5f}
 .val-n a{text-decoration:underline;text-underline-offset:3px}
 @media(min-width:760px){.val{padding:96px 32px 0}.val li{grid-template-columns:1.3fr 1.5fr 1.3fr 1.4fr;font-size:15px;padding:20px 0}.val li b{order:1}.val li span{order:2}.val li em{order:3;text-align:left}.val li strong{order:4;font-size:18px}.val .val-us{padding:24px;margin:0 -24px}.val .val-us strong{font-size:26px}.val .val-ai strong{font-size:18px}}
+/* Information pages: the article layout in the site font */
+.gd{--serif:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Inter,Arial,sans-serif}
+.gd .art-top{max-width:680px;text-align:left}
+.gd h1{margin-top:0;letter-spacing:-.03em;font-size:clamp(32px,8.4vw,48px)}
+.gd .art-dek{margin-left:0;max-width:none;font-size:18px;color:#555}
+.gd .art-b>p,.gd .art-b>ul{font-size:17px;line-height:1.55}
+.gd .art-b>h2{margin-top:44px;font-size:24px;letter-spacing:-.02em}
+.gd .art-b>h2+p,.gd .art-b>h2+ul{margin-top:12px}
+.gd .art-t{margin-top:16px}
+.gd .art-b>:first-child{margin-top:0}
+.gd-m{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:1000px;margin:32px auto 0}
+.gd .gd-m a{text-decoration:none;font-size:14px}
+.gd-m img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px}
+.gd-m b{display:block;margin-top:10px;font-weight:600}
+@media(min-width:900px){.gd-m{gap:20px}.gd-m b{font-size:17px}}

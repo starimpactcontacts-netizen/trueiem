@@ -98,8 +98,10 @@ export const DEFAULT_DOC: Doc = {
   footer: {
     links: [
       { label: "Track your order", href: "#track" },
-      { label: "Shop Series 1", href: "/#shop" },
+      { label: "Shop Series 1", href: "/shop" },
       { label: "FAQ", href: "/faq" },
+      { label: "Delivery and returns", href: "/delivery-returns" },
+      { label: "Realbotix alternatives", href: "/realbotix-alternatives" },
       { label: "Research", href: "/research/ai-sex-robots-2027" },
       { label: "Contact", href: "mailto:hello@eveholm.com" },
     ],

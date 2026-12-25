@@ -30,7 +30,7 @@ export default function Value({ price }: { price: string }) {
     <section className="val" aria-label="Price compared with companion robots">
       <div className="val-h">
         <h2>The new era of AI companions, at a fraction of the price.</h2>
-        <p>Companion robots can cost as much as a car, and most are not here until 2027. Eveholm puts a life-size, realistic companion in your home for {ours}, with new AI models joining the lineup soon.</p>
+        <p>Companion robots can cost as much as a car, and most have not shipped yet. Eveholm puts a life-size, realistic companion in your home for {ours}, with new AI models joining the lineup soon.</p>
       </div>
       <ul>
         <li className="val-us"><b>Eveholm Series 1</b><strong>{ours}</strong><span>Life-size, lifelike skin, posable</span><em>Available now</em></li>

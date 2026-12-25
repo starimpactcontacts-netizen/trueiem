@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const img = m.photos.find((x) => x?.kind === "image")?.url;
   const h = p?.specs.find((x) => /^height$/i.test(x.label))?.value.split(" (")[0];
   const title = `${m.name}: ${h ? `${h} ` : ""}Realistic AI Companion Doll, Silicone or TPE`;
-  const description = `${p?.summary || ""} A life-size love doll in full silicone, hybrid or TPE. Plain box, discreet billing, 14-day returns. 18+.`.trim();
+  const description = `Meet ${m.name}, a ${h ? `${h} ` : ""}life-size, realistic AI companion doll in silicone, hybrid or TPE. ${doc.shop.price || ""}, free sea freight, plain box, 14-day returns. 18+.`;
   return { title, description, alternates: { canonical: `/shop/${slug}`, types: { "text/plain": "/llms.txt" } }, ...share(doc, `/shop/${slug}`, title, description, img) };
 }
 

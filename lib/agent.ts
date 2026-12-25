@@ -87,6 +87,8 @@ export const crumbsLd = (name: string, path: string) => ({
   ],
 });
 
+export const shots = (doc: Doc) => catalog(doc).filter((m) => m.images[0]).map((m) => ({ url: m.images[0].replace(SITE, ""), name: m.name, href: `/shop/${m.slug}` }));
+
 // Title, text and photo shown when a page is shared or previewed.
 export function share(doc: Doc, path: string, title: string, description: string, image?: string) {
   const images = image ? [image] : catalog(doc).flatMap((m) => m.images.slice(0, 1)).slice(0, 1);
@@ -160,6 +162,12 @@ The cookie and location prompts are optional and can be closed.
 ## Research
 
 - [AI Sex Robots in 2027: How Close Are We to the Companion Movie?](${SITE}/research/ai-sex-robots-2027): what exists, what it costs and what is planned for 2027, comparing Realbotix, Lovense Emily, Somnia Lab, WMDoll, RealDoll and Eveholm, with numbered sources. Published by Eveholm, which sells companion dolls.
+
+## More pages
+
+- [Shop](${SITE}/shop): all models, heights and builds compared
+- [Delivery and returns](${SITE}/delivery-returns): times, countries, packaging and returns
+- [Realbotix alternatives](${SITE}/realbotix-alternatives): prices, features and availability side by side
 
 ## Questions and answers
 
