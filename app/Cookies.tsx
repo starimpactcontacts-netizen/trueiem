@@ -24,7 +24,7 @@ export default function Cookies({ raised }: { raised?: boolean }) {
   return (
     <div className={`ck${on ? " in" : ""}${raised ? " up" : ""}`} role="dialog" aria-label="Cookie consent">
       <p className="ck-h">Help us improve with cookies</p>
-      <p className="ck-b">We use cookies to understand how the site is used and to improve your experience. You can accept or reject analytics cookies.</p>
+      <p className="ck-b">We use cookies to understand how the site is used and to improve your experience. You can accept or reject analytics cookies. See our <a href="/privacy">privacy policy</a> and <a href="/terms">terms</a>.</p>
       <div className="ck-a">
         <button type="button" onClick={() => pick("yes")}>Accept</button>
         <button type="button" onClick={() => pick("no")}>Reject</button>

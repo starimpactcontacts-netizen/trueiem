@@ -648,7 +648,10 @@ h2{font-size:clamp(30px,7.4vw,44px);font-weight:600;line-height:1.15;letter-spac
 .cko-wait{min-height:180px;border-radius:10px;background:var(--bg)}
 .cko-pay{margin-top:28px;height:56px;border-radius:10px;font-size:16px;font-weight:500}
 .cko-note{margin-top:14px;text-align:center;font-size:13px;line-height:1.5;color:#6b6b6b}
-.cko-note a{text-decoration:underline;text-underline-offset:3px}
+.cko-agree{margin-top:28px}
+.cko-agree+.cko-pay{margin-top:14px}
+.cko-ex small{display:block;margin-top:12px;text-align:center;font-size:13px;line-height:1.5;color:#6b6b6b}
+.cko-note a,.cko-ex small a,.ck-b a,.cpay-l a{text-decoration:underline;text-underline-offset:3px}
 @media(min-width:900px){
 .cko-top{height:80px;padding:0 32px}.cko-logo{height:20px}
 .cko-g{max-width:1040px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:72px;align-items:start;padding:24px 32px 96px}

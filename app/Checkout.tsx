@@ -210,7 +210,7 @@ export default function Checkout({ slug, name, build, photo, billing, delivery, 
           </ul>
         </aside>
         <form className="cko-f" onSubmit={pay} noValidate>
-          <div className={wallets ? "cko-ex" : "cko-ex off"}><div ref={express} /><p>Or pay another way</p></div>
+          <div className={wallets ? "cko-ex" : "cko-ex off"}><div ref={express} /><small>By paying you confirm you are 18 or older and agree to our <a href="/terms" target="_blank">terms of sale</a>. See our <a href="/privacy" target="_blank">privacy policy</a>.</small><p>Or pay another way</p></div>
           <section>
             <h2>Contact</h2>
             <input id="cko-email" className={mailErr ? "bad" : ""} type="email" autoComplete="email" inputMode="email" placeholder="Email" aria-label="Email" aria-invalid={!!mailErr} value={email} onChange={(e) => { setEmail(e.target.value); setMailErr(""); }} onBlur={() => { if (email.trim()) checkMail(); }} />
@@ -236,8 +236,9 @@ export default function Checkout({ slug, name, build, photo, billing, delivery, 
             <div ref={payment} className={ready ? "" : "cko-wait"} />
           </section>
           {err && <p className="cko-e cko-err" role="alert">{err}</p>}
+          <p className="cko-note cko-agree">By paying you confirm you are 18 or older and agree to our <a href="/terms" target="_blank">terms of sale</a>. See how we handle your data in our <a href="/privacy" target="_blank">privacy policy</a>.</p>
           <button className="pdp-btn cko-pay" disabled={!ready || busy}>{busy ? "Processing…" : ses && ready ? `Pay ${money(ses.total.total.minorUnitsAmount)}` : "Loading secure payment…"}</button>
-          <p className="cko-note">Payments are processed securely by Stripe. We never see your card number. By paying you confirm you are 18 or older.</p>
+          <p className="cko-note">Payments are processed securely by Stripe. We never see your card number.</p>
           <p className="cko-note">Questions? <a href="mailto:hello@eveholm.com">hello@eveholm.com</a></p>
         </form>
       </div>

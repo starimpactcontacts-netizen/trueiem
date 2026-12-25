@@ -522,6 +522,7 @@ function CryptoPay({ slug, build, delivery, coin }: { slug: string; build?: stri
           {COUNTRY_NAMES.map(([c, n]) => <option key={c} value={c}>{n}</option>)}
         </select>
       </div>
+      <p className="cpay-s cpay-l">By ordering you agree to our <a href="/terms" target="_blank">terms of sale</a>. See how we handle your data in our <a href="/privacy" target="_blank">privacy policy</a>.</p>
       <button className="pdp-btn" disabled={pending}>{pending ? "Reserving…" : `Continue to ${coin} payment`}</button>
       {state && !state.ok && <p className="wl-err">{state.msg}</p>}
     </form>
