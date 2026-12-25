@@ -536,7 +536,7 @@ function Privacy({ billing, coin }: { billing: string; coin?: string }) {
     { t: "Discreet billing", b: `Your card statement shows only ${billing}. Nothing about the product.` },
     { t: "Plain packaging", b: "One unmarked, reinforced box with no logos, product names or pictures on the outside." },
     { t: "Quiet emails", b: "Receipts and shipping emails list only the model name and your order number." },
-    { t: "Your data stays yours", b: "We never sell or share your details. Card payments are handled by Stripe, so we never see your card number." },
+    { t: "Your data stays yours", b: "We never sell your details. Stripe handles card payments, so we never see your card number. After a card order, Trustpilot gets your name, email and order number to invite you to review, never what you bought." },
     ...(coin ? [{ t: `Pay with ${coin}`, b: `Prefer nothing on your bank statement at all? Pay with ${coin} instead of a card.` }] : []),
   ];
   return (
@@ -556,6 +556,7 @@ function Thanks({ doc, t }: { doc: Doc; t: { ref: string; email: string | null }
       <p className="thanks-ref">Order {t.ref}</p>
       <p>{t.email ? `A receipt is on its way to ${t.email}.` : "A receipt is on its way to your email."} We email you again with tracking as soon as your order ships.</p>
       <p>Your card statement shows only {doc.shop.billingName || "EVEHOLM"}, and your order arrives in one plain, unmarked box.</p>
+      <p>Trustpilot also emails you a personal link to review your order whenever you like.</p>
       <a href="/" className="pdp-btn thanks-btn">Continue browsing</a>
       <a href="#track" className="tagain">Track your order</a>
     </section>
