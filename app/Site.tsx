@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { modelsOf, priceCents, type Doc, type Media, type Product } from "@/lib/content";
-import { REGIONS, localText, type Quote } from "@/lib/regions";
+import { localText, type Quote } from "@/lib/regions";
 import { COUNTRY_NAMES } from "@/lib/countries";
 import Waitlist from "./Waitlist";
 import Track from "./Track";
@@ -400,20 +400,24 @@ function Buy({ slug, build, label, delivery, crypto }: { slug: string; build?: s
   const [payCrypto, setPayCrypto] = useState(false);
   const [age, setAge] = useState(false);
   const [busy, setBusy] = useState<"" | "plan" | "buy">("");
+  // Coming back from Stripe or Klarna with the browser's back button: make the buttons usable again.
+  useEffect(() => {
+    const back = (e: PageTransitionEvent) => { if (e.persisted) setBusy(""); };
+    window.addEventListener("pageshow", back);
+    return () => window.removeEventListener("pageshow", back);
+  }, []);
   const [err, setErr] = useState("");
   // plan: straight to Klarna, in the currency Klarna works in for this shopper.
   async function go(plan: boolean) {
     if (!age) { setErr("Please confirm you are 18 or older."); return; }
-    // Klarna only takes the shopper's own currency: show that currency here first, so the amounts match at Klarna.
-    if (plan && quote?.home) {
-      setRegion(quote.home);
-      setErr(`Klarna uses the currency of ${REGIONS[quote.home]?.name || "your country"}, so prices are now shown in it. Press Payment plan again to continue.`);
-      return;
-    }
+    // Klarna only takes the shopper's own currency. With EU picked, one tap still goes straight there:
+    // the page switches to that currency while Klarna opens, so the amounts match.
+    const country = (plan && quote?.home) || region;
+    if (country !== region) setRegion(country, false);
     setBusy(plan ? "plan" : "buy"); setErr("");
     try {
       trackEvent(plan ? "plan_click" : "buy_click", { model: slug, build });
-      const r = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug, build, adult: true, plan, delivery, country: region }) });
+      const r = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug, build, adult: true, plan, delivery, country }) });
       const j = await r.json();
       if (r.ok && j.url) { window.location.href = j.url; return; }
       setErr(j.error || "Checkout is unavailable right now. Try again shortly.");

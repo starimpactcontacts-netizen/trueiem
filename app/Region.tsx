@@ -95,12 +95,11 @@ export function Price({ usd, className, size = 15, klarna }: { usd: string; clas
       <p className="kl-p">{local}</p>
     </div>
   );
-  // Paying in euros where Klarna only works in the local currency: point to the region that has it.
+  // EU picked where Klarna uses a local currency: the plan in euros. The Payment plan button opens it.
   if (klarna === true && q?.home && q.month && REGIONS[q.home]) return (
     <div className={`kl ${className || ""}`}>
       <p className="kl-t">From {money(q, q.month)}/mo</p>
       <p className="kl-p">{local}</p>
-      <button type="button" className="kl-sw" onClick={() => setRegion(q.home!)}>To pay monthly, switch to {REGIONS[q.home].name}</button>
     </div>
   );
   return <p className={className}>{local}</p>;

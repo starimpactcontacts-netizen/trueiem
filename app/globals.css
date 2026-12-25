@@ -435,7 +435,6 @@ h2{font-size:clamp(30px,7.4vw,44px);font-weight:600;line-height:1.15;letter-spac
 .rg-a button.on{background:#5c5c60;color:#fff}
 .foot-rg{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer}
 @media(min-width:760px){.rg{left:24px;right:auto;bottom:24px}.rg.up{bottom:24px}}
-.kl-sw{align-self:flex-start;margin-top:2px;padding:0;border:0;background:none;font:inherit;font-size:13px;color:#6b6b6b;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .ship{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
 .ship button{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;font-size:15px;text-align:left;background:transparent;transition:border-color .2s}
 .ship button.on{border-color:var(--ink)}
