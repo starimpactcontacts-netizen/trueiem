@@ -448,3 +448,21 @@ h2{font-size:clamp(30px,7.4vw,44px);font-weight:600;line-height:1.15;letter-spac
 .mk{display:flex;align-items:center;justify-content:center;width:42px;height:28px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--ink)}
 .mk svg{width:28px;height:18px}
 .mk-klarna svg,.mk-tether svg{height:14px}
+
+.faq{padding:56px 24px 40px;max-width:760px;margin:0 auto}
+.faq .center{justify-content:center;margin-top:36px}
+.faq a.more{background:none;border:1px solid var(--line);font-size:15px;height:48px}
+.faq .acc-h,.pdp-faq .acc-h{gap:20px}
+.faq .acc-h svg,.pdp-faq .acc-h svg{flex:none}
+.acc-b a{text-decoration:underline;text-underline-offset:3px}
+.faq-p{padding-top:48px}
+.faq-p h1{font-family:inherit;-webkit-text-stroke:0;letter-spacing:-.01em;font-size:clamp(28px,7vw,40px);font-weight:600;line-height:1.15}
+.faq-in{margin-top:14px;font-size:16px;line-height:1.6;color:#4a4a4a}
+.faq-g{margin-top:52px}
+.faq-g h2{font-size:20px;font-weight:600}
+.faq-g .accs{margin-top:16px}
+.faq-p .pdp-btn{max-width:320px}
+.pdp-faq{margin-top:56px}
+.pdp-faq h2{font-size:15px;font-weight:500}
+.pdp-faq .accs{margin-top:14px}
+.pdp-faq>a{display:inline-block;margin-top:16px;font-size:14px;text-decoration:underline;text-underline-offset:3px}

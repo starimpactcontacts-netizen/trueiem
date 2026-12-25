@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { modelsOf, priceCents, type Doc, type Media, type Product } from "@/lib/content";
 import { localText, type Quote } from "@/lib/regions";
 import { COUNTRY_NAMES } from "@/lib/countries";
@@ -13,11 +13,12 @@ import { track as trackEvent } from "@/lib/track";
 import { useActionState } from "react";
 import { cryptoOrder, type CryptoResult } from "./actions";
 import Logo from "./Logo";
+import { faqs, type Faq } from "@/lib/faq";
 
 export type EditKind = "text" | "long" | "media" | "link";
 export type EditTarget = { p: string; t: EditKind; list?: string; i?: number };
 
-type Props = { doc: Doc; editing?: boolean; onEdit?: (t: EditTarget) => void; product?: string; canBuy?: boolean; thanks?: { ref: string; email: string | null } };
+type Props = { doc: Doc; editing?: boolean; onEdit?: (t: EditTarget) => void; product?: string; canBuy?: boolean; faq?: boolean; thanks?: { ref: string; email: string | null } };
 
 function ed(editing: boolean | undefined, p: string, t: EditKind, list?: string, i?: number) {
   if (!editing) return {};
@@ -236,7 +237,7 @@ function Shop({ doc, editing }: { doc: Doc; editing?: boolean }) {
         {models.map((x, i) => {
           const inner = (
             <>
-              <div className="tile-m">{x.photos[0]?.kind === "image" ? <img src={x.photos[0].url} alt={x.name} /> : x.photos[0]?.kind === "video" ? <video src={x.photos[0].url} muted playsInline /> : null}</div>
+              <div className="tile-m">{x.photos[0]?.kind === "image" ? <img src={x.photos[0].url} alt={`${x.name}, realistic AI companion doll`} /> : x.photos[0]?.kind === "video" ? <video src={x.photos[0].url} muted playsInline /> : null}</div>
               <p className="tile-n">{x.name}</p>
               {editing || !s.price ? <p className="tile-p" {...ed(editing, s.price ? "shop.price" : "shop.status", "text")}>{s.price || s.status}</p> : <Price usd={s.price} className="tile-p" size={13} klarna="tile" />}
             </>
@@ -381,6 +382,9 @@ function Specs({ doc, editing }: { doc: Doc; editing?: boolean }) {
   );
 }
 
+// The model price in USD cents, used to convert amounts in the answers.
+const BasePrice = createContext(0);
+
 function Acc({ title, children }: { title: string; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
@@ -391,6 +395,39 @@ function Acc({ title, children }: { title: string; children: React.ReactNode }) 
       </button>
       <div className="acc-b" hidden={!open}>{children}</div>
     </div>
+  );
+}
+
+// Answers are plain text; the contact address becomes a link.
+function Answer({ text }: { text: string }) {
+  const mail = "hello@eveholm.com";
+  return <p>{text.split(mail).map((t, i) => <span key={i}>{i > 0 && <a href={`mailto:${mail}`}>{mail}</a>}{t}</span>)}</p>;
+}
+
+function FaqList({ items }: { items: Faq[] }) {
+  const quote = useQuote();
+  const base = useContext(BasePrice);
+  return <div className="accs">{items.map((x) => <Acc key={x.q} title={x.q}><Answer text={localText(x.a, quote, base)} /></Acc>)}</div>;
+}
+
+function FaqHome({ doc }: { doc: Doc }) {
+  return (
+    <section className="faq" id="faq">
+      <FillText text="Questions, answered" />
+      <FaqList items={faqs(doc).flatMap((g) => g.items).filter((x) => x.home)} />
+      <div className="center"><a className="more" href="/faq">See all questions</a></div>
+    </section>
+  );
+}
+
+function FaqPage({ doc }: { doc: Doc }) {
+  return (
+    <section className="faq faq-p">
+      <h1>AI companion dolls: your questions, answered</h1>
+      <p className="faq-in">What they are, what they cost, how they arrive and how to look after one.</p>
+      {faqs(doc).map((g) => <div key={g.title} className="faq-g"><h2>{g.title}</h2><FaqList items={g.items} /></div>)}
+      <div className="center"><a className="pdp-btn" href="/#shop">Shop Series 1</a></div>
+    </section>
   );
 }
 
@@ -561,7 +598,7 @@ function ProductPage({ doc, slug, canBuy }: { doc: Doc; slug: string; canBuy?: b
     <section className="pdp">
       <div className="pdp-g" ref={rail}>
         {photos.map((ph, i) => (
-          <div key={i} className="pdp-s">{ph.kind === "image" ? <img src={ph.url} alt={`${m.name} ${i + 1}`} /> : <video src={ph.url} muted playsInline autoPlay loop />}</div>
+          <div key={i} className="pdp-s">{ph.kind === "image" ? <img src={ph.url} alt={`${m.name}, life-size companion doll, photo ${i + 1}`} /> : <video src={ph.url} muted playsInline autoPlay loop />}</div>
         ))}
       </div>
       {photos.length > 1 && (
@@ -637,6 +674,11 @@ function ProductPage({ doc, slug, canBuy }: { doc: Doc; slug: string; canBuy?: b
             </Acc>
           )}
         </div>
+        <div className="pdp-faq">
+          <h2>Questions about {m.short}</h2>
+          <FaqList items={faqs(doc).flatMap((g) => g.items).filter((x) => x.product)} />
+          <a href="/faq">See all questions</a>
+        </div>
         <div className="pdp-about">
           <h2>{doc.design.title}</h2>
           <p>{doc.design.body}</p>
@@ -647,7 +689,7 @@ function ProductPage({ doc, slug, canBuy }: { doc: Doc; slug: string; canBuy?: b
             <div className="grid">
               {others.map((x) => (
                 <a key={x.slug} className="tile" href={`/shop/${x.slug}`}>
-                  <div className="tile-m">{x.photos[0]?.kind === "image" ? <img src={x.photos[0].url} alt={x.name} /> : null}</div>
+                  <div className="tile-m">{x.photos[0]?.kind === "image" ? <img src={x.photos[0].url} alt={`${x.name}, realistic AI companion doll`} /> : null}</div>
                   <p className="tile-n">{x.name}</p>
                   {s.price ? <Price usd={s.price} className="tile-p" size={13} klarna="tile" /> : <p className="tile-p">{s.status}</p>}
                 </a>
@@ -688,6 +730,7 @@ function Menu({ open, onClose, doc, home, onTrack, onChat }: { open: boolean; on
     { label: "Shop Series 1", href: `${pre}#shop` },
     { label: "Why Eveholm", href: `${pre}#why` },
     { label: "Specifications", href: `${pre}#specs` },
+    { label: "FAQ", href: "/faq" },
   ];
   let i = 0;
   return (
@@ -724,7 +767,7 @@ function localDoc(doc: Doc, q: Quote | null): Doc {
   return { ...out, shop: { ...out.shop, price: doc.shop.price } };
 }
 
-export default function Site({ doc: source, editing, onEdit, product, canBuy, thanks }: Props) {
+export default function Site({ doc: source, editing, onEdit, product, canBuy, faq, thanks }: Props) {
   const quote = useQuote();
   const doc = useMemo(() => (editing ? source : localDoc(source, quote)), [source, editing, quote]);
   const [bar, setBar] = useState(true);
@@ -759,7 +802,7 @@ export default function Site({ doc: source, editing, onEdit, product, canBuy, th
   useEffect(() => {
     // Automated browsers (AI agents) skip the scroll reveal, so full-page screenshots show everything.
     if (editing || navigator.webdriver || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
-    const sel = ".feat-head .body, .rail, .thumbs, .pname, .feat .center, .grid .tile, .shop-buy, .why .faces, .why-i, .demo-row figure, .specs dl .spec, .specs .center, .fine p, .foot-links a, .foot-social, .accs, .pdp-about, .pdp-more .tile";
+    const sel = ".feat-head .body, .rail, .thumbs, .pname, .feat .center, .grid .tile, .shop-buy, .why .faces, .why-i, .demo-row figure, .specs dl .spec, .specs .center, .fine p, .foot-links a, .foot-social, .pdp .accs, .faq .center, .pdp-about, .pdp-more .tile";
     const vh = window.innerHeight;
     const els = Array.from(document.querySelectorAll<HTMLElement>(sel)).filter((el) => el.getBoundingClientRect().top > vh * 0.92);
     const io = new IntersectionObserver((es) => {
@@ -792,6 +835,7 @@ export default function Site({ doc: source, editing, onEdit, product, canBuy, th
 
   const joinHref = product ? "#buy" : "#join";
   return (
+    <BasePrice.Provider value={priceCents(source.shop.price) || 0}>
     <div className={`site${editing ? " editing" : ""}`} onClickCapture={onClickCapture}>
       {bar && doc.announce && (
         <div className="announce">
@@ -809,14 +853,14 @@ export default function Site({ doc: source, editing, onEdit, product, canBuy, th
         <a href="/" className="logo" aria-label={doc.brand} {...ed(editing, "logo", "media")}>{doc.logo ? <img src={doc.logo.url} alt={doc.brand} /> : <Logo />}</a>
         <div className="nav-r">
           <button type="button" className="navb" aria-label="Track your order" onClick={() => setTrack(true)}>{Icon.user}</button>
-          <a href={product ? "/#shop" : "#shop"} aria-label="Shop">{Icon.bag}</a>
+          <a href={product || faq ? "/#shop" : "#shop"} aria-label="Shop">{Icon.bag}</a>
         </div>
       </header>
 
-      <Menu open={menu} onClose={closeMenu} doc={doc} home={!product && !thanks} onTrack={() => { setMenu(false); setTrack(true); }} onChat={() => { setMenu(false); setChat(true); }} />
+      <Menu open={menu} onClose={closeMenu} doc={doc} home={!product && !thanks && !faq} onTrack={() => { setMenu(false); setTrack(true); }} onChat={() => { setMenu(false); setChat(true); }} />
 
       <main>
-        {thanks ? <Thanks doc={doc} t={thanks} /> : product ? <ProductPage doc={doc} slug={product} canBuy={canBuy} /> : <>
+        {thanks ? <Thanks doc={doc} t={thanks} /> : product ? <ProductPage doc={doc} slug={product} canBuy={canBuy} /> : faq ? <FaqPage doc={source} /> : <>
         <section className="hero">
           {doc.hero.clips?.length ? (
             <div className="hero-m" {...ed(editing, `hero.clips.${reelIdx}`, "media", "hero.clips", reelIdx)}>
@@ -848,6 +892,7 @@ export default function Site({ doc: source, editing, onEdit, product, canBuy, th
         <Demos doc={doc} editing={editing} />
         {doc.sections.map((s, si) => (editing || s.cards.some((c) => c.media)) && <Carousel key={si} doc={doc} si={si} editing={editing} />)}
         <Specs doc={doc} editing={editing} />
+        {!editing && <FaqHome doc={source} />}
         </>}
 
         <section className="fine">
@@ -858,7 +903,7 @@ export default function Site({ doc: source, editing, onEdit, product, canBuy, th
       <Assist open={chat} onClose={() => setChat(false)} localize={(t) => localText(t, quote, priceCents(source.shop.price) || 0)} />
       {!editing && <Cookies raised={!product && !thanks} />}
       {!editing && <RegionPop raised={!product && !thanks} />}
-      {!editing && !product && !thanks && <AssistBar onChat={() => setChat(true)} cta="Shop Series 1" href="#shop" />}
+      {!editing && !product && !thanks && <AssistBar onChat={() => setChat(true)} cta="Shop Series 1" href={faq ? "/#shop" : "#shop"} />}
 
       <footer className={`foot${!editing && !product && !thanks ? " foot-pad" : ""}`}>
         <p {...ed(editing, "footer.copy", "text")}>{doc.footer.copy}</p>
@@ -866,5 +911,6 @@ export default function Site({ doc: source, editing, onEdit, product, canBuy, th
         {!editing && <RegionLink />}
       </footer>
     </div>
+    </BasePrice.Provider>
   );
 }

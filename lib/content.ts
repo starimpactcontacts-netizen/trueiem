@@ -99,6 +99,7 @@ export const DEFAULT_DOC: Doc = {
     links: [
       { label: "Track your order", href: "#track" },
       { label: "Shop Series 1", href: "/#shop" },
+      { label: "FAQ", href: "/faq" },
       { label: "Contact", href: "mailto:hello@eveholm.com" },
     ],
     socialNote: "",

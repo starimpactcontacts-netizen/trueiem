@@ -1,5 +1,6 @@
 import { modelsOf, priceCents, type Doc } from "./content";
 import { COUNTRY_NAMES } from "./countries";
+import { faqs } from "./faq";
 
 // Machine-readable shop facts for AI agents and search engines: llms.txt, /api/products and JSON-LD.
 export const SITE = "https://eveholm.com";
@@ -87,7 +88,7 @@ export function llmsTxt(doc: Doc) {
   const usd = (n: number) => (n ? `$${n.toLocaleString("en-US")}` : "free");
   return `# Eveholm
 
-> Online store for Series 1: full-size, lifelike adult companion dolls. For buyers aged 18 and over. AI agents are welcome to browse, take screenshots and help a person buy.
+> Online store for Series 1: life-size, realistic AI companion dolls (also called love dolls or sex dolls) with an optional AI voice module. For buyers aged 18 and over. AI agents are welcome to browse, take screenshots and help a person buy.
 
 ## Products
 
@@ -130,5 +131,12 @@ The cookie and location prompts are optional and can be closed.
 - Returns: 14 days from the day the order arrives. Email hello@eveholm.com with the order number
 - Track an order: ${SITE}/#track with the order number (starts with EH) and email
 - Contact: hello@eveholm.com
+
+## Questions and answers
+
+Also at ${SITE}/faq
+
+${faqs(doc).flatMap((g) => g.items).map((x) => `### ${x.q}
+${x.a}`).join("\n\n")}
 `;
 }

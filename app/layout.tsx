@@ -5,8 +5,8 @@ import "./globals.css";
 const marcellus = Marcellus({ weight: "400", subsets: ["latin"], variable: "--font-display" });
 
 export const metadata: Metadata = {
-  title: "EVEHOLM",
-  description: "Eveholm AI Companion. Now available to order, with discreet billing and plain packaging.",
+  title: "AI Companion Dolls | Life-Size, Realistic Love Dolls | Eveholm",
+  description: "Shop life-size, realistic AI companion dolls in silicone, hybrid or TPE. Meet Ruby, Onyx and Pearl. Optional AI voice module, free sea freight, plain box and discreet billing. 18+.",
   metadataBase: new URL("https://eveholm.com"),
 };
 
