@@ -23,7 +23,7 @@ export function AssistBar({ onChat, cta, href }: { onChat: () => void; cta: stri
   );
 }
 
-export default function Assist({ open, onClose }: { open: boolean; onClose: () => void }) {
+export default function Assist({ open, onClose, localize = (t) => t }: { open: boolean; onClose: () => void; localize?: (text: string) => string }) {
   const [msgs, setMsgs] = useState<Msg[]>([HELLO]);
   const [ended, setEnded] = useState<string | null>(null);
   const [confirm, setConfirm] = useState(false);
@@ -78,11 +78,11 @@ export default function Assist({ open, onClose }: { open: boolean; onClose: () =
             <div key={i} className="amsg me">{m.content}</div>
           ) : (
             <div key={i} className="ablock">
-              <div className="amsg">{m.content}</div>
+              <div className="amsg">{localize(m.content)}</div>
               <div className="atools">
                 <button type="button" className={m.vote === 1 ? "on" : ""} aria-label="Helpful" onClick={() => setMsgs((l) => l.map((x, k) => k === i ? { ...x, vote: x.vote === 1 ? undefined : 1 } : x))}>{I.up}</button>
                 <button type="button" className={`dn${m.vote === -1 ? " on" : ""}`} aria-label="Not helpful" onClick={() => setMsgs((l) => l.map((x, k) => k === i ? { ...x, vote: x.vote === -1 ? undefined : -1 } : x))}>{I.up}</button>
-                <button type="button" aria-label="Copy" onClick={() => navigator.clipboard?.writeText(m.content).then(() => { setCopied(i); setTimeout(() => setCopied(-1), 1200); })}>{copied === i ? <small>Copied</small> : I.copy}</button>
+                <button type="button" aria-label="Copy" onClick={() => navigator.clipboard?.writeText(localize(m.content)).then(() => { setCopied(i); setTimeout(() => setCopied(-1), 1200); })}>{copied === i ? <small>Copied</small> : I.copy}</button>
               </div>
             </div>
           ))}

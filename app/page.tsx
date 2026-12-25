@@ -1,4 +1,6 @@
 import Site from "./Site";
+import { RegionProvider } from "./Region";
+import { visitorQuote } from "@/lib/quote";
 import type { Metadata } from "next";
 import { loadDoc } from "@/lib/content";
 import { catalog, ldJson, SITE } from "@/lib/agent";
@@ -8,7 +10,7 @@ export const metadata: Metadata = { alternates: { canonical: "/", types: { "text
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const doc = await loadDoc();
+  const [doc, start] = await Promise.all([loadDoc(), visitorQuote()]);
   const ld = {
     "@context": "https://schema.org",
     "@graph": [
@@ -19,7 +21,7 @@ export default async function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(ld) }} />
-      <Site doc={doc} />
+      <RegionProvider start={start}><Site doc={doc} /></RegionProvider>
     </>
   );
 }

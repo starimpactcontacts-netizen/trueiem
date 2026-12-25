@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Site from "../../Site";
+import { RegionProvider } from "../../Region";
+import { visitorQuote } from "@/lib/quote";
 import { loadDoc, modelsOf, priceCents } from "@/lib/content";
 import { ldJson, productLd } from "@/lib/agent";
 
@@ -20,12 +22,12 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 
 export default async function ProductRoute({ params }: P) {
   const { slug } = await params;
-  const doc = await loadDoc();
+  const [doc, start] = await Promise.all([loadDoc(), visitorQuote()]);
   if (!modelsOf(doc).some((x) => x.slug === slug)) notFound();
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(productLd(doc, slug)) }} />
-      <Site doc={doc} product={slug} canBuy={!!priceCents(doc.shop.price)} />
+      <RegionProvider start={start}><Site doc={doc} product={slug} canBuy={!!priceCents(doc.shop.price)} /></RegionProvider>
     </>
   );
 }

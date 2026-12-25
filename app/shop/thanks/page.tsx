@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Site from "../../Site";
+import { RegionProvider } from "../../Region";
+import { visitorQuote } from "@/lib/quote";
 import { loadDoc } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
@@ -31,6 +33,6 @@ export default async function Thanks({ searchParams }: P) {
       await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/rpc/eve_card_order`, { method: "POST", headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, Authorization: `Bearer ${process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY}`, "Content-Type": "application/json" }, body: JSON.stringify({ session_id: s }), cache: "no-store" });
     } catch {}
   }
-  const doc = await loadDoc();
-  return <Site doc={doc} thanks={{ ref, email }} />;
+  const [doc, start] = await Promise.all([loadDoc(), visitorQuote()]);
+  return <RegionProvider start={start}><Site doc={doc} thanks={{ ref, email }} /></RegionProvider>;
 }

@@ -1,13 +1,14 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { modelsOf, type Doc, type Media, type Product } from "@/lib/content";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { modelsOf, priceCents, type Doc, type Media, type Product } from "@/lib/content";
+import { REGIONS, localText, type Quote } from "@/lib/regions";
 import { COUNTRY_NAMES } from "@/lib/countries";
 import Waitlist from "./Waitlist";
 import Track from "./Track";
 import Assist, { AssistBar } from "./Assist";
 import Cookies from "./Cookies";
 import Trust from "./Trust";
-import { Price, RegionPop, RegionLink, useQuote, useRegion, fmt, money } from "./Region";
+import { Price, RegionPop, RegionLink, useQuote, useRegion, setRegion, fmt, money } from "./Region";
 import { track as trackEvent } from "@/lib/track";
 import { useActionState } from "react";
 import { cryptoOrder, type CryptoResult } from "./actions";
@@ -403,10 +404,16 @@ function Buy({ slug, build, label, delivery, crypto }: { slug: string; build?: s
   // plan: straight to Klarna, in the currency Klarna works in for this shopper.
   async function go(plan: boolean) {
     if (!age) { setErr("Please confirm you are 18 or older."); return; }
+    // Klarna only takes the shopper's own currency: show that currency here first, so the amounts match at Klarna.
+    if (plan && quote?.home) {
+      setRegion(quote.home);
+      setErr(`Klarna uses the currency of ${REGIONS[quote.home]?.name || "your country"}, so prices are now shown in it. Press Payment plan again to continue.`);
+      return;
+    }
     setBusy(plan ? "plan" : "buy"); setErr("");
     try {
       trackEvent(plan ? "plan_click" : "buy_click", { model: slug, build });
-      const r = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug, build, adult: true, plan, delivery, country: (plan && quote?.home) || region }) });
+      const r = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug, build, adult: true, plan, delivery, country: region }) });
       const j = await r.json();
       if (r.ok && j.url) { window.location.href = j.url; return; }
       setErr(j.error || "Checkout is unavailable right now. Try again shortly.");
@@ -705,7 +712,17 @@ const Icon = {
 };
 
 
-export default function Site({ doc, editing, onEdit, product, canBuy, thanks }: Props) {
+// Every price written in the site's texts, in the shopper's currency. shop.price stays in USD: Price converts it.
+function localDoc(doc: Doc, q: Quote | null): Doc {
+  const base = priceCents(doc.shop.price) || 0;
+  const walk = (v: unknown): unknown => typeof v === "string" ? localText(v, q, base) : Array.isArray(v) ? v.map(walk) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x)])) : v;
+  const out = walk(doc) as Doc;
+  return { ...out, shop: { ...out.shop, price: doc.shop.price } };
+}
+
+export default function Site({ doc: source, editing, onEdit, product, canBuy, thanks }: Props) {
+  const quote = useQuote();
+  const doc = useMemo(() => (editing ? source : localDoc(source, quote)), [source, editing, quote]);
   const [bar, setBar] = useState(true);
   const [menu, setMenu] = useState(false);
   const [solid, setSolid] = useState(false);
@@ -834,7 +851,7 @@ export default function Site({ doc, editing, onEdit, product, canBuy, thanks }: 
         </section>
       </main>
       <Track open={track} onClose={closeTrack} />
-      <Assist open={chat} onClose={() => setChat(false)} />
+      <Assist open={chat} onClose={() => setChat(false)} localize={(t) => localText(t, quote, priceCents(source.shop.price) || 0)} />
       {!editing && <Cookies raised={!product && !thanks} />}
       {!editing && <RegionPop raised={!product && !thanks} />}
       {!editing && !product && !thanks && <AssistBar onChat={() => setChat(true)} cta="Shop Series 1" href="#shop" />}

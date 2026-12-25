@@ -1,34 +1,33 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { REGIONS, money, type Quote } from "@/lib/regions";
+export { money };
 
-// Shopper region: picks the currency (and Klarna) shown across the shop. Saved on this device only.
-export const REGIONS: Record<string, { name: string; locale: string }> = {
-  US: { name: "United States", locale: "en-US" }, EU: { name: "EU", locale: "en-IE" }, CA: { name: "Canada", locale: "en-CA" }, AU: { name: "Australia", locale: "en-AU" }, NZ: { name: "New Zealand", locale: "en-NZ" },
-  GB: { name: "United Kingdom", locale: "en-GB" }, IE: { name: "Ireland", locale: "en-IE" }, DE: { name: "Germany", locale: "de-DE" }, FR: { name: "France", locale: "fr-FR" },
-  NL: { name: "Netherlands", locale: "nl-NL" }, BE: { name: "Belgium", locale: "nl-BE" }, LU: { name: "Luxembourg", locale: "fr-LU" }, AT: { name: "Austria", locale: "de-AT" },
-  CH: { name: "Switzerland", locale: "de-CH" }, NO: { name: "Norway", locale: "nb-NO" }, SE: { name: "Sweden", locale: "sv-SE" }, DK: { name: "Denmark", locale: "da-DK" },
-  FI: { name: "Finland", locale: "fi-FI" }, ES: { name: "Spain", locale: "es-ES" }, PT: { name: "Portugal", locale: "pt-PT" }, IT: { name: "Italy", locale: "it-IT" },
-  PL: { name: "Poland", locale: "pl-PL" }, CZ: { name: "Czechia", locale: "cs-CZ" },
-  GR: { name: "Greece", locale: "el-GR" }, RO: { name: "Romania", locale: "ro-RO" }, HU: { name: "Hungary", locale: "hu-HU" }, BG: { name: "Bulgaria", locale: "bg-BG" },
-  HR: { name: "Croatia", locale: "hr-HR" }, SK: { name: "Slovakia", locale: "sk-SK" }, SI: { name: "Slovenia", locale: "sl-SI" }, LT: { name: "Lithuania", locale: "lt-LT" },
-  LV: { name: "Latvia", locale: "lv-LV" }, EE: { name: "Estonia", locale: "et-EE" }, CY: { name: "Cyprus", locale: "el-CY" }, MT: { name: "Malta", locale: "en-MT" },
-};
 const EU = new Set(["IE", "DE", "FR", "NL", "BE", "LU", "AT", "FI", "ES", "PT", "IT", "SE", "DK", "PL", "CZ", "GR", "RO", "HU", "BG", "HR", "SK", "SI", "LT", "LV", "EE", "CY", "MT"]);
 const LOCAL = new Set([...EU, "GB", "CH", "NO"]);
 
-export type Quote = { currency: string; amount: number; klarna: boolean; pk: string; country: string; detected?: string; monthly?: string; air?: number; month?: number; home?: string };
+
+// Region and prices the server already worked out for this visitor, so nothing opens in dollars first.
+type Start = { region: string; quote: Quote | null };
+const Ctx = createContext<Start>({ region: "US", quote: null });
+export function RegionProvider({ start, children }: { start: Start; children: React.ReactNode }) {
+  return <Ctx.Provider value={start}>{children}</Ctx.Provider>;
+}
 
 let region: string | null = null;
 const subs = new Set<(r: string) => void>();
 function saved() { try { const r = localStorage.getItem("eve_region"); return r && REGIONS[r] ? r : null; } catch { return null; } }
+// Also a cookie, so the next page is sent in the right currency.
+function remember(r: string) { document.cookie = `eve_region=${r}; Max-Age=31536000; Path=/; SameSite=Lax; Secure`; }
 export function setRegion(r: string, save = true) {
   region = r;
-  if (save) try { localStorage.setItem("eve_region", r); } catch {}
+  if (save) { try { localStorage.setItem("eve_region", r); } catch {} remember(r); }
   subs.forEach((f) => f(r));
 }
 export function useRegion() {
-  const [r, setR] = useState<string>("US");
-  useEffect(() => { setR(region ?? saved() ?? "US"); subs.add(setR); return () => { subs.delete(setR); }; }, []);
+  const start = useContext(Ctx).region;
+  const [r, setR] = useState<string>(start);
+  useEffect(() => { const s = saved(); if (s && s !== start) remember(s); setR(region ?? s ?? start); subs.add(setR); return () => { subs.delete(setR); }; }, [start]);
   return r;
 }
 
@@ -40,16 +39,14 @@ function getQuote(c?: string) {
 }
 export function useQuote() {
   const r = useRegion();
-  const [q, setQ] = useState<Quote | null>(null);
-  useEffect(() => { let on = true; getQuote(r).then((x) => on && setQ(x)); return () => { on = false; }; }, [r]);
+  const start = useContext(Ctx);
+  const [q, setQ] = useState<Quote | null>(start.quote);
+  useEffect(() => { let on = true; if (start.quote) cache[start.region] ??= Promise.resolve(start.quote); getQuote(r).then((x) => on && setQ(x)); return () => { on = false; }; }, [r, start]);
   return q;
 }
 export function fmt(q: Quote | null, usd?: string) {
   if (!q || !q.amount || q.currency === "usd") return usd || "";
   return money(q, q.amount);
-}
-export function money(q: Quote, minor: number) {
-  return new Intl.NumberFormat(REGIONS[q.country]?.locale || "en", { style: "currency", currency: q.currency.toUpperCase(), maximumFractionDigits: 0 }).format(Math.ceil(minor / 100));
 }
 
 type StripeJs = { elements: (o?: object) => { create: (t: string, o: object) => { mount: (el: HTMLElement) => void; destroy: () => void } } };
