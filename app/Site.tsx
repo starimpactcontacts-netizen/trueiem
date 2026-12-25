@@ -5,7 +5,7 @@ import { localText, type Quote } from "@/lib/regions";
 import { COUNTRY_NAMES } from "@/lib/countries";
 import Waitlist from "./Waitlist";
 import Track from "./Track";
-import Made from "./Made";
+import Made, { Skin } from "./Made";
 import Assist, { AssistBar } from "./Assist";
 import Cookies from "./Cookies";
 import Trust, { TrustStrip, REVIEW_FORM, TRUSTPILOT } from "./Trust";
@@ -648,6 +648,7 @@ function ProductPage({ doc, slug, canBuy }: { doc: Doc; slug: string; canBuy?: b
               </>}
         </div>
         <Privacy billing={s.billingName || "EVEHOLM"} coin={s.crypto?.address ? s.crypto.coin || "USDT" : undefined} />
+        <Skin compact ruby={m.slug === "ruby" ? null : undefined} />
         <Made compact />
         <div className="accs">
           <Acc title="Shipping and delivery">
@@ -894,7 +895,7 @@ export default function Site({ doc: source, editing, onEdit, product, canBuy, fa
         <Design doc={doc} editing={editing} />
         <Shop doc={doc} editing={editing} />
         <Why doc={doc} editing={editing} />
-        {!editing && <Made />}
+        {!editing && <><Skin /><Made /></>}
         <Demos doc={doc} editing={editing} />
         {doc.sections.map((s, si) => (editing || s.cards.some((c) => c.media)) && <Carousel key={si} doc={doc} si={si} editing={editing} />)}
         <Specs doc={doc} editing={editing} />
