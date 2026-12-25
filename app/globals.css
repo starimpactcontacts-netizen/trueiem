@@ -691,3 +691,7 @@ h2{font-size:clamp(30px,7.4vw,44px);font-weight:600;line-height:1.15;letter-spac
 .gd-m img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px}
 .gd-m b{display:block;margin-top:10px;font-weight:600}
 @media(min-width:900px){.gd-m{gap:20px}.gd-m b{font-size:17px}}
+.gd-ck{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}
+.gd-ck p{flex:1 1 100%;font-size:15px;color:#555}
+.gd-ck button{height:40px;padding:0 20px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font-size:15px;font-weight:500}
+.gd-ck button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}

@@ -8,5 +8,5 @@ export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [doc, changed] = await Promise.all([loadDoc(), docUpdated()]);
   const lastModified = changed;
-  return [{ url: SITE, lastModified }, { url: `${SITE}/shop`, lastModified }, { url: `${SITE}/faq` }, { url: `${SITE}/delivery-returns` }, { url: `${SITE}/realbotix-alternatives`, lastModified: "2026-12-25" }, { url: SITE + ARTICLE.path, lastModified: ARTICLE.date }, ...catalog(doc).map((m) => ({ url: m.url, lastModified, images: m.images }))];
+  return [{ url: SITE, lastModified }, { url: `${SITE}/shop`, lastModified }, { url: `${SITE}/faq` }, { url: `${SITE}/delivery-returns` }, { url: `${SITE}/privacy` }, { url: `${SITE}/terms` }, { url: `${SITE}/realbotix-alternatives`, lastModified: "2026-12-25" }, { url: SITE + ARTICLE.path, lastModified: ARTICLE.date }, ...catalog(doc).map((m) => ({ url: m.url, lastModified, images: m.images }))];
 }

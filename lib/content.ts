@@ -104,6 +104,8 @@ export const DEFAULT_DOC: Doc = {
       { label: "Realbotix alternatives", href: "/realbotix-alternatives" },
       { label: "Research", href: "/research/ai-sex-robots-2027" },
       { label: "Contact", href: "mailto:hello@eveholm.com" },
+      { label: "Privacy", href: "/privacy" },
+      { label: "Terms", href: "/terms" },
     ],
     socialNote: "",
     socials: [],
