@@ -445,22 +445,17 @@ function Buy({ slug, build, label, delivery, crypto }: { slug: string; build?: s
     return () => window.removeEventListener("pageshow", back);
   }, []);
   const [err, setErr] = useState("");
-  // plan: straight to Klarna, in the currency Klarna works in for this shopper.
-  async function go(plan: boolean) {
+  // plan: checkout with Klarna only, in the currency Klarna works in for this shopper.
+  function go(plan: boolean) {
     if (!age) { setErr("Please confirm you are 18 or older."); return; }
-    // Klarna only takes the shopper's own currency. With EU picked, one tap still goes straight there:
-    // the page switches to that currency while Klarna opens, so the amounts match.
+    // Klarna only takes the shopper's own currency. With EU picked, one tap still works:
+    // the page switches to that currency while checkout opens, so the amounts match.
     const country = (plan && quote?.home) || region;
     if (country !== region) setRegion(country, false);
     setBusy(plan ? "plan" : "buy"); setErr("");
-    try {
-      trackEvent(plan ? "plan_click" : "buy_click", { model: slug, build });
-      const r = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug, build, adult: true, plan, delivery, country }) });
-      const j = await r.json();
-      if (r.ok && j.url) { window.location.href = j.url; return; }
-      setErr(j.error || "Checkout is unavailable right now. Try again shortly.");
-    } catch { setErr("Checkout is unavailable right now. Try again shortly."); }
-    setBusy("");
+    trackEvent(plan ? "plan_click" : "buy_click", { model: slug, build });
+    try { sessionStorage.setItem("eve_adult", "1"); } catch {}
+    window.location.href = `/checkout?${new URLSearchParams({ model: slug, build: build || "", delivery, country, ...(plan ? { plan: "1" } : {}) })}`;
   }
   return (
     <div className="buy">
@@ -469,9 +464,9 @@ function Buy({ slug, build, label, delivery, crypto }: { slug: string; build?: s
         <span>I confirm I am 18 or older</span>
       </label>
       {!!quote?.month && (
-        <button type="button" className="pdp-btn pdp-btn2" onClick={() => go(true)} disabled={!!busy}>{busy === "plan" ? "Opening Klarna…" : `Payment plan · from ${money(quote, delivery === "air" ? Math.round((quote.month * (quote.amount + (quote.air || 0))) / quote.amount) : quote.month)}/mo`}</button>
+        <button type="button" className="pdp-btn pdp-btn2" onClick={() => go(true)} disabled={!!busy}>{busy === "plan" ? "Opening checkout…" : `Payment plan · from ${money(quote, delivery === "air" ? Math.round((quote.month * (quote.amount + (quote.air || 0))) / quote.amount) : quote.month)}/mo`}</button>
       )}
-      <button type="button" className="pdp-btn" onClick={() => go(false)} disabled={!!busy}>{busy === "buy" ? "Opening secure checkout…" : label}</button>
+      <button type="button" className="pdp-btn" onClick={() => go(false)} disabled={!!busy}>{busy === "buy" ? "Opening checkout…" : label}</button>
       {err && <p className="wl-err" role="alert">{err}</p>}
       {crypto?.address && !payCrypto && (
         <button type="button" className="pdp-btn pdp-btn2" onClick={() => { if (!age) { setErr("Please confirm you are 18 or older."); return; } setErr(""); setPayCrypto(true); trackEvent("crypto_start", { model: slug, build }); }}>Pay with crypto ({crypto.coin || "USDT"})</button>

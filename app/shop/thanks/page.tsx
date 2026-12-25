@@ -14,7 +14,7 @@ export default async function Thanks({ searchParams }: P) {
   const { s } = await searchParams;
   const key = process.env.STRIPE_SECRET_KEY;
   if (!s || !/^cs_(live|test)_[A-Za-z0-9]{10,200}$/.test(s)) redirect("/");
-  let paid = false, ref = "", email: string | null = null;
+  let paid = false, open = false, ref = "", email: string | null = null;
   try {
     if (key) {
       const r = await fetch(`${process.env.STRIPE_API_BASE || "https://api.stripe.com"}/v1/checkout/sessions/${s}`, { headers: { Authorization: `Bearer ${key}` }, cache: "no-store" });
@@ -23,10 +23,10 @@ export default async function Thanks({ searchParams }: P) {
     } else {
       const r = await fetch(`${process.env.EVE_CHECKOUT_BRIDGE || "https://itflew.com/api/eve"}?s=${encodeURIComponent(s)}`, { cache: "no-store" });
       const j = r.ok ? await r.json() : null;
-      paid = !!j?.paid; ref = j?.ref || ""; email = j?.email || null;
+      paid = !!j?.paid; open = !!j?.open; ref = j?.ref || ""; email = j?.email || null;
     }
   } catch {}
-  if (!paid) redirect("/");
+  if (!paid) redirect(open ? "/checkout" : "/");
   if (!key) {
     // Save the paid order on Eveholm's side (verified again through the bridge) so it shows in Orders and tracking.
     try {

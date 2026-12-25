@@ -1,0 +1,246 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import Logo from "./Logo";
+import { REGIONS } from "@/lib/regions";
+
+// Checkout on Eveholm's own page. Stripe supplies only the secure input fields and takes the payment.
+// If those can't load for any reason, the shopper is sent to Stripe's hosted page instead, so a sale is never blocked.
+
+type Amount = { minorUnitsAmount: number };
+type Session = {
+  id: string; currency: string; status: { type: string };
+  total: { total: Amount; subtotal: Amount; shippingRate: Amount };
+  shipping: { shippingOption: { id: string } } | null;
+  shippingOptions: (Amount & { id: string; displayName: string | null })[];
+};
+type Result = { type: "success"; session: Session } | { type: "error"; error: { message: string } };
+type El = { mount: (el: HTMLElement) => void; on: (e: string, f: (ev: never) => void) => void };
+type Actions = {
+  getSession: () => Session;
+  updateEmail: (e: string) => Promise<Result>;
+  updateShippingOption: (id: string) => Promise<Result>;
+  validateElements: () => Promise<{ type: "success" } | { type: "error"; error: { message: string } }>;
+  confirm: (o: object) => Promise<Result>;
+};
+type Sdk = {
+  on: (e: "change", f: (s: Session) => void) => void;
+  loadActions: () => Promise<{ type: "success"; actions: Actions } | { type: "error"; error: { message: string } }>;
+  createPaymentElement: (o: object) => El;
+  createShippingAddressElement: (o: object) => El;
+  createExpressCheckoutElement: (o: object) => El;
+};
+type StripeNew = (pk: string, o?: object) => { initCheckoutElementsSdk: (o: object) => Sdk };
+
+const SRC = "https://js.stripe.com/endive/stripe.js";
+const STORE = "eve_checkout";
+const MAX_AGE = 2 * 3600 * 1000;
+type Saved = { q: string; cs: string; pk: string; t: number };
+const read = (): Saved | null => { try { return JSON.parse(sessionStorage.getItem(STORE) || "null"); } catch { return null; } };
+const write = (s: Saved | null) => { try { if (s) sessionStorage.setItem(STORE, JSON.stringify(s)); else sessionStorage.removeItem(STORE); } catch {} };
+
+function loadStripe(): Promise<StripeNew> {
+  const w = window as unknown as { Stripe?: StripeNew };
+  return new Promise((res, rej) => {
+    if (w.Stripe) return res(w.Stripe);
+    const s = document.createElement("script");
+    s.src = SRC; s.async = true;
+    s.onload = () => (w.Stripe ? res(w.Stripe) : rej(new Error("stripe")));
+    s.onerror = () => rej(new Error("stripe"));
+    document.head.appendChild(s);
+  });
+}
+
+const FONT = '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif';
+const appearance = {
+  theme: "stripe",
+  labels: "floating",
+  variables: { fontFamily: FONT, fontSizeBase: "16px", colorPrimary: "#111111", colorText: "#111111", colorTextSecondary: "#6b6b6b", colorTextPlaceholder: "#6b6b6b", colorBackground: "#ffffff", colorDanger: "#b3261e", borderRadius: "10px", gridRowSpacing: "10px", gridColumnSpacing: "10px", focusBoxShadow: "none", focusOutline: "none" },
+  rules: {
+    ".Input": { border: "1px solid #d9dbdf", boxShadow: "none" },
+    ".Input:focus": { border: "1px solid #111111", boxShadow: "none" },
+    ".Input--invalid": { border: "1px solid #b3261e", boxShadow: "none" },
+    ".Label--resting": { color: "#6b6b6b" },
+    ".AccordionItem": { border: "1px solid #d9dbdf", boxShadow: "none" },
+    ".AccordionItem--selected": { color: "#111111" },
+  },
+};
+
+const Back = () => <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden><path d="M20 12H4M10 6l-6 6 6 6" /></svg>;
+const Lock = () => <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden><rect x="5" y="10.5" width="14" height="9.5" rx="1.5" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" /></svg>;
+
+// Back from Klarna or a bank without paying: reopen the checkout they were on.
+export function Resume() {
+  useEffect(() => { const s = read(); window.location.replace(s ? `/checkout?${s.q}&failed=1` : "/#shop"); }, []);
+  return <main className="cko" />;
+}
+
+type Props = { slug: string; name: string; build: string; photo: string; billing: string; delivery: "sea" | "air"; plan: boolean; country: string; failed: boolean };
+
+export default function Checkout({ slug, name, build, photo, billing, delivery, plan, country, failed }: Props) {
+  const express = useRef<HTMLDivElement>(null), address = useRef<HTMLDivElement>(null), payment = useRef<HTMLDivElement>(null);
+  const actions = useRef<Actions | null>(null);
+  const [ses, setSes] = useState<Session | null>(null);
+  const [ready, setReady] = useState(false);
+  const [wallets, setWallets] = useState(false);
+  const [email, setEmail] = useState("");
+  const [mailErr, setMailErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState(failed ? "The payment wasn't completed and nothing was charged. You can try again or pick another way to pay." : "");
+  const started = useRef(false);
+
+  const money = (n: number, cur = ses?.currency || "usd") => new Intl.NumberFormat(REGIONS[country]?.locale || "en", { style: "currency", currency: cur.toUpperCase(), minimumFractionDigits: n % 100 ? 2 : 0, maximumFractionDigits: n % 100 ? 2 : 0 }).format(n / 100);
+  const done = (id: string) => { write(null); window.location.href = `/shop/thanks?s=${encodeURIComponent(id)}`; };
+
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    let adult = false;
+    try { adult = sessionStorage.getItem("eve_adult") === "1"; } catch {}
+    if (!adult) { window.location.replace(`/shop/${slug}`); return; }
+
+    const q = new URLSearchParams({ model: slug, build, delivery, country, ...(plan ? { plan: "1" } : {}) }).toString();
+    const post = (page: boolean) => fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug, build, adult: true, plan, delivery, country, page }) }).then((r) => r.json());
+    let over = false;
+    const hosted = async () => {
+      if (over) return;
+      over = true; write(null);
+      const j = await post(false).catch(() => null);
+      if (j?.url) window.location.replace(j.url);
+      else setErr(j?.error || "Checkout is unavailable right now. Try again shortly.");
+    };
+    const slow = setTimeout(hosted, 20000);
+
+    (async () => {
+      const old = read();
+      const reuse = old && old.q === q && Date.now() - old.t < MAX_AGE;
+      const open = async (fresh: boolean): Promise<void> => {
+        const [S, j] = await Promise.all([loadStripe(), !fresh && old ? Promise.resolve({ cs: old.cs, pk: old.pk }) : post(true)]);
+        if (over) return;
+        if (!j.cs || !j.pk) {
+          if (j.url) { over = true; clearTimeout(slow); window.location.replace(j.url); return; }
+          throw new Error(j.error || "session");
+        }
+        const sdk = S(j.pk, { locale: "en" }).initCheckoutElementsSdk({ clientSecret: j.cs, elementsOptions: { appearance, loader: "auto" } });
+        const r = await sdk.loadActions();
+        if (over) return;
+        const s = r.type === "success" ? r.actions.getSession() : null;
+        if (r.type !== "success" || !s || s.status.type === "expired") { if (!fresh) return open(true); throw new Error("load"); }
+        if (s.status.type === "complete") { over = true; clearTimeout(slow); done(s.id); return; }
+        if (fresh) write({ q, cs: j.cs, pk: j.pk, t: Date.now() });
+        actions.current = r.actions;
+        setSes(s);
+        sdk.on("change", setSes);
+
+        if (!plan) {
+          const ex = sdk.createExpressCheckoutElement({ buttonHeight: 50, buttonTheme: { applePay: "black", googlePay: "black" }, layout: { maxColumns: 2, maxRows: 1, overflow: "auto" }, paymentMethods: { klarna: "never", link: "never", amazonPay: "never", paypal: "never" } });
+          ex.on("ready", (e: { availablePaymentMethods?: object }) => setWallets(!!e.availablePaymentMethods));
+          ex.on("confirm", async (e: object) => {
+            const c = await r.actions.confirm({ expressCheckoutConfirmEvent: e });
+            if (c.type === "error") setErr(c.error.message); else done(c.session.id);
+          });
+          ex.mount(express.current!);
+        }
+        const ad = sdk.createShippingAddressElement({ fields: { phone: "always" } });
+        ad.mount(address.current!);
+        const pay = sdk.createPaymentElement({ layout: { type: "accordion", radios: "always", spacedAccordionItems: false, defaultCollapsed: false }, paymentMethodOrder: ["card", "klarna"], wallets: { applePay: "never", googlePay: "never", link: "never" }, terms: { card: "never" } });
+        pay.on("ready", () => { over = true; clearTimeout(slow); setReady(true); });
+        pay.on("loaderror", (e: { error?: { message?: string } }) => { console.error("checkout fields", e?.error?.message); clearTimeout(slow); hosted(); });
+        pay.mount(payment.current!);
+      };
+      await open(!reuse);
+    })().catch((e) => { console.error("checkout", e?.message); clearTimeout(slow); hosted(); });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function checkMail() {
+    const v = email.trim();
+    if (!v) { setMailErr("Enter your email."); return false; }
+    const r = await actions.current?.updateEmail(v);
+    if (!r || r.type === "error") { setMailErr("Enter a valid email address."); return false; }
+    setMailErr(""); return true;
+  }
+
+  async function pay(e: React.FormEvent) {
+    e.preventDefault();
+    const a = actions.current;
+    if (!a || busy) return;
+    setBusy(true); setErr("");
+    try {
+      const mail = await checkMail();
+      const v = await a.validateElements();
+      if (!mail || v.type === "error") {
+        if (!mail) document.getElementById("cko-email")?.focus();
+        setErr("Please check the fields marked above."); setBusy(false); return;
+      }
+      const r = await a.confirm({});
+      if (r.type === "error") { setErr(r.error.message); setBusy(false); return; }
+      done(r.session.id);
+    } catch { setErr("Something went wrong and the payment didn't go through. Please try again."); setBusy(false); }
+  }
+
+  async function pick(id: string) {
+    const r = await actions.current?.updateShippingOption(id);
+    if (r?.type === "error") setErr(r.error.message);
+  }
+
+  const chosen = ses?.shipping?.shippingOption.id ?? ses?.shippingOptions[0]?.id;
+  const ship = ses?.total.shippingRate.minorUnitsAmount ?? 0;
+  return (
+    <main className="cko">
+      <header className="cko-top">
+        <a href={`/shop/${slug}`} aria-label={`Back to ${name}`}><Back /></a>
+        <a href="/" aria-label="Eveholm home"><Logo className="cko-logo" /></a>
+        <span className="cko-safe"><Lock />Secure</span>
+      </header>
+      <div className="cko-g">
+        <aside className="cko-sum" aria-label="Your order">
+          <div className="cko-item">
+            {photo && <img src={photo} alt={name} />}
+            <div><p className="cko-n">{name}</p><p>{build}</p></div>
+            <p className="cko-n">{ses ? money(ses.total.subtotal.minorUnitsAmount) : ""}</p>
+          </div>
+          <dl>
+            <div><dt>Delivery</dt><dd>{ses ? (ship ? money(ship) : "Free") : ""}</dd></div>
+            <div className="cko-tot"><dt>Total</dt><dd>{ses ? money(ses.total.total.minorUnitsAmount) : ""}</dd></div>
+          </dl>
+          <ul>
+            <li>Card statement shows only {billing}</li>
+            <li>One plain, unmarked box</li>
+            <li>14-day returns</li>
+          </ul>
+        </aside>
+        <form className="cko-f" onSubmit={pay} noValidate>
+          <div className={wallets ? "cko-ex" : "cko-ex off"}><div ref={express} /><p>Or pay another way</p></div>
+          <section>
+            <h2>Contact</h2>
+            <input id="cko-email" className={mailErr ? "bad" : ""} type="email" autoComplete="email" inputMode="email" placeholder="Email" aria-label="Email" aria-invalid={!!mailErr} value={email} onChange={(e) => { setEmail(e.target.value); setMailErr(""); }} onBlur={() => { if (email.trim()) checkMail(); }} />
+            {mailErr && <p className="cko-e" role="alert">{mailErr}</p>}
+          </section>
+          <section>
+            <h2>Where should we send it?</h2>
+            <div ref={address} className={ready ? "" : "cko-wait"} />
+          </section>
+          {ses && ses.shippingOptions.length > 0 && (
+            <section>
+              <h2>Delivery</h2>
+              <div className="ship" role="radiogroup" aria-label="Delivery">
+                {[...ses.shippingOptions].sort((a, b) => a.minorUnitsAmount - b.minorUnitsAmount).map((o) => {
+                  const [t, d] = (o.displayName || "Delivery").split(", ");
+                  return <button key={o.id} type="button" role="radio" aria-checked={o.id === chosen} className={o.id === chosen ? "on" : ""} disabled={busy} onClick={() => pick(o.id)}><span>{t}<small>{d?.replace("-", "–")}</small></span><span>{o.minorUnitsAmount ? money(o.minorUnitsAmount) : "Free"}</span></button>;
+                })}
+              </div>
+            </section>
+          )}
+          <section>
+            <h2>Payment</h2>
+            <div ref={payment} className={ready ? "" : "cko-wait"} />
+          </section>
+          {err && <p className="cko-e cko-err" role="alert">{err}</p>}
+          <button className="pdp-btn cko-pay" disabled={!ready || busy}>{busy ? "Processing…" : ses && ready ? `Pay ${money(ses.total.total.minorUnitsAmount)}` : "Loading secure payment…"}</button>
+          <p className="cko-note">Payments are processed securely by Stripe. We never see your card number. By paying you confirm you are 18 or older.</p>
+          <p className="cko-note">Questions? <a href="mailto:hello@eveholm.com">hello@eveholm.com</a></p>
+        </form>
+      </div>
+    </main>
+  );
+}
