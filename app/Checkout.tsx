@@ -74,9 +74,9 @@ export function Resume() {
   return <main className="cko" />;
 }
 
-type Props = { slug: string; name: string; build: string; photo: string; billing: string; delivery: "sea" | "air"; plan: boolean; month: { sea: string; air: string } | null; country: string; failed: boolean };
+type Props = { slug: string; name: string; build: string; photo: string; billing: string; delivery: "sea" | "air"; plan: boolean; month: { sea: string; air: string } | null; later: boolean; airOk: boolean; swap: { where: string; sea: string; air: string } | null; eu: boolean; country: string; failed: boolean };
 
-export default function Checkout({ slug, name, build, photo, billing, delivery, plan, month, country, failed }: Props) {
+export default function Checkout({ slug, name, build, photo, billing, delivery, plan, month, later, airOk, swap, eu, country, failed }: Props) {
   const express = useRef<HTMLDivElement>(null), address = useRef<HTMLDivElement>(null), payment = useRef<HTMLDivElement>(null);
   const actions = useRef<Actions | null>(null);
   const [ses, setSes] = useState<Session | null>(null);
@@ -98,7 +98,7 @@ export default function Checkout({ slug, name, build, photo, billing, delivery, 
     try { adult = sessionStorage.getItem("eve_adult") === "1"; } catch {}
     if (!adult) { window.location.replace(`/shop/${slug}`); return; }
 
-    const q = new URLSearchParams({ model: slug, build, delivery, country, ...(plan ? { plan: "1" } : {}) }).toString();
+    const q = new URLSearchParams({ model: slug, build, delivery, country, ...(plan ? { plan: "1" } : {}), ...(eu ? { eu: "1" } : {}) }).toString();
     const post = (page: boolean) => fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug, build, adult: true, plan, delivery, country, page }) }).then((r) => r.json());
     let over = false;
     const hosted = async () => {
@@ -215,8 +215,9 @@ export default function Checkout({ slug, name, build, photo, billing, delivery, 
             <div className="cko-kl">
               <span className="cko-k" aria-hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M4.592 2v20H0V2h4.592zm11.46 0c0 4.194-1.583 8.105-4.415 11.068l-.278.283L17.702 22h-5.668l-6.893-9.4 1.779-1.332c2.858-2.14 4.535-5.378 4.637-8.924L11.562 2h4.49zM21.5 17a2.5 2.5 0 110 5 2.5 2.5 0 010-5z" /></svg></span>
               <div>
-                <h1>{month ? `From ${air ? month.air : month.sea}/mo with Klarna` : "Pay monthly with Klarna"}</h1>
-                <p>Enter your details here. You then pick your plan and approve it with Klarna.</p>
+                <h1>{month ? `From ${air ? month.air : month.sea}/mo with Klarna` : later ? "Pay in 30 days with Klarna" : "Pay monthly with Klarna"}</h1>
+                <p>{later ? "Enter your details here. You then approve it with Klarna." : "Enter your details here. You then pick your plan and approve it with Klarna."}</p>
+                {swap && <p>{swap.where} {air ? swap.air : swap.sea}</p>}
               </div>
             </div>
           )}
@@ -234,7 +235,7 @@ export default function Checkout({ slug, name, build, photo, billing, delivery, 
             <section>
               <h2>Delivery</h2>
               <div className="ship" role="radiogroup" aria-label="Delivery">
-                {[...ses.shippingOptions].sort((a, b) => a.minorUnitsAmount - b.minorUnitsAmount).map((o) => {
+                {ses.shippingOptions.filter((o) => airOk || !/air/i.test(o.displayName || "")).sort((a, b) => a.minorUnitsAmount - b.minorUnitsAmount).map((o) => {
                   const [t, d] = (o.displayName || "Delivery").split(", ");
                   return <button key={o.id} type="button" role="radio" aria-checked={o.id === chosen} className={o.id === chosen ? "on" : ""} disabled={busy} onClick={() => pick(o.id)}><span>{t}<small>{d?.replace("-", "–")}</small></span><span>{o.minorUnitsAmount ? money(o.minorUnitsAmount) : "Free"}</span></button>;
                 })}
@@ -242,7 +243,7 @@ export default function Checkout({ slug, name, build, photo, billing, delivery, 
             </section>
           )}
           <section>
-            <h2>{plan ? "Payment plan" : "Payment"}</h2>
+            <h2>{later ? "Pay in 30 days" : plan ? "Payment plan" : "Payment"}</h2>
             <div ref={payment} className={ready ? "" : "cko-wait"} />
           </section>
           {err && <p className="cko-e cko-err" role="alert">{err}</p>}

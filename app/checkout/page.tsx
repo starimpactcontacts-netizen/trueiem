@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { loadDoc, modelsOf, priceCents } from "@/lib/content";
 import Checkout, { Resume } from "../Checkout";
 import CryptoCheckout from "../CryptoCheckout";
-import { REGIONS, money } from "@/lib/regions";
+import { headers } from "next/headers";
+import { REGIONS, money, payLater, planAir, type Quote } from "@/lib/regions";
 import { fetchQuote } from "@/lib/quote";
 
 export const dynamic = "force-dynamic";
@@ -27,15 +28,24 @@ export default async function CheckoutPage({ searchParams }: P) {
       price={(priceCents(doc.shop.price) || 0) / 100} sea={Number(doc.shop.shipCents || 0) / 100} coin={c.coin || "USDT"} network={c.network || "Solana"} />
   );
   const plan = one("plan") === "1";
-  const quote = plan ? await fetchQuote(country, country, 4000) : null;
-  const month = quote?.month && quote.amount ? { sea: money(quote, quote.month), air: money(quote, Math.round((quote.month * (quote.amount + (quote.air || 0))) / quote.amount)) } : null;
+  // Buyers who picked EU can come from any country; Klarna's plans depend on which one.
+  const from = plan ? ((await headers()).get("x-vercel-ip-country") || "").toUpperCase() : "";
+  const eu = plan && one("eu") === "1" && country !== "EU";
+  const [quote, euro] = await Promise.all([plan ? fetchQuote(country, from, 4000) : null, eu ? fetchQuote("EU", country, 4000) : null]);
+  const both = (x: Quote | null) => x?.month && x.amount ? { sea: money(x, x.month), air: money(x, Math.round((x.month * (x.amount + (x.air || 0))) / x.amount)) } : null;
+  const month = both(quote), inEuro = both(euro);
+  // Klarna only takes the buyer's own currency, so say why it isn't euros any more.
+  const swap = quote && euro && inEuro ? {
+    where: `Klarna charges in ${quote.currency.toUpperCase()} in ${country === "GB" ? "the UK" : REGIONS[country].name}.`,
+    sea: `That's about ${inEuro.sea}/mo, ${money(euro, euro.amount)} in total.`, air: `That's about ${inEuro.air}/mo, ${money(euro, euro.amount + (euro.air || 0))} in total.`,
+  } : null;
   return (
     <Checkout
       slug={m.slug} name={m.name} build={build}
       photo={photo}
       billing={doc.shop.billingName || "EVEHOLM"}
-      delivery={delivery}
-      plan={plan} month={month}
+      delivery={plan && !planAir(quote) ? "sea" : delivery}
+      plan={plan} month={month} later={payLater(quote)} airOk={!plan || planAir(quote)} swap={swap} eu={eu}
       country={country}
       failed={one("failed") === "1"}
     />

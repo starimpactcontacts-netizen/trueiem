@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { modelsOf, priceCents, type Doc, type Media, type Product } from "@/lib/content";
-import { localText, type Quote } from "@/lib/regions";
+import { localText, payLater, planAir, type Quote } from "@/lib/regions";
 import Waitlist from "./Waitlist";
 import Track from "./Track";
 import Made, { Skin } from "./Made";
@@ -453,7 +453,7 @@ function Buy({ slug, build, label, delivery, crypto }: { slug: string; build?: s
     setBusy(kind); setErr("");
     trackEvent(kind === "crypto" ? "crypto_start" : plan ? "plan_click" : "buy_click", { model: slug, build });
     try { sessionStorage.setItem("eve_adult", "1"); } catch {}
-    window.location.href = `/checkout?${new URLSearchParams({ model: slug, build: build || "", delivery, country, ...(plan ? { plan: "1" } : kind === "crypto" ? { pay: "crypto" } : {}) })}`;
+    window.location.href = `/checkout?${new URLSearchParams({ model: slug, build: build || "", delivery, country, ...(plan ? { plan: "1", ...(region === "EU" && country !== region ? { eu: "1" } : {}) } : kind === "crypto" ? { pay: "crypto" } : {}) })}`;
   }
   return (
     <div className="buy">
@@ -461,8 +461,11 @@ function Buy({ slug, build, label, delivery, crypto }: { slug: string; build?: s
         <input type="checkbox" checked={age} onChange={(e) => { setAge(e.target.checked); setErr(""); }} />
         <span>I confirm I am 18 or older</span>
       </label>
-      {!!quote?.month && (
+      {!!quote?.month && (delivery === "sea" || planAir(quote)) && (
         <button type="button" className="pdp-btn pdp-btn2" onClick={() => go("plan")} disabled={!!busy}>{busy === "plan" ? "Opening checkout…" : `Payment plan · from ${money(quote, delivery === "air" ? Math.round((quote.month * (quote.amount + (quote.air || 0))) / quote.amount) : quote.month)}/mo`}</button>
+      )}
+      {payLater(quote) && (
+        <button type="button" className="pdp-btn pdp-btn2" onClick={() => go("plan")} disabled={!!busy}>{busy === "plan" ? "Opening checkout…" : "Pay in 30 days with Klarna"}</button>
       )}
       <button type="button" className="pdp-btn" onClick={() => go("buy")} disabled={!!busy}>{busy === "buy" ? "Opening checkout…" : label}</button>
       {err && <p className="wl-err" role="alert">{err}</p>}
