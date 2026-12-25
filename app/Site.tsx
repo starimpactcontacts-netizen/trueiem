@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { modelsOf, priceCents, type Doc, type Media, type Product } from "@/lib/content";
 import { localText, type Quote } from "@/lib/regions";
 import { COUNTRY_NAMES } from "@/lib/countries";
@@ -18,7 +18,7 @@ import { faqs, type Faq } from "@/lib/faq";
 export type EditKind = "text" | "long" | "media" | "link";
 export type EditTarget = { p: string; t: EditKind; list?: string; i?: number };
 
-type Props = { doc: Doc; editing?: boolean; onEdit?: (t: EditTarget) => void; product?: string; canBuy?: boolean; faq?: boolean; thanks?: { ref: string; email: string | null } };
+type Props = { doc: Doc; editing?: boolean; onEdit?: (t: EditTarget) => void; product?: string; canBuy?: boolean; faq?: boolean; article?: ReactNode; thanks?: { ref: string; email: string | null } };
 
 function ed(editing: boolean | undefined, p: string, t: EditKind, list?: string, i?: number) {
   if (!editing) return {};
@@ -731,6 +731,7 @@ function Menu({ open, onClose, doc, home, onTrack, onChat }: { open: boolean; on
     { label: "Why Eveholm", href: `${pre}#why` },
     { label: "Specifications", href: `${pre}#specs` },
     { label: "FAQ", href: "/faq" },
+    { label: "Research", href: "/research/ai-sex-robots-2027" },
   ];
   let i = 0;
   return (
@@ -767,7 +768,8 @@ function localDoc(doc: Doc, q: Quote | null): Doc {
   return { ...out, shop: { ...out.shop, price: doc.shop.price } };
 }
 
-export default function Site({ doc: source, editing, onEdit, product, canBuy, faq, thanks }: Props) {
+export default function Site({ doc: source, editing, onEdit, product, canBuy, faq, article, thanks }: Props) {
+  const sub = !!(product || faq || article);
   const quote = useQuote();
   const doc = useMemo(() => (editing ? source : localDoc(source, quote)), [source, editing, quote]);
   const [bar, setBar] = useState(true);
@@ -853,14 +855,14 @@ export default function Site({ doc: source, editing, onEdit, product, canBuy, fa
         <a href="/" className="logo" aria-label={doc.brand} {...ed(editing, "logo", "media")}>{doc.logo ? <img src={doc.logo.url} alt={doc.brand} /> : <Logo />}</a>
         <div className="nav-r">
           <button type="button" className="navb" aria-label="Track your order" onClick={() => setTrack(true)}>{Icon.user}</button>
-          <a href={product || faq ? "/#shop" : "#shop"} aria-label="Shop">{Icon.bag}</a>
+          <a href={sub ? "/#shop" : "#shop"} aria-label="Shop">{Icon.bag}</a>
         </div>
       </header>
 
-      <Menu open={menu} onClose={closeMenu} doc={doc} home={!product && !thanks && !faq} onTrack={() => { setMenu(false); setTrack(true); }} onChat={() => { setMenu(false); setChat(true); }} />
+      <Menu open={menu} onClose={closeMenu} doc={doc} home={!sub && !thanks} onTrack={() => { setMenu(false); setTrack(true); }} onChat={() => { setMenu(false); setChat(true); }} />
 
       <main>
-        {thanks ? <Thanks doc={doc} t={thanks} /> : product ? <ProductPage doc={doc} slug={product} canBuy={canBuy} /> : faq ? <FaqPage doc={source} /> : <>
+        {thanks ? <Thanks doc={doc} t={thanks} /> : product ? <ProductPage doc={doc} slug={product} canBuy={canBuy} /> : faq ? <FaqPage doc={source} /> : article ? article : <>
         <section className="hero">
           {doc.hero.clips?.length ? (
             <div className="hero-m" {...ed(editing, `hero.clips.${reelIdx}`, "media", "hero.clips", reelIdx)}>
@@ -904,7 +906,7 @@ export default function Site({ doc: source, editing, onEdit, product, canBuy, fa
       <Assist open={chat} onClose={() => setChat(false)} localize={(t) => localText(t, quote, priceCents(source.shop.price) || 0)} />
       {!editing && <Cookies raised={!product && !thanks} />}
       {!editing && <RegionPop raised={!product && !thanks} />}
-      {!editing && !product && !thanks && <AssistBar onChat={() => setChat(true)} cta="Shop Series 1" href={faq ? "/#shop" : "#shop"} />}
+      {!editing && !product && !thanks && <AssistBar onChat={() => setChat(true)} cta="Shop Series 1" href={sub ? "/#shop" : "#shop"} />}
 
       <footer className={`foot${!editing && !product && !thanks ? " foot-pad" : ""}`}>
         <p {...ed(editing, "footer.copy", "text")}>{doc.footer.copy}</p>

@@ -100,6 +100,7 @@ export const DEFAULT_DOC: Doc = {
       { label: "Track your order", href: "#track" },
       { label: "Shop Series 1", href: "/#shop" },
       { label: "FAQ", href: "/faq" },
+      { label: "Research", href: "/research/ai-sex-robots-2027" },
       { label: "Contact", href: "mailto:hello@eveholm.com" },
     ],
     socialNote: "",

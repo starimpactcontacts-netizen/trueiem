@@ -132,6 +132,10 @@ The cookie and location prompts are optional and can be closed.
 - Track an order: ${SITE}/#track with the order number (starts with EH) and email
 - Contact: hello@eveholm.com
 
+## Research
+
+- [AI Sex Robots in 2027: How Close Are We to the Companion Movie?](${SITE}/research/ai-sex-robots-2027): what exists, what it costs and what is planned for 2027, comparing Realbotix, Lovense Emily, Somnia Lab, WMDoll, RealDoll and Eveholm, with numbered sources. Published by Eveholm, which sells companion dolls.
+
 ## Questions and answers
 
 Also at ${SITE}/faq
