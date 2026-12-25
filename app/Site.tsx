@@ -9,6 +9,7 @@ import Made, { Skin } from "./Made";
 import Assist, { AssistBar } from "./Assist";
 import Cookies from "./Cookies";
 import Trust, { TrustStrip, REVIEW_FORM, TRUSTPILOT } from "./Trust";
+import Value from "./Value";
 import { Price, RegionPop, RegionLink, useQuote, useRegion, setRegion, fmt, money } from "./Region";
 import { track as trackEvent } from "@/lib/track";
 import { useActionState } from "react";
@@ -889,6 +890,7 @@ export default function Site({ doc: source, editing, onEdit, product, canBuy, fa
 
         <Design doc={doc} editing={editing} />
         <Shop doc={doc} editing={editing} />
+        {!editing && doc.shop.price && <Value price={doc.shop.price} />}
         <Why doc={doc} editing={editing} />
         {!editing && <><Skin /><Made /></>}
         <Demos doc={doc} editing={editing} />

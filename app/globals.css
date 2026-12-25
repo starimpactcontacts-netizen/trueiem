@@ -659,3 +659,19 @@ h2{font-size:clamp(30px,7.4vw,44px);font-weight:600;line-height:1.15;letter-spac
 /* The hero runs up behind the announcement bar (36px with its margin), so the bar reads as glass over the picture. */
 :has(>.announce) .hero{margin-top:-92px}:has(>.announce) .hero-m{--navh:92px}
 @media(min-width:900px){:has(>.announce) .hero{margin-top:-116px}:has(>.announce) .hero-m{--navh:116px}}
+/* Price against companion robots */
+.val{max-width:1080px;margin:0 auto;padding:72px 24px 0}
+.val-h h2{max-width:16ch;font-size:clamp(30px,8vw,48px);font-weight:600;letter-spacing:-.03em;line-height:1.08}
+.val-h p{margin-top:14px;max-width:48ch;font-size:17px;line-height:1.5;color:#555}
+.val ul{list-style:none;padding:0;margin-top:32px}
+.val li{display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:baseline;padding:16px 0;border-top:1px solid var(--line);font-size:14px;color:#5f5f5f}
+.val li b{font-size:16px;font-weight:500;color:var(--ink)}
+.val li strong{font-size:16px;font-weight:500;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.val li em{font-style:normal;text-align:right}
+.val .val-us{background:var(--ink);color:#c9cacd;border:0;border-radius:14px;padding:20px 18px;margin:0 -18px}
+.val .val-us b,.val .val-us strong{color:#fff;font-weight:600}
+.val .val-us strong{font-size:22px;letter-spacing:-.02em}
+.val .val-us+li{border-top:0}
+.val-n{margin-top:18px;max-width:72ch;font-size:13px;line-height:1.55;color:#5f5f5f}
+.val-n a{text-decoration:underline;text-underline-offset:3px}
+@media(min-width:760px){.val{padding:96px 32px 0}.val li{grid-template-columns:1.3fr 1.5fr 1.3fr 1.4fr;font-size:15px;padding:20px 0}.val li b{order:1}.val li span{order:2}.val li em{order:3;text-align:left}.val li strong{order:4;font-size:18px}.val .val-us{padding:24px;margin:0 -24px}.val .val-us strong{font-size:26px}}
