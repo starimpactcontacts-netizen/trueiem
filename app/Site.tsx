@@ -751,10 +751,10 @@ function Menu({ open, onClose, doc, home, onTrack, onChat }: { open: boolean; on
 }
 
 const Icon = {
-  menu: <svg width="26" height="26" viewBox="0 0 26 26"><path d="M3 8h20M3 18h20" stroke="currentColor" strokeWidth="1.6" /></svg>,
-  search: <svg width="24" height="24" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M15.5 15.5l6 6" stroke="currentColor" strokeWidth="1.6" /></svg>,
-  user: <svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.5" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M3 22c1-5 4.5-7.5 9-7.5s8 2.5 9 7.5" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>,
-  bag: <svg width="24" height="26" viewBox="0 0 24 26"><rect x="3" y="7" width="18" height="17" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="M8 9V5a4 4 0 018 0v4" fill="none" stroke="currentColor" strokeWidth="1.5" /><text x="12" y="20.5" fontSize="9" textAnchor="middle" fill="currentColor">0</text></svg>,
+  menu: <svg className="ic" width="16" height="20" viewBox="0 0 16 20" fill="none" stroke="currentColor" strokeWidth="1.3"><path d="M0 7.2h16M0 14.2h16" /></svg>,
+  search: <svg className="ic" width="17" height="20" viewBox="0 0 17 20" fill="none" stroke="currentColor" strokeWidth="1.3"><circle cx="6.8" cy="8" r="6.1" /><path d="M10.7 12.7l5.6 6.7" /></svg>,
+  user: <svg className="ic" width="18" height="20" viewBox="0 0 18 20" fill="none" stroke="currentColor" strokeWidth="1.3"><circle cx="9" cy="6" r="4.5" /><path d="M.65 19.35C.65 14.2 4.4 10.5 9 10.5s8.35 3.7 8.35 8.85z" /></svg>,
+  bag: <svg className="ic" width="16" height="20" viewBox="0 0 16 20" fill="none" stroke="currentColor" strokeWidth="1.3"><path d="M.65 5.2h14.7v14.15H.65zM4.6 5.2V4a3.4 3.4 0 016.8 0v1.2" /><rect x="5.3" y="8.6" width="5.4" height="7.4" rx="2.7" /></svg>,
   x: <svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" strokeWidth="1.4" /></svg>,
 };
 
