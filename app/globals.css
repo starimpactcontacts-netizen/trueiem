@@ -88,7 +88,7 @@ h2{font-size:clamp(30px,7.4vw,44px);font-weight:600;line-height:1.15;letter-spac
   .nav{height:80px;padding:0 32px}.hero{margin-top:-80px}.hero-m{--navh:80px}.logo svg,.logo img{height:22px}
   .card{flex-basis:46vw}.rail{padding:0 27vw}
   .feat-head,.specs{margin:0 auto;text-align:left}
-  .fine{padding-left:max(24px,calc(50vw - 380px));padding-right:max(24px,calc(50vw - 380px))}
+  .fine{max-width:none;padding-left:max(24px,calc(50vw - 380px));padding-right:max(24px,calc(50vw - 380px))}
 }
 
 .shop{padding:56px 16px 64px;scroll-margin-top:72px}
