@@ -18,7 +18,7 @@ function Clip({ name, w, h, label }: { name: string; w: number; h: number; label
 const FACTS = [
   { t: "Lifelike skin", b: "Medical-grade platinum silicone or soft TPE, with fine skin texture." },
   { t: "Natural poses", b: "An articulated alloy skeleton, so she moves into natural poses and holds them." },
-  { t: "AI voice", b: "An optional AI voice module lets her talk back. Out of stock right now, with new AI models coming soon." },
+  { t: "AI voice", b: "An optional AI voice module lets her talk back. New AI models are coming soon." },
 ];
 
 export default function Made({ compact, name }: { compact?: boolean; name?: string }) {

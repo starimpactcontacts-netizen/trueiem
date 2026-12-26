@@ -12,7 +12,6 @@ export function faqs(doc: Doc): FaqGroup[] {
   const price = s.price || "";
   const air = "$450";
   const voice = s.addon?.price.replace("+", "") || "";
-  const out = /out of stock/i.test(s.addon?.status || "");
   const statement = s.billingName || "EVEHOLM";
   const coin = s.crypto?.address ? `${s.crypto.coin || "USDT"} on ${s.crypto.network || "Solana"}` : "";
   const group = (title: string, items: (Faq | false)[]) => ({ title, items: items.filter((x): x is Faq => !!x) });
@@ -20,7 +19,7 @@ export function faqs(doc: Doc): FaqGroup[] {
   return [
     group("AI companion dolls", [
       { home: true, q: "What is an AI companion doll?", a: "An AI companion doll is a life-size, realistic doll that can be fitted with an AI voice, so she can hold a conversation with you. Eveholm makes that choice optional: the doll is complete on her own, and the AI voice module is a separate add-on." },
-      { home: true, q: "Can an Eveholm doll talk?", a: `Only with the AI voice module, which lets her talk back to you.${s.addon ? ` It costs ${voice}${out ? " and is out of stock right now, so dolls ordered today do not talk" : ""}.` : ""}` },
+      { home: true, q: "Can an Eveholm doll talk?", a: `Only with the AI voice module, which lets her talk back to you.${s.addon ? ` It costs ${voice}.` : ""}` },
       { q: "Is this an AI girlfriend?", a: "An AI girlfriend is usually an app on your phone. An Eveholm companion is a real, full-size doll you can see, hold and pose. The optional AI voice module adds conversation to her." },
       { home: true, q: "Is she a robot? Can she walk or move?", a: "No. She does not walk or move her limbs by herself. She has an articulated alloy skeleton, and you pose her by hand." },
       { q: "Are Eveholm companions sex dolls?", a: "Yes. They are realistic adult dolls, also called sex dolls or love dolls, with complete anatomical detail. Many people also want one for company, photography or display. They are sold to adults aged 18 and over only." },
@@ -32,11 +31,11 @@ export function faqs(doc: Doc): FaqGroup[] {
       { product: true, q: "How realistic are they?", a: "Every model is full size, with lifelike skin texture, humanlike proportions and complete anatomical detail. Skin tone, makeup, wig and clothing can differ from the photos." },
       { product: true, q: "Can I pose her?", a: "Yes. The articulated alloy skeleton inside lets you bend her joints and set her in natural positions. Move the joints slowly and don't force them past where they stop." },
       { q: "How heavy is a life-size doll?", a: "Ruby weighs about 30 kg (66 lb) gross, which means packed in her box. Plan for two people to lift the parcel, or open it where you want to keep her." },
-      { product: true, q: "What add-ons are there?", a: `The optional modules are internal heating, an intimate motion module and AI voice interaction.${out ? " AI voice is out of stock right now." : ""} Email hello@eveholm.com before you order if you want heating or motion.` },
+      { product: true, q: "What add-ons are there?", a: `The optional modules are internal heating, an intimate motion module and AI voice interaction. Email hello@eveholm.com before you order if you want heating or motion.` },
       { q: "Can I customize the face, hair or outfit?", a: "Pearl is listed with customizable styling and facial configuration, and the TPE builds work with custom styling wigs. Email hello@eveholm.com before you order and we tell you what is possible." },
     ]),
     group("Price and payment", [
-      !!cents && { home: true, q: "How much does an AI companion doll cost at Eveholm?", a: `Every Series 1 model is ${price}, whichever build you choose, and delivery by sea is free.${s.addon ? ` The optional AI voice module is ${voice}${out ? " and is out of stock right now" : ""}.` : ""}` },
+      !!cents && { home: true, q: "How much does an AI companion doll cost at Eveholm?", a: `Every Series 1 model is ${price}, whichever build you choose, and delivery by sea is free.${s.addon ? ` The optional AI voice module is ${voice}.` : ""}` },
       { product: true, q: "Can I pay monthly?", a: "Yes, with Klarna in some countries. Longer monthly plans are offered in Sweden, Norway, Germany, Austria and Finland. Three payments are offered in the UK, Ireland, France, the Netherlands, Spain, Italy, Portugal, Denmark, Poland, Czechia and Romania. Klarna decides whether to approve each order. If a plan is available to you, a Payment plan button shows on the product page." },
       { q: "Which payment methods do you take?", a: `You can pay by card, processed by Stripe${coin ? `, or with ${coin}` : ""}. Klarna is offered in some European countries.` },
       { home: true, product: true, q: "What shows on my bank statement?", a: `The card statement shows ${statement}. It says nothing about dolls or what you bought.` },

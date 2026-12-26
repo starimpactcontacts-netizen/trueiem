@@ -37,7 +37,7 @@ export default function Value({ price }: { price: string }) {
         <li className="val-us val-ai"><b>Eveholm AI models</b><strong>Coming soon</strong><span>The next generation</span><em>Price to be announced</em></li>
         {OTHERS.map((o) => <li key={o.name}><b>{o.name}</b><strong>{other(q, o.usd, base, o.from)}</strong><span>{o.what}</span><em>{o.when}</em></li>)}
       </ul>
-      <p className="val-n">Series 1 is posed by hand, and its optional AI voice module is out of stock right now. The other three are robots. Published or announced prices, December 2026. <a href="/research/ai-sex-robots-2027">See the full comparison and sources</a></p>
+      <p className="val-n">Series 1 is posed by hand, and the AI voice module is optional. The other three are robots. Published or announced prices, December 2026. <a href="/research/ai-sex-robots-2027">See the full comparison and sources</a></p>
     </section>
   );
 }

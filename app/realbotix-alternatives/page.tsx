@@ -46,7 +46,7 @@ export default async function AlternativesRoute() {
               </section>
               <h2>Side by side</h2>
               <Table head={["Product", "Price", "What it does", "Can you get it?"]} rows={[
-                [<a key="e" href="/shop">Eveholm Series 1</a>, "$1,900", "Life-size, posable doll in silicone, hybrid or TPE. Does not move by itself. The AI voice module is optional and out of stock right now.", "On sale now, 3 to 4 weeks by sea"],
+                [<a key="e" href="/shop">Eveholm Series 1</a>, "$1,900", "Life-size, posable doll in silicone, hybrid or TPE. Does not move by itself. The AI voice module is optional.", "On sale now, 3 to 4 weeks by sea"],
                 ["Lovense Emily", "$4,000 to $8,000 announced", "Talks, moves her head and lips, posable body", "Prototype, planned for 2027"],
                 ["Realbotix, tabletop", "$11,950 plus AI plan", "Talks, moves its face. 31 to 32 inches tall", "Reservations, second half of 2027, US only"],
                 ["Somnia Lab Model L", "$15,000 to $44,000 estimated", "Planned as a humanoid that talks and moves", "Deposits, promised for late 2027"],
