@@ -119,7 +119,7 @@ export const BODY: Block[] = [
   { p: "WMDoll, in Zhongshan, China, sold out a first batch of 200 MetaBox dolls at $1,600 to $2,000 each. They talk, and 32 wireless sensors let them respond to touch.[[star]] About 90 percent of the company’s sales come from outside mainland China.[[gigazine]]" },
   { p: "Somnia Lab is the boldest. Its Model L is promised for late 2027, with refundable deposits from $300 to $2,000 and no final price.[[somnia]] Bloomberg’s estimate, as reported elsewhere, is $15,000 to $44,000.[[dailycaller]] A clip that spread online as a Chinese sex robot in action actually shows a performer in a motion-capture suit. No robot appears in it.[[somnia]]" },
   { table: { head: ["Product", "Price (USD)", "What it does", "Can you get one?"], rows: [
-    ["{Eveholm Series 1|/#shop}", "$1,900", "Life-size posable doll in silicone, TPE or both. Does not move by itself. AI voice is an optional module, out of stock now.", "On sale now"],
+    ["{Eveholm Series 1|/#shop}", "$1,900", "Life-size posable doll in silicone, TPE or both. Posed by hand. AI voice and AI movement are optional add-ons. Does not walk.", "On sale now"],
     ["WMDoll MetaBox", "$1,600 to $2,000 for the first batch", "Talks, senses touch", "First 200 sold out"],
     ["Lovense Emily", "$4,000 to $8,000 announced", "Talks, moves head and lips, posable body", "Prototype. Shipping planned for 2027"],
     ["Realbotix Series 1", "$11,950 tabletop, $59,950 full body, plus monthly plan", "Talks, moves its face, 17 or 39 degrees of freedom", "Reservations. Ships in 2027"],
@@ -203,7 +203,7 @@ export const BODY: Block[] = [
     "What is the skin made of, and how do you clean it?",
     "Who answers if something goes wrong, and can you return it?",
   ] },
-  { p: "For our part: Series 1 dolls cost $1,900 and come in silicone, TPE or a mix of both. They are posable and do not move by themselves. They do not talk without the AI voice module, which is out of stock at the moment. They ship in a plain box, and you have 14 days to return one." },
+  { p: "For our part: Series 1 dolls cost $1,900 and come in silicone, TPE or a mix of both. You pose them by hand, and they only talk or move by themselves with an optional AI add-on. They do not walk. Each product page shows which add-ons are in stock. They ship in a plain box, and you have 14 days to return one." },
 ];
 
 export const QA: { q: string; a: string }[] = [
