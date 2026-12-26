@@ -25,7 +25,7 @@ export default async function CheckoutPage({ searchParams }: P) {
   const c = doc.shop.crypto;
   if (one("pay") === "crypto" && c?.address) return (
     <CryptoCheckout slug={m.slug} name={m.name} build={build} photo={photo} delivery={delivery} country={country}
-      price={(priceCents(doc.shop.price) || 0) / 100} sea={Number(doc.shop.shipCents || 0) / 100} coin={c.coin || "USDT"} network={c.network || "Solana"} />
+      price={(priceCents(doc.shop.price) || 0) / 100} sea={Number(doc.shop.shipCents || 0) / 100} coin={c.coin || "USDT"} network={c.network || "Solana"} address={c.address} />
   );
   const plan = one("plan") === "1";
   // Buyers who picked EU can come from any country; Klarna's plans depend on which one.

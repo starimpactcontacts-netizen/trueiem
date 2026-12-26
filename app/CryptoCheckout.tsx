@@ -7,13 +7,15 @@ import { cryptoOrder, type CryptoResult } from "./actions";
 import { COUNTRY_NAMES } from "@/lib/countries";
 import { track } from "@/lib/track";
 
-// Crypto checkout on its own page: details first, then exactly what to send and where.
-type Props = { slug: string; name: string; build: string; photo: string; delivery: "sea" | "air"; country: string; price: number; sea: number; coin: string; network: string };
+// Crypto checkout on its own page: what to send and where is on screen at once, shipping details follow.
+type Props = { slug: string; name: string; build: string; photo: string; delivery: "sea" | "air"; country: string; price: number; sea: number; coin: string; network: string; address: string };
 type Order = Extract<CryptoResult, { ok: true }>;
 type Kept = { slug: string; build: string; air: boolean; order: Order; t: number };
 
 const AIR = 450; // USD, same as the eve_crypto_order function in the database.
 const KEY = "eve_crypto";
+const CENTS = "eve_cents"; // Kept for the visit, so a refresh never changes the amount someone already sent.
+const NEED: Record<string, string> = { email: "a valid email", name: "full name", country: "country", line1: "address", postal_code: "postal code", city: "city" };
 const DAY = 24 * 3600 * 1000;
 
 function Copy({ text, label }: { text: string; label: string }) {
@@ -30,16 +32,23 @@ function Qr({ text }: { text: string }) {
   return <svg className="cko-qr" viewBox={`-2 -2 ${n + 4} ${n + 4}`} role="img" aria-label="QR code with the wallet address" shapeRendering="crispEdges"><rect x="-2" y="-2" width={n + 4} height={n + 4} fill="#fff" /><path d={d} fill="#111" /></svg>;
 }
 
-export default function CryptoCheckout({ slug, name, build, photo, delivery, country, price, sea, coin, network }: Props) {
+export default function CryptoCheckout({ slug, name, build, photo, delivery, country, price, sea, coin, network, address }: Props) {
   const [state, action, pending] = useActionState<CryptoResult | null, FormData>(cryptoOrder, null);
   const [air, setAir] = useState(delivery === "air");
   const [kept, setKept] = useState<Kept | null>(null);
   const [ok, setOk] = useState(false);
+  const [cents, setCents] = useState(0);
+  const [bad, setBad] = useState<string[]>([]);
   // Kept in state so a refused order doesn't empty the form.
   const [v, setV] = useState<Record<string, string>>({ country: COUNTRY_NAMES.some(([c]) => c === country) ? country : "" });
-  const f = (k: string) => ({ name: k, value: v[k] || "", onChange: (e: { target: { value: string } }) => setV((o) => ({ ...o, [k]: e.target.value })) });
+  const f = (k: string) => ({ name: k, value: v[k] || "", className: bad.includes(k) ? "bad" : undefined, "aria-invalid": bad.includes(k) || undefined, onChange: (e: { target: { value: string } }) => { setV((o) => ({ ...o, [k]: e.target.value })); setBad((b) => b.filter((x) => x !== k)); } });
 
   useEffect(() => {
+    let n = 0;
+    try { n = Number(sessionStorage.getItem(CENTS)); } catch {}
+    if (!(n >= 1 && n <= 99)) n = 1 + (crypto.getRandomValues(new Uint32Array(1))[0] % 99);
+    try { sessionStorage.setItem(CENTS, String(n)); } catch {}
+    setCents(n);
     try {
       // A refresh must not lose an order that is waiting for payment.
       const k = JSON.parse(sessionStorage.getItem(KEY) || "null") as Kept | null;
@@ -52,7 +61,7 @@ export default function CryptoCheckout({ slug, name, build, photo, delivery, cou
   useEffect(() => {
     if (!state?.ok) return;
     const k = { slug, build, air, order: state, t: Date.now() };
-    try { sessionStorage.setItem(KEY, JSON.stringify(k)); } catch {}
+    try { sessionStorage.setItem(KEY, JSON.stringify(k)); sessionStorage.removeItem(CENTS); } catch {}
     setKept(k);
     window.scrollTo(0, 0);
     track("crypto_reserved", { model: slug, ref: state.ref });
@@ -63,14 +72,18 @@ export default function CryptoCheckout({ slug, name, build, photo, delivery, cou
   function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (pending) return;
-    const data = new FormData(e.currentTarget);
+    const form = e.currentTarget, data = new FormData(form);
+    const miss = Object.keys(NEED).filter((k) => { const x = String(data.get(k) || "").trim(); return !x || (k === "email" && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)) || (k === "name" && x.length < 2); });
+    setBad(miss);
+    if (miss.length) { (form.elements.namedItem(miss[0]) as HTMLElement | null)?.focus(); return; }
     startTransition(() => action(data));
   }
 
   const usdt = (n: number) => `${n.toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })} ${coin}`;
   const ship = air ? AIR : sea;
   const order = kept?.order;
-  const amt = order ? order.amount.toFixed(2) : "";
+  const total = order ? order.amount : price + ship + cents / 100;
+  const to = order?.address || address;
   return (
     <main className="cko">
       <header className="cko-top">
@@ -86,8 +99,8 @@ export default function CryptoCheckout({ slug, name, build, photo, delivery, cou
             <p className="cko-n">{usdt(price)}</p>
           </div>
           <dl>
-            <div><dt>Delivery</dt><dd>{ship ? usdt(ship) : "Free"}</dd></div>
-            <div className="cko-tot"><dt>Total</dt><dd>{order ? usdt(order.amount) : usdt(price + ship)}</dd></div>
+            <div><dt>{air ? "Air freight, 2–3 weeks" : "Sea freight, 3–4 weeks"}</dt><dd>{ship ? usdt(ship) : "Free"}</dd></div>
+            <div className="cko-tot"><dt>Total</dt><dd>{usdt(order || cents ? total : price + ship)}</dd></div>
           </dl>
           <ul>
             <li>Nothing on your bank or card statement from us</li>
@@ -95,67 +108,52 @@ export default function CryptoCheckout({ slug, name, build, photo, delivery, cou
             <li>14-day returns</li>
           </ul>
         </aside>
-        {!ok ? <div /> : order ? (
+        {!ok || !cents ? <div /> : (
           <div className="cko-f">
             <div className="cko-kl">
               <span className="cko-k dark" aria-hidden><Tether /></span>
-              <div><h1>Send your payment</h1><p>Order {order.ref} is reserved. Save this number to track it.</p></div>
+              {order ? <div><h1>Order {order.ref} received</h1><p>Save this number to track it. We email you once your payment is confirmed, usually within 24 hours.</p></div>
+                : <div><h1>Send {coin} to this address</h1><p>Pay from your wallet or exchange, then tell us below where to send your order.</p></div>}
             </div>
             <div className="cko-pays">
-              <div className="cpay-row"><span><small>Send exactly</small><span className="cko-amt">{amt} {coin}</span></span><Copy text={amt} label="amount" /></div>
-              <div className="cpay-row"><span><small>Network</small>{order.network}</span></div>
-              <div className="cpay-row"><span className="cpay-addr"><small>Wallet address</small>{order.address}</span><Copy text={order.address} label="wallet address" /></div>
-              <Qr text={order.address} />
+              <div className="cpay-row"><span><small>{order ? "Amount, if you haven't sent it yet" : "Send exactly"}</small><span className="cko-amt">{total.toLocaleString("en-US", { minimumFractionDigits: 2 })} {coin}</span></span><Copy text={total.toFixed(2)} label="amount" /></div>
+              <div className="cpay-row"><span><small>Network</small>{order?.network || network}</span></div>
+              <div className="cpay-row"><span className="cpay-addr"><small>Wallet address</small>{to}</span><Copy text={to} label="wallet address" /></div>
+              <Qr text={to} />
             </div>
-            <p className="cko-warn">The cents identify your order, so please don&apos;t round the amount. Only send {coin} on the {order.network} network. Other coins or networks can&apos;t be recovered.</p>
-            <p className="cko-warn">We email you once the payment is confirmed, usually within 24 hours, and again with tracking when it ships.</p>
+            <p className="cko-warn">The cents identify your order, so please don&apos;t round the amount. If your exchange takes a fee, add it on top. Only send {coin} on the {order?.network || network} network. Other coins or networks can&apos;t be recovered.</p>
+            {!order && <form onSubmit={submit} noValidate>
+              <input type="hidden" name="model" value={slug} />
+              <input type="hidden" name="build" value={build} />
+              <input type="hidden" name="delivery" value={air ? "air" : "sea"} />
+              <input type="hidden" name="cents" value={cents} />
+              <input type="hidden" name="adult" value="yes" />
+              <section>
+                <h2>Where should we send it?</h2>
+                <div className="cko-in">
+                  <input {...f("email")} type="email" placeholder="Email" aria-label="Email" autoComplete="email" />
+                  <input {...f("name")} placeholder="Full name" aria-label="Full name" autoComplete="name" />
+                  <select {...f("country")} aria-label="Country" autoComplete="country">
+                    <option value="" disabled>Country</option>
+                    {COUNTRY_NAMES.map(([c, n]) => <option key={c} value={c}>{n}</option>)}
+                  </select>
+                  <input {...f("line1")} placeholder="Address" aria-label="Address" autoComplete="address-line1" />
+                  <input {...f("line2")} placeholder="Apartment, suite (optional)" aria-label="Apartment, suite (optional)" autoComplete="address-line2" />
+                  <div className="cko-2">
+                    <input {...f("postal_code")} placeholder="Postal code" aria-label="Postal code" autoComplete="postal-code" />
+                    <input {...f("city")} placeholder="City" aria-label="City" autoComplete="address-level2" />
+                  </div>
+                  <input {...f("state")} placeholder="State or region (if you have one)" aria-label="State or region" autoComplete="address-level1" />
+                  <input {...f("phone")} type="tel" placeholder="Phone (for the courier)" aria-label="Phone (for the courier)" autoComplete="tel" />
+                </div>
+              </section>
+              {(bad.length > 0 || (state && !state.ok && !pending)) && <p className="cko-e cko-err" role="alert">{bad.length ? `Still needed: ${bad.map((k) => NEED[k]).join(", ")}.` : state && !state.ok ? state.msg : ""}</p>}
+              <p className="cko-note cko-agree">By ordering you confirm you are 18 or older and agree to our <a href="/terms" target="_blank">terms of sale</a>. See how we handle your data in our <a href="/privacy" target="_blank">privacy policy</a>.</p>
+              <button className="pdp-btn cko-pay" disabled={pending}>{pending ? "Confirming…" : "Confirm order"}</button>
+              <p className="cko-note">You can confirm before or after you send the payment.</p>
+            </form>}
             <p className="cko-note">Questions? <a href="mailto:hello@eveholm.com">hello@eveholm.com</a></p>
           </div>
-        ) : (
-          <form className="cko-f" onSubmit={submit}>
-            <input type="hidden" name="model" value={slug} />
-            <input type="hidden" name="build" value={build} />
-            <input type="hidden" name="delivery" value={air ? "air" : "sea"} />
-            <input type="hidden" name="adult" value="yes" />
-            <div className="cko-kl">
-              <span className="cko-k dark" aria-hidden><Tether /></span>
-              <div><h1>Pay with {coin}</h1><p>Enter your details here. You then get the amount and wallet address, on the {network} network.</p></div>
-            </div>
-            <section>
-              <h2>Contact</h2>
-              <input {...f("email")} type="email" required placeholder="Email" aria-label="Email" autoComplete="email" />
-            </section>
-            <section>
-              <h2>Where should we send it?</h2>
-              <div className="cko-in">
-                <input {...f("name")} required placeholder="Full name" aria-label="Full name" autoComplete="name" />
-                <select {...f("country")} aria-label="Country" required autoComplete="country">
-                  <option value="" disabled>Country</option>
-                  {COUNTRY_NAMES.map(([c, n]) => <option key={c} value={c}>{n}</option>)}
-                </select>
-                <input {...f("line1")} required placeholder="Address" aria-label="Address" autoComplete="address-line1" />
-                <input {...f("line2")} placeholder="Apartment, suite (optional)" aria-label="Apartment, suite (optional)" autoComplete="address-line2" />
-                <div className="cko-2">
-                  <input {...f("postal_code")} required placeholder="Postal code" aria-label="Postal code" autoComplete="postal-code" />
-                  <input {...f("city")} required placeholder="City" aria-label="City" autoComplete="address-level2" />
-                </div>
-                <input {...f("state")} placeholder="State or region (if you have one)" aria-label="State or region" autoComplete="address-level1" />
-                <input {...f("phone")} type="tel" placeholder="Phone (for the courier)" aria-label="Phone (for the courier)" autoComplete="tel" />
-              </div>
-            </section>
-            <section>
-              <h2>Delivery</h2>
-              <div className="ship" role="radiogroup" aria-label="Delivery">
-                <button type="button" role="radio" aria-checked={!air} className={air ? "" : "on"} onClick={() => setAir(false)}><span>Sea freight<small>3–4 weeks</small></span><span>{sea ? usdt(sea) : "Free"}</span></button>
-                <button type="button" role="radio" aria-checked={air} className={air ? "on" : ""} onClick={() => setAir(true)}><span>Air freight<small>2–3 weeks</small></span><span>{usdt(AIR)}</span></button>
-              </div>
-            </section>
-            {state && !state.ok && <p className="cko-e cko-err" role="alert">{state.msg}</p>}
-            <p className="cko-note cko-agree">By ordering you confirm you are 18 or older and agree to our <a href="/terms" target="_blank">terms of sale</a>. See how we handle your data in our <a href="/privacy" target="_blank">privacy policy</a>.</p>
-            <button className="pdp-btn cko-pay" disabled={pending}>{pending ? "Reserving your order…" : `Continue · ${usdt(price + ship)}`}</button>
-            <p className="cko-note">Nothing is charged here. You send the payment yourself from your wallet.</p>
-            <p className="cko-note">Questions? <a href="mailto:hello@eveholm.com">hello@eveholm.com</a></p>
-          </form>
         )}
       </div>
     </main>
