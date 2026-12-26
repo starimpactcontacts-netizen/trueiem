@@ -5,6 +5,8 @@ import { localText, payLater, planAir, type Quote } from "@/lib/regions";
 import Waitlist from "./Waitlist";
 import Track from "./Track";
 import Made, { Skin } from "./Made";
+import Film from "./Film";
+import { SOCIALS } from "@/lib/social";
 import Assist, { AssistBar } from "./Assist";
 import Cookies from "./Cookies";
 import Trust, { TrustStrip, REVIEW_FORM, TRUSTPILOT } from "./Trust";
@@ -839,6 +841,7 @@ export default function Site({ doc: source, editing, onEdit, product, canBuy, fa
 
         <Design doc={doc} editing={editing} />
         <Shop doc={doc} editing={editing} />
+        {!editing && <Film />}
         {!editing && doc.shop.price && <Value price={doc.shop.price} />}
         <Why doc={doc} editing={editing} />
         {!editing && <><Skin /><Made /></>}
@@ -864,6 +867,7 @@ export default function Site({ doc: source, editing, onEdit, product, canBuy, fa
         {doc.footer.links.map((l, i) => <a key={i} href={l.href} {...ed(editing, `footer.links.${i}`, "link", "footer.links", i)}>{l.label}</a>)}
         {!editing && <a href={TRUSTPILOT} target="_blank" rel="noopener">Trustpilot</a>}
         {!editing && <a href={REVIEW_FORM} target="_blank" rel="noopener">Leave a review</a>}
+        {!editing && <div className="foot-s">{SOCIALS.map((s) => <a key={s.label} href={s.href} target="_blank" rel="noopener me">{s.label}</a>)}</div>}
         {!editing && <RegionLink />}
       </footer>
     </div>

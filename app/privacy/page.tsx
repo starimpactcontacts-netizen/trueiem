@@ -65,7 +65,7 @@ export default async function PrivacyRoute() {
                 ["eve_region", "Remembers your country and currency", "1 year"],
                 ["eve_account", "Keeps you signed in", "90 days"],
                 ["eve_checkout, eve_adult, chat", "Keep your checkout, age confirmation and chat while you browse", "Until you close the tab"],
-              ]} caption="Stripe and Klarna can set their own cookies on pages with payment, to process it and prevent fraud." />
+              ]} caption="Stripe and Klarna can set their own cookies on pages with payment, to process it and prevent fraud. Our film on the home page loads from YouTube only if you press play. YouTube then gets your IP address and can store data in your browser." />
               <p>You can change your choice here at any time.</p>
               <CookieChoice />
               <h2>How long we keep it</h2>
