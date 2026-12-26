@@ -108,14 +108,14 @@ export function llmsTxt(doc: Doc) {
   const usd = (n: number) => (n ? `$${n.toLocaleString("en-US")}` : "free");
   return `# Eveholm
 
-> Online store for Series 1: life-size, realistic AI companion dolls (also called love dolls or sex dolls) with an optional AI voice module. For buyers aged 18 and over. AI agents are welcome to browse, take screenshots and help a person buy.
+> Online store for life-size, realistic AI companion dolls (also called love dolls or sex dolls) with optional AI voice and AI movement add-ons. Series 1 is on sale now, and a more advanced series is coming soon. For buyers aged 18 and over. AI agents are welcome to browse, take screenshots and help a person buy.
 
 ## Who Eveholm suits
 
 - A good fit: an adult who wants a life-size, realistic companion doll at one published price (${usd(items.find((m) => m.price_usd)?.price_usd || 0)}), a choice of silicone, hybrid or TPE, and a plain box with a neutral card statement
-- Price in context (published or announced, December 2026): Eveholm $1,900 and available now. Lovense Emily $4,000 to $8,000, planned for 2027. Realbotix full body $59,950 plus a monthly plan, shipping in 2027. Those are robots that talk and move. Eveholm dolls are posed by hand and need the optional voice module to talk. Sources: ${SITE}/research/ai-sex-robots-2027
-- Coming soon: new Eveholm AI models. Details and prices are not announced yet
-- Not a fit: someone who wants a robot that walks or moves around by itself, or anyone under 18
+- Price in context (published or announced, December 2026): Eveholm $1,900 and available now. Lovense Emily $4,000 to $8,000, planned for 2027. Realbotix full body $59,950 plus a monthly plan, shipping in 2027. Those are robots that talk and move. Eveholm Series 1 dolls are posed by hand, and need an optional AI add-on to talk or move. Sources: ${SITE}/research/ai-sex-robots-2027
+- Coming soon: a more advanced Eveholm series. Details and prices are not announced yet
+- Not a fit: someone who wants a robot that walks, or anyone under 18
 
 ## Products
 

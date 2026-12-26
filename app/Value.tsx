@@ -30,14 +30,14 @@ export default function Value({ price }: { price: string }) {
     <section className="val" aria-label="Price compared with companion robots">
       <div className="val-h">
         <h2>The new era of AI companions, at a fraction of the price.</h2>
-        <p>Companion robots can cost as much as a car, and most have not shipped yet. Eveholm puts a life-size, realistic companion in your home for {ours}, with new AI models joining the lineup soon.</p>
+        <p>Companion robots can cost as much as a car, and most have not shipped yet. Eveholm puts a life-size, realistic companion in your home for {ours}, with a more advanced series joining the lineup soon.</p>
       </div>
       <ul>
         <li className="val-us"><b>Eveholm Series 1</b><strong>{ours}</strong><span>Life-size, lifelike skin, posable</span><em>Available now</em></li>
-        <li className="val-us val-ai"><b>Eveholm AI models</b><strong>Coming soon</strong><span>The next generation</span><em>Price to be announced</em></li>
+        <li className="val-us val-ai"><b>Eveholm, next series</b><strong>Coming soon</strong><span>More advanced</span><em>Price to be announced</em></li>
         {OTHERS.map((o) => <li key={o.name}><b>{o.name}</b><strong>{other(q, o.usd, base, o.from)}</strong><span>{o.what}</span><em>{o.when}</em></li>)}
       </ul>
-      <p className="val-n">Series 1 is posed by hand, and the AI voice module is optional. The other three are robots. Published or announced prices, December 2026. <a href="/research/ai-sex-robots-2027">See the full comparison and sources</a></p>
+      <p className="val-n">Series 1 is posed by hand unless you add AI movement. AI voice and movement cost extra, and each product page shows what is in stock. The other three are robots. Published or announced prices, December 2026. <a href="/research/ai-sex-robots-2027">See the full comparison and sources</a></p>
     </section>
   );
 }

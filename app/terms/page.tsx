@@ -40,7 +40,7 @@ export default async function TermsRoute() {
                 {s.crypto?.address && <li>{s.crypto.coin || "USDT"} payments must be sent on {s.crypto.network || "Solana"}, for the amount and to the address shown. A transfer sent to another address or network usually cannot be recovered.</li>}
               </ul>
               <h2>The product</h2>
-              <p>Photos and videos are there to show the model. Skin tone, makeup, wig, clothing and accessories can differ from what is delivered, and height, weight and measurements can vary slightly by build. Series 1 does not move by itself, and does not talk without the AI voice module.</p>
+              <p>Photos and videos are there to show the model. Skin tone, makeup, wig, clothing and accessories can differ from what is delivered, and height, weight and measurements can vary slightly by build. Series 1 does not talk or move by itself unless you add an AI add-on that does so, and it does not walk.</p>
               <h2>Delivery</h2>
               <p>Delivery times are estimates: 3 to 4 weeks by sea and 2 to 3 weeks by air. If your order is running late, email us. You keep any right the law gives you to cancel and be refunded when a delivery is late. The options are on <a href="/delivery-returns">delivery and returns</a>.</p>
               <h2>Changing your mind</h2>

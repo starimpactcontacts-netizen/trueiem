@@ -437,7 +437,7 @@ function FaqPage({ doc }: { doc: Doc }) {
       <p className="faq-in">What they are, what they cost, how they arrive and how to look after one.</p>
       <TrustStrip />
       {faqs(doc).map((g) => <div key={g.title} className="faq-g"><h2>{g.title}</h2><FaqList items={g.items} /></div>)}
-      <div className="center"><a className="pdp-btn" href="/#shop">Shop Series 1</a></div>
+      <div className="center"><a className="pdp-btn" href="/#shop">Shop now</a></div>
     </section>
   );
 }
@@ -656,7 +656,7 @@ function ProductPage({ doc, slug, canBuy }: { doc: Doc; slug: string; canBuy?: b
         </div>
         {others.length > 0 && (
           <div className="pdp-more">
-            <h2>More from {doc.design.title}</h2>
+            <h2>More from Eveholm</h2>
             <div className="grid">
               {others.map((x) => (
                 <a key={x.slug} className="tile" href={`/shop/${x.slug}`}>
@@ -698,7 +698,7 @@ function Menu({ open, onClose, doc, home, onTrack, onChat }: { open: boolean; on
   const chev = <svg className="mn-c" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M9 5l7 7-7 7" /></svg>;
   const rows: { label: string; href: string }[] = [
     ...modelsOf(doc).map((m) => ({ label: m.name, href: `/shop/${m.slug}` })),
-    { label: "Shop Series 1", href: `${pre}#shop` },
+    { label: "Shop", href: `${pre}#shop` },
     { label: "Why Eveholm", href: `${pre}#why` },
     { label: "Specifications", href: `${pre}#specs` },
     { label: "FAQ", href: "/faq" },
@@ -880,7 +880,7 @@ export default function Site({ doc: source, editing, onEdit, product, canBuy, fa
       <Assist open={chat} onClose={() => setChat(false)} localize={(t) => localText(t, quote, priceCents(source.shop.price) || 0)} />
       {!editing && <Cookies raised={!product && !thanks} />}
       {!editing && <RegionPop raised={!product && !thanks} />}
-      {!editing && !product && !thanks && <AssistBar onChat={() => setChat(true)} cta="Shop Series 1" href={sub ? "/#shop" : "#shop"} />}
+      {!editing && !product && !thanks && <AssistBar onChat={() => setChat(true)} cta="Shop now" href={sub ? "/#shop" : "#shop"} />}
 
       <footer className={`foot${!editing && !product && !thanks ? " foot-pad" : ""}`}>
         <p {...ed(editing, "footer.copy", "text")}>{doc.footer.copy}</p>

@@ -43,7 +43,7 @@ export default async function ShopRoute() {
               <h2>Which build is right for you?</h2>
               <Table head={["Build", "What you get"]} rows={builds.map((b) => [b.name, b.description])} />
               <h2>New AI models</h2>
-              <p>New Eveholm AI models are coming soon. Details and prices will be shown here first.</p>
+              <p>A more advanced Eveholm series is coming soon. Details and prices will be shown here first.</p>
               <h2>Before you order</h2>
               <ul>
                 <li>Sea freight is free and takes 3 to 4 weeks. Air freight takes 2 to 3 weeks. See <a href="/delivery-returns">delivery and returns</a>.</li>

@@ -12,30 +12,32 @@ export function faqs(doc: Doc): FaqGroup[] {
   const price = s.price || "";
   const air = "$450";
   const voice = s.addon?.price.replace("+", "") || "";
+  const move = s.upgrade?.price.replace("+", "") || "";
   const statement = s.billingName || "EVEHOLM";
   const coin = s.crypto?.address ? `${s.crypto.coin || "USDT"} on ${s.crypto.network || "Solana"}` : "";
   const group = (title: string, items: (Faq | false)[]) => ({ title, items: items.filter((x): x is Faq => !!x) });
 
   return [
     group("AI companion dolls", [
-      { home: true, q: "What is an AI companion doll?", a: "An AI companion doll is a life-size, realistic doll that can be fitted with an AI voice, so she can hold a conversation with you. Eveholm makes that choice optional: the doll is complete on her own, and the AI voice module is a separate add-on." },
-      { home: true, q: "Can an Eveholm doll talk?", a: `Only with the AI voice module, which lets her talk back to you.${s.addon ? ` It costs ${voice}.` : ""}` },
-      { q: "Is this an AI girlfriend?", a: "An AI girlfriend is usually an app on your phone. An Eveholm companion is a real, full-size doll you can see, hold and pose. The optional AI voice module adds conversation to her." },
-      { home: true, q: "Is she a robot? Can she walk or move?", a: "No. She does not walk or move her limbs by herself. She has an articulated alloy skeleton, and you pose her by hand." },
+      { home: true, q: "What is an AI companion doll?", a: "An AI companion doll is a life-size, realistic doll that can be fitted with AI, so she can hold a conversation with you. Eveholm makes that choice optional: the doll is complete on her own, and AI voice and AI movement are separate add-ons." },
+      { home: true, q: "Can an Eveholm doll talk?", a: `Yes, with an add-on. The AI voice module lets her talk back to you${voice ? ` and costs ${voice}` : ""}.${move ? ` The AI movement upgrade costs ${move}. She talks with you, and her head, eyes and mouth move too. It runs through the Eveholm app and needs a yearly AI subscription.` : ""} Each product page shows what is in stock.` },
+      { q: "Is this an AI girlfriend?", a: "An AI girlfriend is usually an app on your phone. An Eveholm companion is a real, full-size doll you can see, hold and pose. The optional AI add-ons let her talk with you, and move too." },
+      { home: true, q: "Is she a robot? Can she walk or move?", a: `Without add-ons she is a doll. She has an articulated alloy skeleton, and you pose her by hand.${move ? " With the optional AI movement upgrade she moves by herself: her head turns, her eyes and mouth move, and she can move into positions." : ""} She does not walk.` },
       { q: "Are Eveholm companions sex dolls?", a: "Yes. They are realistic adult dolls, also called sex dolls or love dolls, with complete anatomical detail. Many people also want one for company, photography or display. They are sold to adults aged 18 and over only." },
-      { q: "What is the difference between a sex doll, a love doll and a companion doll?", a: "They are mostly different names for the same thing: a realistic, life-size adult doll. Companion doll is often used when company matters as much as intimacy. AI companion doll means she can also have an AI voice." },
+      { q: "What is the difference between a sex doll, a love doll and a companion doll?", a: "They are mostly different names for the same thing: a realistic, life-size adult doll. Companion doll is often used when company matters as much as intimacy. AI companion doll means she can also have AI voice or movement." },
     ]),
     group("Models and materials", [
-      { home: true, q: "Which models can I choose from?", a: "Series 1 has three models. Ruby is 168 cm (5'6\"), Onyx is 165 cm (5'5\") and Pearl is 170 cm (5'7\"). All three come in full silicone, hybrid or TPE." },
+      { home: true, q: "Which models can I choose from?", a: "Series 1 has three models. Ruby is 168 cm (5'6\"), Onyx is 165 cm (5'5\") and Pearl is 170 cm (5'7\"). All three come in full silicone, hybrid or TPE. A more advanced series is coming soon." },
+      { q: "What comes after Series 1?", a: "A new, more advanced series. Names, details and prices will be shown on the shop page first." },
       { home: true, product: true, q: "Silicone or TPE: which should I choose?", a: "Full silicone is the most durable option, holds fine detail well and is the easiest to keep clean. TPE is softer and more flexible, but needs more care. Hybrid gives you a detailed silicone head on a soft TPE body. All three cost the same at Eveholm." },
       { product: true, q: "How realistic are they?", a: "Every model is full size, with lifelike skin texture, humanlike proportions and complete anatomical detail. Skin tone, makeup, wig and clothing can differ from the photos." },
       { product: true, q: "Can I pose her?", a: "Yes. The articulated alloy skeleton inside lets you bend her joints and set her in natural positions. Move the joints slowly and don't force them past where they stop." },
       { q: "How heavy is a life-size doll?", a: "Ruby weighs about 30 kg (66 lb) gross, which means packed in her box. Plan for two people to lift the parcel, or open it where you want to keep her." },
-      { product: true, q: "What add-ons are there?", a: `The optional modules are internal heating, an intimate motion module and AI voice interaction. Email hello@eveholm.com before you order if you want heating or motion.` },
+      { product: true, q: "What add-ons are there?", a: `The optional modules are internal heating, an intimate motion module, AI voice${move ? " and AI movement" : ""}. Each product page shows the AI add-ons and what is in stock. Email hello@eveholm.com before you order if you want heating or motion.` },
       { q: "Can I customize the face, hair or outfit?", a: "Pearl is listed with customizable styling and facial configuration, and the TPE builds work with custom styling wigs. Email hello@eveholm.com before you order and we tell you what is possible." },
     ]),
     group("Price and payment", [
-      !!cents && { home: true, q: "How much does an AI companion doll cost at Eveholm?", a: `Every Series 1 model is ${price}, whichever build you choose, and delivery by sea is free.${s.addon ? ` The optional AI voice module is ${voice}.` : ""}` },
+      !!cents && { home: true, q: "How much does an AI companion doll cost at Eveholm?", a: `Every Series 1 model is ${price}, whichever build you choose, and delivery by sea is free.${voice ? ` The optional AI voice module is ${voice}.` : ""}${move ? ` The AI movement upgrade is ${move}, plus a yearly AI subscription.` : ""}` },
       { product: true, q: "Can I pay monthly?", a: "Yes, with Klarna in some countries. Longer monthly plans are offered in Sweden, Norway, Germany, Austria and Finland. Three payments are offered in the UK, Ireland, France, the Netherlands, Spain, Italy, Portugal, Denmark, Poland, Czechia and Romania. Klarna decides whether to approve each order. If a plan is available to you, a Payment plan button shows on the product page." },
       { q: "Which payment methods do you take?", a: `You can pay by card, processed by Stripe${coin ? `, or with ${coin}` : ""}. Klarna is offered in some European countries.` },
       { home: true, product: true, q: "What shows on my bank statement?", a: `The card statement shows ${statement}. It says nothing about dolls or what you bought.` },
@@ -57,7 +59,7 @@ export function faqs(doc: Doc): FaqGroup[] {
       { q: "How should I store her?", a: "Keep her in a relaxed, neutral position, lying on something soft, away from direct sun and heat. Don't leave her in a bent pose for days." },
     ]),
     group("Trust and returns", [
-      { home: true, q: "Is Eveholm legit?", a: "Yes. Eveholm is a real store that sells and ships Series 1. Card payments go through Stripe, so we never see your card number. Every order gets an order number you can track, you have 14 days to return it, and you can reach us at hello@eveholm.com. Our reviews page is trustpilot.com/review/eveholm.com." },
+      { home: true, q: "Is Eveholm legit?", a: "Yes. Eveholm is a real store that sells and ships life-size companion dolls. Card payments go through Stripe, so we never see your card number. Every order gets an order number you can track, you have 14 days to return it, and you can reach us at hello@eveholm.com. Our reviews page is trustpilot.com/review/eveholm.com." },
       { home: true, product: true, q: "Can I return her?", a: "Yes. You have 14 days from the day your order arrives. Email hello@eveholm.com with your order number and we send you the return details." },
       { q: "How do I leave a review?", a: "After you pay by card, Trustpilot emails you a personal review link for your order. Use it whenever you like, good or bad. No email, or paid with crypto? Open trustpilot.com/evaluate/eveholm.com instead. Trustpilot may ask you to log in or show proof of purchase, and your order confirmation with the EH order number works for that." },
       { q: "What if something arrives damaged?", a: "Take photos of the box and the damage, keep the packaging and email hello@eveholm.com with your order number as soon as you can." },

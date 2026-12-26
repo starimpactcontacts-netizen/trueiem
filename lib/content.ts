@@ -54,13 +54,13 @@ export const DEFAULT_DOC: Doc = {
     cta: "Shop now",
   },
   shop: {
-    title: "Shop Series 1",
+    title: "Shop Eveholm",
     status: "Available now",
     note: "Pick your model to see builds, specs and checkout.",
     cta: "Join the Waitlist for",
   },
   why: {
-    title: "Every Series 1 companion is made for conversation,|company and everyday connection.",
+    title: "Every Eveholm companion is made for conversation,|company and everyday connection.",
     items: [
       { icon: "wave", title: "Real conversation", body: "Talk in your own words, the way you would with anyone." },
       { icon: "face", title: "Lifelike presence", body: "A humanlike face and form, not a screen or a metal machine." },
@@ -98,7 +98,7 @@ export const DEFAULT_DOC: Doc = {
   footer: {
     links: [
       { label: "Track your order", href: "#track" },
-      { label: "Shop Series 1", href: "/shop" },
+      { label: "Shop", href: "/shop" },
       { label: "FAQ", href: "/faq" },
       { label: "Delivery and returns", href: "/delivery-returns" },
       { label: "Realbotix alternatives", href: "/realbotix-alternatives" },

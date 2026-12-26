@@ -33,10 +33,11 @@ function fallback(q: string, doc: Awaited<ReturnType<typeof loadDoc>>) {
   if (/track|where.*order|status|shipped|deliver/.test(t)) return "Tap the person icon at the top of the page, then enter your order number (it starts with EH) and the email you used. You'll see the live status and tracking.";
   if (/pay|card|crypto|usdt|bitcoin|klarna|stripe/.test(t)) return `You can pay by card through Stripe, or with USDT on ${s.crypto?.network || "Solana"} using "Pay with crypto" on any product page.`;
   if (/statement|bank|billing|discreet|privacy|private|package|box/.test(t)) return `Your card statement shows only ${s.billingName || "EVEHOLM"}, nothing about the product. Orders ship in one plain, unmarked box, and our emails never describe what's inside.`;
+  if (/series 2|next (series|batch|gen)|new (model|series|batch|doll)|coming soon|upcoming/.test(t)) return "A more advanced series is coming soon. Names, details and prices will be shown on the shop page first.";
   if (/price|cost|how much|\$/.test(t)) return `Every Series 1 model is ${s.price}. Sea freight is ${s.shipCents ? `$${(s.shipCents / 100).toFixed(2)}` : "free"}, and air freight is about $450 extra.`;
   if (/ship|country|countries|international/.test(t)) return "We ship to the US, Canada, the UK, Ireland, Australia, New Zealand, the whole EU, Norway and Switzerland, in one plain, unmarked box.";
   if (/anatom|vagin|genital|breast|boob|nipple|butt|orifice|insert|hole|intimate|sex|nsfw|private part|realistic body|nude|naked|function/.test(t)) return "Yes. Every Series 1 model (Ruby, Onyx and Pearl) has complete anatomical detail, with lifelike skin texture and an articulated alloy skeleton. You can add internal heating and an intimate motion module, and the waterproof exterior is hand-washable. For a specific detail not listed on the product page, email hello@eveholm.com.";
-  if (/heat|warm|motion|module|vibrat/.test(t)) return "Optional modules are internal heating, an intimate motion module and AI voice interaction.";
+  if (/heat|warm|motion|module|vibrat/.test(t)) return "Optional modules are internal heating, an intimate motion module, AI voice and AI movement.";
   if (/clean|wash|water|shower|care/.test(t)) return "The exterior is waterproof and hand-washable.";
   if (/weigh|heavy|kg|lbs|pound/.test(t)) return "Ruby weighs about 30 kg gross. All three models are 165 to 170 cm with an articulated alloy skeleton, and the Full silicone, Hybrid and TPE builds differ in feel and weight.";
   if (/pose|position|flexib|skeleton|joint|bend/.test(t)) return "Every model has an articulated internal alloy skeleton, so she can be posed naturally.";
@@ -76,7 +77,7 @@ export async function POST(req: Request) {
           model: MODEL,
           max_tokens: 400,
           messages: [
-            { role: "system", content: `You are Eveholm Assist, the customer help chat on eveholm.com. Eveholm sells Series 1 adult companions (full-size, lifelike) with an optional AI voice module.
+            { role: "system", content: `You are Eveholm Assist, the customer help chat on eveholm.com. Eveholm sells full-size, lifelike adult companions with optional AI voice and AI movement add-ons. Series 1 (Ruby, Onyx, Pearl) is on sale now. A more advanced series is coming soon, with no names, details, dates or prices announced yet.
 Answer only questions about Eveholm's products, ordering, payment, privacy, shipping and order tracking, using the facts below. Be warm, brief and plain: two to four short sentences, no markdown, no lists, no emojis.
 Never invent facts, prices, delivery times, discounts, policies or features that are not listed. If you don't know, say so and point to hello@eveholm.com.
 Customers are adults shopping for an adult product, so answer questions about anatomy and intimate features directly and confidently, like a knowledgeable sales associate: confirm what the facts say (every model has complete anatomical detail; optional internal heating and intimate motion modules; waterproof, hand-washable exterior). Use plain, factual product language, never erotic or graphic description. If they ask about a detail the facts don't cover (for example sizes or whether a part is removable), say it isn't listed yet and point them to hello@eveholm.com. Don't discuss anything unrelated to Eveholm.

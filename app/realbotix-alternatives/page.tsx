@@ -46,7 +46,7 @@ export default async function AlternativesRoute() {
               </section>
               <h2>Side by side</h2>
               <Table head={["Product", "Price", "What it does", "Can you get it?"]} rows={[
-                [<a key="e" href="/shop">Eveholm Series 1</a>, "$1,900", "Life-size, posable doll in silicone, hybrid or TPE. Does not move by itself. The AI voice module is optional.", "On sale now, 3 to 4 weeks by sea"],
+                [<a key="e" href="/shop">Eveholm Series 1</a>, "$1,900", "Life-size, posable doll in silicone, hybrid or TPE. AI voice and AI movement are optional add-ons. Does not walk.", "On sale now, 3 to 4 weeks by sea"],
                 ["Lovense Emily", "$4,000 to $8,000 announced", "Talks, moves her head and lips, posable body", "Prototype, planned for 2027"],
                 ["Realbotix, tabletop", "$11,950 plus AI plan", "Talks, moves its face. 31 to 32 inches tall", "Reservations, second half of 2027, US only"],
                 ["Somnia Lab Model L", "$15,000 to $44,000 estimated", "Planned as a humanoid that talks and moves", "Deposits, promised for late 2027"],
@@ -62,7 +62,7 @@ export default async function AlternativesRoute() {
               <h2>Choose Realbotix if</h2>
               <p>You want a machine that speaks, moves its face and holds a conversation, you live in the United States, and the budget and the wait are fine with you. Realbotix presents its robots as companions, hosts and helpers.</p>
               <h2>Choose Eveholm if</h2>
-              <p>You want a full-size companion that looks and feels real, at a price that is not a car loan. There is no monthly plan, delivery by sea is free, the box is plain and you have 14 days to return her. You pose her by hand, and she does not talk without the voice module. New Eveholm AI models are coming soon.</p>
+              <p>You want a full-size companion that looks and feels real, at a price that is not a car loan. There is no monthly plan, delivery by sea is free, the box is plain and you have 14 days to return her. You pose her by hand, and talking or moving by herself needs an optional AI add-on. A more advanced Eveholm series is coming soon.</p>
               <h2>Two different Series 1</h2>
               <p>Realbotix and Eveholm both use the name Series 1. The companies are not connected, and the products are very different, so check which one you are reading about.</p>
               <h2>Sources</h2>

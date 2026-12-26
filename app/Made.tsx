@@ -18,7 +18,7 @@ function Clip({ name, w, h, label }: { name: string; w: number; h: number; label
 const FACTS = [
   { t: "Lifelike skin", b: "Medical-grade platinum silicone or soft TPE, with fine skin texture." },
   { t: "Natural poses", b: "An articulated alloy skeleton, so she moves into natural poses and holds them." },
-  { t: "AI voice", b: "An optional AI voice module lets her talk back. New AI models are coming soon." },
+  { t: "AI voice and movement", b: "Optional add-ons let her talk back, turn her head and move her eyes and mouth. A more advanced series is coming soon." },
 ];
 
 export default function Made({ compact, name }: { compact?: boolean; name?: string }) {
@@ -26,7 +26,7 @@ export default function Made({ compact, name }: { compact?: boolean; name?: stri
     <section className={compact ? "made made-c" : "made"} aria-label="Newest models and technology">
       <div className="made-h">
         <h2>The newest in realistic AI companion dolls.</h2>
-        <p>{name ? `${name} is chosen for one thing: being as real as possible.` : "We choose every model for one thing: being as real as possible."} The latest materials, lifelike skin and optional AI voice, all in one companion.</p>
+        <p>{name ? `${name} is chosen for one thing: being as real as possible.` : "We choose every model for one thing: being as real as possible."} The latest materials, lifelike skin and optional AI voice and movement, all in one companion.</p>
       </div>
       <Clip name="made" w={1280} h={720} label="A companion being built: alloy skeleton set in the mould, skin poured, seams trimmed by hand" />
       {!compact && <ul>{FACTS.map((f) => <li key={f.t}>{f.t}<small>{f.b}</small></li>)}</ul>}
