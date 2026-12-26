@@ -149,7 +149,7 @@ export default function Admin({ initial }: { initial: Doc }) {
         <Sheet onClose={() => setOrders(null)}>
           <div className="adm-orders">
             <p className="adm-oh">Orders ({orders.length})</p>
-            <p className="adm-on">Card orders appear here once the buyer reaches the thank-you page or tracks the order. Stripe has every card payment (order numbers start with EH).</p>
+            <p className="adm-on">Card orders appear here once the buyer reaches the thank-you page or tracks the order. Stripe has every card payment (order numbers start with EH). For USDT orders, marking one paid emails the buyer, and so does saving the tracking number.</p>
             {orders.length === 0 && <p className="adm-on">No orders yet.</p>}
             {orders.map((o) => (
               <div key={o.ref} className="adm-o">
@@ -159,6 +159,7 @@ export default function Admin({ initial }: { initial: Doc }) {
                 <p>{[o.address?.line1, o.address?.line2, o.address?.city, o.address?.state, o.address?.postal_code, o.address?.country].filter(Boolean).join(", ")}</p>
                 <select value={o.status} onChange={async (e) => {
                   const st = e.target.value;
+                  if (st === "paid" && o.method !== "card" && !confirm(`Mark ${o.ref} as paid? The buyer gets an email that ${Number(o.amount).toFixed(2)} USDT arrived.`)) return;
                   try { await rpc("eve_order_status", { pw, order_ref: o.ref, new_status: st }); setOrders((l) => l!.map((x) => x.ref === o.ref ? { ...x, status: st } : x)); } catch (err: any) { setMsg(err.message); }
                 }}>
                   {["awaiting_payment", "paid", "shipped", "out_for_delivery", "delivered", "cancelled"].map((x) => <option key={x} value={x}>{x.replace(/_/g, " ")}</option>)}
