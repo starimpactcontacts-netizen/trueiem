@@ -263,6 +263,16 @@ function Shop({ doc, editing }: { doc: Doc; editing?: boolean }) {
             <span className="sw" role="switch" aria-checked="false" aria-disabled="true" aria-label={`${s.addon.name}, ${s.addon.status}`} />
           </div>
         )}
+        {s.upgrade && (
+          <div className="addon">
+            <span className="addon-l">
+              <span {...ed(editing, "shop.upgrade.name", "text")}>{s.upgrade.name}</span>{" "}
+              <span className="addon-pr" {...ed(editing, "shop.upgrade.price", "text")}>{s.upgrade.price}</span>
+              <span className="addon-st" {...ed(editing, "shop.upgrade.status", "text")}>{s.upgrade.status}</span>
+              <span className="addon-st" {...ed(editing, "shop.upgrade.body", "long")}>{s.upgrade.body}</span>
+            </span>
+          </div>
+        )}
         <p className="body" {...ed(editing, "shop.note", "long")}>{s.note}</p>
         <div className="center" {...ed(editing, "shop.cta", "text")}>
           <Waitlist key={m.slug} label={`${s.cta} ${m.short}`} source={m.slug} />
@@ -570,6 +580,16 @@ function ProductPage({ doc, slug, canBuy }: { doc: Doc; slug: string; canBuy?: b
             ))}
           </div>
         ) : null}
+        {s.upgrade && (
+          <div className="addon">
+            <span className="addon-l">
+              <span>{s.upgrade.name}</span> <span className="addon-pr">{s.upgrade.price}</span>
+              <span className="addon-st">{s.upgrade.status}</span>
+              <details className="addon-d"><summary>What it does</summary><p>{s.upgrade.body}</p></details>
+            </span>
+            <span className="sw" role="switch" aria-checked="false" aria-disabled="true" aria-label={`${s.upgrade.name}, ${s.upgrade.status}`} />
+          </div>
+        )}
         {s.addon && (
           <div className="addon" aria-disabled="true">
             <span className="addon-l">

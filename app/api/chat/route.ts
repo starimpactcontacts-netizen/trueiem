@@ -15,7 +15,7 @@ function facts(doc: Awaited<ReturnType<typeof loadDoc>>) {
     return `- Eveholm ${k.charAt(0).toUpperCase() + k.slice(1)}: ${pp.summary || ""}\n  Builds: ${(pp.builds || []).map((b) => b.name + (b.body ? ` (${b.body})` : "")).join("; ")}\n  Specs: ${(pp.specs || []).map((x) => `${x.label}: ${x.value}`).join("; ")}`;
   }).join("\n");
   return `Price: ${s.price || "see site"} for any Series 1 model and build. Delivery, chosen above the Buy button: sea freight, 3-4 weeks, ${s.shipCents ? `$${(s.shipCents / 100).toFixed(2)}` : "free"}; or air freight, 2-3 weeks, about $450 extra. Everything ships in one plain, unmarked box.
-Add-on: ${s.addon ? `${s.addon.name} ${s.addon.price}, currently ${s.addon.status}` : "none"}.
+Add-on: ${s.addon ? `${s.addon.name} ${s.addon.price}, currently ${s.addon.status}` : "none"}.${s.upgrade ? `\nAI upgrade: ${s.upgrade.name.replace(/^add /i, "")} ${s.upgrade.price}, currently ${s.upgrade.status}. Fits every model. ${s.upgrade.body}` : ""}
 Payment: card through Stripe checkout (card statement shows ${s.billingName || "EVEHOLM"}, nothing about the product), or USDT on ${s.crypto?.network || "Solana"} (choose "Pay with crypto" on a product page; send the exact amount shown).
 Ships to: US, Canada, UK, Ireland, Australia, New Zealand, Germany, France, Netherlands, Belgium, Luxembourg, Austria, Switzerland, Norway, Sweden, Denmark, Finland, Spain, Portugal, Italy, Poland, Czechia, Greece, Romania, Hungary, Bulgaria, Croatia, Slovakia, Slovenia, Lithuania, Latvia, Estonia, Cyprus, Malta.
 Order tracking: tap the person icon at the top of the site, enter the order number (starts with EH) and the email used.
@@ -40,6 +40,7 @@ function fallback(q: string, doc: Awaited<ReturnType<typeof loadDoc>>) {
   if (/clean|wash|water|shower|care/.test(t)) return "The exterior is waterproof and hand-washable.";
   if (/weigh|heavy|kg|lbs|pound/.test(t)) return "Ruby weighs about 30 kg gross. All three models are 165 to 170 cm with an articulated alloy skeleton, and the Full silicone, Hybrid and TPE builds differ in feel and weight.";
   if (/pose|position|flexib|skeleton|joint|bend/.test(t)) return "Every model has an articulated internal alloy skeleton, so she can be posed naturally.";
+  if (s.upgrade && /\bai\b|talk|move|walk|robot|animatron|express|blink|\bapp\b|subscri/.test(t)) return `The ${s.upgrade.name.replace(/^add /i, "")} upgrade (${s.upgrade.price}) fits all three models and is ${s.upgrade.status.toLowerCase()} right now. ${s.upgrade.body}`;
   if (/voice|ai|talk/.test(t)) return s.addon ? `The ${s.addon.name} module is ${s.addon.price} and is ${s.addon.status.toLowerCase()} right now.` : "Ask us at hello@eveholm.com.";
   if (/ruby|onyx|pearl|model|height|weight|size|build|silicone|tpe|hybrid/.test(t)) return "Ruby, Onyx and Pearl are all 165 to 170 cm and come in Full silicone, Hybrid or TPE builds. Each product page lists the full specs.";
   return "I can help with models, payment, privacy, shipping and order tracking. For anything else, email hello@eveholm.com.";

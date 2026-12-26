@@ -124,7 +124,7 @@ ${m.summary}
 - Price: ${m.price_usd ? `${usd(m.price_usd)} USD, any build` : "not on sale"}
 - Builds: ${m.builds.map((b) => b.name).join(", ")}
 ${m.specs.map((x) => `- ${x.label}: ${x.value}`).join("\n")}`).join("\n\n")}
-${s.addon ? `\nAdd-on: AI voice module, ${s.addon.price.replace("+", "")}, ${s.addon.status.toLowerCase()}. The dolls do not talk without it.\n` : ""}
+${s.addon ? `\nAdd-on: AI voice module, ${s.addon.price.replace("+", "")}, ${s.addon.status.toLowerCase()}. The dolls do not talk without a voice or AI upgrade.\n` : ""}${s.upgrade ? `\nAI upgrade: ${s.upgrade.name.replace(/^add /i, "")}, ${s.upgrade.price.replace("+", "")}, ${s.upgrade.status.toLowerCase()}. Fits every model. ${s.upgrade.body}\n` : ""}
 ## How to buy in a browser
 
 1. Open the product page, for example ${items[0]?.url}

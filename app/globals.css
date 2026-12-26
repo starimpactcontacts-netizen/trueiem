@@ -152,6 +152,13 @@ h2{font-size:clamp(30px,7.4vw,44px);font-weight:600;line-height:1.15;letter-spac
 .addon-l{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px}
 .addon-pr{color:#6b6b6b}
 .addon-st{width:100%;font-size:13px;color:#8a8a8a}
+.addon-d{width:100%;font-size:13px;color:#6b6b6b}
+.addon-d summary{display:inline-block;list-style:none;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:4px 0}
+.addon-d summary::-webkit-details-marker{display:none}
+.addon-d p{margin:4px 0 2px;line-height:1.5;white-space:pre-line}
+.addon:has(.addon-d){align-items:flex-start}
+.addon:has(.addon-d) .sw{margin-top:9px}
+.pdp .addon+.addon{margin-top:0;border-top:0}
 .sw{flex:none;position:relative;width:44px;height:26px;border-radius:999px;background:#e3e4e8;opacity:.6;cursor:not-allowed}
 .sw::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}
 
