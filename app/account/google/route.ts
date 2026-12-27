@@ -1,12 +1,11 @@
 import { createHash, randomBytes, timingSafeEqual } from "crypto";
 import { NextResponse, type NextRequest } from "next/server";
-import { createClient } from "@supabase/supabase-js";
-import { COOKIE, db } from "@/lib/account";
+import { COOKIE } from "@/lib/account";
 import { SITE } from "@/lib/agent";
 import { GOOGLE_CLIENT_ID } from "@/lib/google";
 
 // GET sends the shopper to Google. Google posts a signed ID token back to this same address.
-// Supabase checks the token, and the database turns the verified email into a normal Eveholm session.
+// The google-login function (supabase/functions) checks the token and opens a normal Eveholm session.
 const STATE = "eve_google";
 const SELF = "/account/google";
 const home = () => (process.env.NODE_ENV === "production" && !process.env.GOOGLE_TEST_ORIGIN ? SITE : process.env.GOOGLE_TEST_ORIGIN || "http://localhost:3000");
@@ -39,11 +38,13 @@ export async function POST(req: NextRequest) {
   if (!want.length || got.length !== want.length || !timingSafeEqual(got, want)) return back("?google=failed");
   if (get("error")) return back(get("error") === "access_denied" ? "" : "?google=failed");
   try {
-    const { data, error } = await db().auth.signInWithIdToken({ provider: "google", token: get("id_token"), nonce });
-    if (error || !data.session) throw error || new Error("no session");
-    const as = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false }, global: { headers: { Authorization: `Bearer ${data.session.access_token}` } } });
-    const { data: t, error: e } = await as.rpc("eve_login_google");
-    if (e || !/^[0-9a-f]{64}$/.test(String(t))) throw e || new Error("no token");
+    const res = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/google-login`, {
+      method: "POST", cache: "no-store", signal: AbortSignal.timeout(12000),
+      headers: { "Content-Type": "application/json", apikey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY! },
+      body: JSON.stringify({ id_token: get("id_token"), nonce }),
+    });
+    const { token: t } = await res.json();
+    if (!res.ok || !/^[0-9a-f]{64}$/.test(String(t))) throw new Error(`google-login ${res.status}`);
     const r = back();
     r.cookies.set(COOKIE, String(t), { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 90 * 86400 });
     return r;
