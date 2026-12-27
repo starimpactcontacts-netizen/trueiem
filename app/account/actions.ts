@@ -31,10 +31,3 @@ export async function signOut() {
   (await cookies()).delete(COOKIE);
   revalidatePath("/account");
 }
-
-export async function reviewLink(): Promise<{ ok: boolean }> {
-  const t = await token();
-  if (!t) return { ok: false };
-  const { data } = await db().rpc("eve_review_invite", { token: t });
-  return { ok: data === true };
-}

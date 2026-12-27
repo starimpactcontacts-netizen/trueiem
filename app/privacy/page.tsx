@@ -43,7 +43,7 @@ export default async function PrivacyRoute() {
                 ["You order", "Name, email, phone, delivery address, what you bought, the amount and the order status", "To take payment, deliver, send updates and handle returns. Needed for our contract with you, and for tax and accounting law"],
                 ["You sign in", "Your email, sign-in times and a one-time code", "To show your orders. Needed to give you the account you asked for"],
                 ...(GOOGLE_CLIENT_ID ? [["You sign in with Google", "Your email address, confirmed by Google. We do not keep your Google name or photo. Google knows that you signed in to eveholm.com", "To open your account without a code. Only if you choose it"]] : []),
-                ["You use the chat", "The messages you send. If you are signed in, we also note that you used it", "To answer you. Our legitimate interest in helping customers"],
+                ["You use the chat", "The messages you send.", "To answer you. Our legitimate interest in helping customers"],
                 ["You email us", "Your email address and message", "To answer you and keep a record of what was agreed"],
                 ["You visit", "Pages viewed, the site you came from, approximate location (country, region, city), and type of device and browser", "To count visits, show the right currency and improve the site. Our legitimate interest, or your consent for cookies"],
               ]} />
@@ -56,7 +56,6 @@ export default async function PrivacyRoute() {
                 <li><strong>Website, database and email:</strong> Vercel, Supabase, Resend and Apple iCloud Mail.</li>
                 <li><strong>Chat:</strong> your messages can be processed by an AI provider through Vercel. Please leave out card numbers and other sensitive details.</li>
                 <li><strong>Delivery:</strong> the suppliers and carriers that need your name, address and phone number to get the parcel to you, and customs where required.</li>
-                <li><strong>Reviews:</strong> we can share your name, email and order number with Trustpilot so it can invite you to leave a review. Email us if you do not want an invitation.</li>
               </ul>
               <p>We also share data when the law requires it. If you pay with USDT, the payment is public on the Solana blockchain and nobody can delete it there.</p>
               <p>Some of these companies work outside your country, including in the United States. Where the law requires it, transfers rely on safeguards such as the European Commission’s standard contractual clauses or an adequacy decision.</p>

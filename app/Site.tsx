@@ -9,7 +9,7 @@ import Film from "./Film";
 import { SOCIALS } from "@/lib/social";
 import Assist, { AssistBar } from "./Assist";
 import Cookies from "./Cookies";
-import Trust, { TrustStrip, REVIEW_FORM, TRUSTPILOT } from "./Trust";
+import Trust, { TrustStrip } from "./Trust";
 import Value from "./Value";
 import { Price, RegionPop, RegionLink, useQuote, useRegion, setRegion, fmt, money } from "./Region";
 import { track as trackEvent } from "@/lib/track";
@@ -411,9 +411,9 @@ function Acc({ title, children }: { title: string; children: React.ReactNode }) 
   );
 }
 
-// Answers are plain text; the contact and Trustpilot addresses become links.
+// Answers are plain text; the contact address becomes a link.
 function Answer({ text }: { text: string }) {
-  return <p>{text.split(/(hello@eveholm\.com|trustpilot\.com\/(?:review|evaluate)\/eveholm\.com)/).map((t, i) => i % 2 === 0 ? t : t.includes("@") ? <a key={i} href={`mailto:${t}`}>{t}</a> : <a key={i} href={t.includes("evaluate") ? REVIEW_FORM : TRUSTPILOT} target="_blank" rel="noopener">{t}</a>)}</p>;
+  return <p>{text.split(/(hello@eveholm\.com)/).map((t, i) => i % 2 === 0 ? t : <a key={i} href={`mailto:${t}`}>{t}</a>)}</p>;
 }
 
 function FaqList({ items }: { items: Faq[] }) {
@@ -498,7 +498,7 @@ function Privacy({ billing, coin }: { billing: string; coin?: string }) {
     { t: "Discreet billing", b: `Your card statement shows only ${billing}. Nothing about the product.` },
     { t: "Plain packaging", b: "One unmarked, reinforced box with no logos, product names or pictures on the outside." },
     { t: "Quiet emails", b: "Receipts and shipping emails list only the model name and your order number." },
-    { t: "Your data stays yours", b: "We never sell your details. Stripe handles card payments, so we never see your card number. After a card order, Trustpilot gets your name, email and order number to invite you to review, never what you bought." },
+    { t: "Your data stays yours", b: "We never sell your details. Stripe handles card payments, so we never see your card number." },
     ...(coin ? [{ t: `Pay with ${coin}`, b: `Prefer nothing on your bank statement at all? Pay with ${coin} instead of a card.` }] : []),
   ];
   return (
@@ -518,7 +518,6 @@ function Thanks({ doc, t }: { doc: Doc; t: { ref: string; email: string | null }
       <p className="thanks-ref">Order {t.ref}</p>
       <p>{t.email ? `A receipt is on its way to ${t.email}.` : "A receipt is on its way to your email."} We email you again with tracking as soon as your order ships.</p>
       <p>Your card statement shows only {doc.shop.billingName || "EVEHOLM"}, and your order arrives in one plain, unmarked box.</p>
-      <p>Trustpilot also emails you a personal link to review your order whenever you like.</p>
       <a href="/" className="pdp-btn thanks-btn">Continue browsing</a>
       <a href="#track" className="tagain">Track your order</a>
     </section>
@@ -901,8 +900,6 @@ export default function Site({ doc: source, editing, onEdit, product, canBuy, fa
       <footer className={`foot${!editing && !product && !thanks ? " foot-pad" : ""}`}>
         <p {...ed(editing, "footer.copy", "text")}>{doc.footer.copy}</p>
         {doc.footer.links.map((l, i) => <a key={i} href={l.href} {...(l.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})} {...ed(editing, `footer.links.${i}`, "link", "footer.links", i)}>{l.label}</a>)}
-        {!editing && <a href={TRUSTPILOT} target="_blank" rel="noopener">Trustpilot</a>}
-        {!editing && <a href={REVIEW_FORM} target="_blank" rel="noopener">Leave a review</a>}
         {!editing && <div className="foot-s">{SOCIALS.map((s) => <a key={s.label} href={s.href} target="_blank" rel="noopener me">{s.label}</a>)}</div>}
         {!editing && <RegionLink />}
       </footer>

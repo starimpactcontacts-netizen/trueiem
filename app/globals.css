@@ -475,21 +475,19 @@ h2{font-size:clamp(30px,7.4vw,44px);font-weight:600;line-height:1.15;letter-spac
 .pdp-faq h2{font-size:15px;font-weight:500}
 .pdp-faq .accs{margin-top:14px}
 .pdp-faq>a{display:inline-block;margin-top:16px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
-.trust li a{display:inline-flex;align-items:center;gap:6px}
-.trust li .ext,.trust-s .ext{margin:0;color:#8a8a8a;transition:transform .2s ease}
-.trust li a:hover .ext,.trust-s a:hover .ext{transform:translate(1px,-1px)}
 .trust-s{max-width:760px;margin:0 auto;padding:24px}
 .trust-s ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
 .trust-s li{display:flex;flex-direction:column;gap:14px;padding:24px 16px 24px 0;border-bottom:1px solid var(--line);font-size:15px;font-weight:500;line-height:1.35}
 .trust-s li:nth-child(even){padding-left:16px;padding-right:0;border-left:1px solid var(--line)}
-.trust-s li a{display:inline-flex;align-items:center;gap:6px}
+.trust-s li:last-child{grid-column:1/-1}
 .trust-s small{display:block;margin-top:5px;font-size:13px;font-weight:400;line-height:1.5;color:#6b6b6b}
 .faq .acc-h{padding:14px 0;font-size:16px;font-weight:500;line-height:1.35}
 .faq .acc-b{padding:0 32px 16px 0;font-size:15px;line-height:1.6}
 .faq-p .trust-s{padding:0;margin:40px 0 0;max-width:none}
 @media(min-width:900px){
 .trust-s{max-width:1080px}
-.trust-s ul{grid-template-columns:repeat(4,1fr)}
+.trust-s ul{grid-template-columns:repeat(3,1fr)}
+.trust-s li:last-child{grid-column:auto}
 .trust-s li,.trust-s li:nth-child(even){padding:30px 24px;border-left:1px solid var(--line)}
 .trust-s li:first-child{padding-left:0;border-left:0}
 .faq-p{max-width:1128px;padding-top:72px}
@@ -581,7 +579,6 @@ h2{font-size:clamp(30px,7.4vw,44px);font-weight:600;line-height:1.15;letter-spac
 .art-shop h2{font-size:38px}
 .art-shots{gap:20px}
 }
-.trust li a.rev,.trust-s li a.rev{display:inline;text-decoration:underline;text-underline-offset:3px}
 .tres .pdp-btn+.pdp-btn{margin-top:10px}
 .acct{max-width:440px;margin:0 auto;padding:56px 20px 88px;display:flex;flex-direction:column}
 .acct h1{font-family:inherit;-webkit-text-stroke:0;font-size:34px;font-weight:600;letter-spacing:-.025em;line-height:1.1}
@@ -594,10 +591,7 @@ h2{font-size:clamp(30px,7.4vw,44px);font-weight:600;line-height:1.15;letter-spac
 .acct-g:hover{border-color:#8e9095}
 .acct-ge{margin-top:12px}
 .acct-code{text-align:center;letter-spacing:.3em;font-variant-numeric:tabular-nums}
-.acct-card{margin-top:26px;background:#fff;border-radius:16px;padding:22px 20px;display:flex;flex-direction:column;gap:12px}
-.acct-card h2,.acct-h{font-size:19px;font-weight:600;letter-spacing:-.01em}
-.acct-card p{font-size:15px;line-height:1.5;color:#555;overflow-wrap:anywhere}
-.acct-card small{font-size:12.5px;line-height:1.45;color:#6b6b6b}
+.acct-h{font-size:19px;font-weight:600;letter-spacing:-.01em}
 .acct-h{margin-top:36px}
 .acct-none{margin-top:10px;font-size:15px;color:#555}
 .acct-orders{list-style:none;padding:0;margin-top:12px}
