@@ -900,7 +900,7 @@ export default function Site({ doc: source, editing, onEdit, product, canBuy, fa
 
       <footer className={`foot${!editing && !product && !thanks ? " foot-pad" : ""}`}>
         <p {...ed(editing, "footer.copy", "text")}>{doc.footer.copy}</p>
-        {doc.footer.links.map((l, i) => <a key={i} href={l.href} {...ed(editing, `footer.links.${i}`, "link", "footer.links", i)}>{l.label}</a>)}
+        {doc.footer.links.map((l, i) => <a key={i} href={l.href} {...(l.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})} {...ed(editing, `footer.links.${i}`, "link", "footer.links", i)}>{l.label}</a>)}
         {!editing && <a href={TRUSTPILOT} target="_blank" rel="noopener">Trustpilot</a>}
         {!editing && <a href={REVIEW_FORM} target="_blank" rel="noopener">Leave a review</a>}
         {!editing && <div className="foot-s">{SOCIALS.map((s) => <a key={s.label} href={s.href} target="_blank" rel="noopener me">{s.label}</a>)}</div>}
