@@ -14,6 +14,8 @@ import Value from "./Value";
 import { Price, RegionPop, RegionLink, useQuote, useRegion, setRegion, fmt, money } from "./Region";
 import { track as trackEvent } from "@/lib/track";
 import Logo from "./Logo";
+import BagPanel, { type BagTab } from "./Bag";
+import { addToBag, bought, buying, toggleWish, useBag } from "@/lib/bag";
 import { faqs, type Faq } from "@/lib/faq";
 
 export type EditKind = "text" | "long" | "media" | "link";
@@ -442,7 +444,7 @@ function FaqPage({ doc }: { doc: Doc }) {
   );
 }
 
-function Buy({ slug, build, label, delivery, crypto }: { slug: string; build?: string; label: string; delivery: "sea" | "air"; crypto?: { address: string; network?: string; coin?: string } }) {
+function Buy({ slug, build, label, delivery, crypto, onAdd }: { slug: string; build?: string; label: string; delivery: "sea" | "air"; crypto?: { address: string; network?: string; coin?: string }; onAdd?: () => void }) {
   const region = useRegion();
   const quote = useQuote();
   const [age, setAge] = useState(false);
@@ -465,6 +467,7 @@ function Buy({ slug, build, label, delivery, crypto }: { slug: string; build?: s
     setBusy(kind); setErr("");
     trackEvent(kind === "crypto" ? "crypto_start" : plan ? "plan_click" : "buy_click", { model: slug, build });
     try { sessionStorage.setItem("eve_adult", "1"); } catch {}
+    buying({ slug, build: build || "" });
     window.location.href = `/checkout?${new URLSearchParams({ model: slug, build: build || "", delivery, country, ...(plan ? { plan: "1", ...(region === "EU" && country !== region ? { eu: "1" } : {}) } : kind === "crypto" ? { pay: "crypto" } : {}) })}`;
   }
   return (
@@ -480,6 +483,7 @@ function Buy({ slug, build, label, delivery, crypto }: { slug: string; build?: s
         <button type="button" className="pdp-btn pdp-btn2" onClick={() => go("plan")} disabled={!!busy}>{busy === "plan" ? "Opening checkout…" : "Pay in 30 days with Klarna"}</button>
       )}
       <button type="button" className="pdp-btn" onClick={() => go("buy")} disabled={!!busy}>{busy === "buy" ? "Opening checkout…" : label}</button>
+      {onAdd && <button type="button" className="pdp-btn pdp-btn2" onClick={onAdd} disabled={!!busy}>Add to bag</button>}
       {err && <p className="wl-err" role="alert">{err}</p>}
       {crypto?.address && (
         <button type="button" className="pdp-btn pdp-btn2" onClick={() => go("crypto")} disabled={!!busy}>{busy === "crypto" ? "Opening checkout…" : `Pay with crypto (${crypto.coin || "USDT"})`}</button>
@@ -521,7 +525,7 @@ function Thanks({ doc, t }: { doc: Doc; t: { ref: string; email: string | null }
   );
 }
 
-function ProductPage({ doc, slug, canBuy }: { doc: Doc; slug: string; canBuy?: boolean }) {
+function ProductPage({ doc, slug, canBuy, onBag }: { doc: Doc; slug: string; canBuy?: boolean; onBag: () => void }) {
   const models = modelsOf(doc);
   const m = models.find((x) => x.slug === slug) || models[0];
   const p = doc.products?.[m.slug];
@@ -550,6 +554,8 @@ function ProductPage({ doc, slug, canBuy }: { doc: Doc; slug: string; canBuy?: b
     io.observe(el);
     return () => io.disconnect();
   }, []);
+  const liked = useBag().wish.includes(m.slug);
+  const add = () => { addToBag({ slug: m.slug, build: p?.builds?.[build]?.name || "", delivery: ship }); trackEvent("bag_add", { model: m.slug, build: p?.builds?.[build]?.name }); onBag(); };
   const others = models.filter((x) => x !== m);
   const delivery = p?.specs.find((x) => /deliver/i.test(x.label))?.value;
   const photos = m.photos.filter((x): x is NonNullable<Media> => !!x && (x.kind === "image" || x.kind === "video"));
@@ -571,7 +577,10 @@ function ProductPage({ doc, slug, canBuy }: { doc: Doc; slug: string; canBuy?: b
             <h1 className="pdp-n">{m.name}</h1>
             {s.price ? <Price usd={s.price} className="pdp-p" size={16} klarna /> : <p className="pdp-p">{s.status}</p>}
           </div>
-          {p?.builds?.length ? <p className="pdp-b">{p.builds[build]?.name}</p> : null}
+          <div className="pdp-r">
+            {p?.builds?.length ? <p className="pdp-b">{p.builds[build]?.name}</p> : null}
+            <button type="button" className={`pdp-w${liked ? " on" : ""}`} aria-pressed={liked} aria-label={liked ? "Remove from wishlist" : "Add to wishlist"} onClick={() => toggleWish(m.slug)}><svg width="22" height="22" viewBox="0 0 24 24" fill={liked ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"><path d="M12 20.2S3.6 15.4 3.6 9.3A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.4 2.6c0 6.1-8.4 10.9-8.4 10.9z" /></svg></button>
+          </div>
         </div>
         {p?.builds?.length ? (
           <div className="pdp-opts" role="radiogroup" aria-label={p.buildsTitle}>
@@ -606,7 +615,7 @@ function ProductPage({ doc, slug, canBuy }: { doc: Doc; slug: string; canBuy?: b
                   <button type="button" role="radio" aria-checked={ship === "sea"} className={ship === "sea" ? "on" : ""} onClick={() => setShip("sea")}><span>By sea<small>3–4 weeks</small></span><span>Free</span></button>
                   <button type="button" role="radio" aria-checked={ship === "air"} className={ship === "air" ? "on" : ""} onClick={() => setShip("air")}><span>Air freight<small>2–3 weeks</small></span><span>+{airPrice}</span></button>
                 </div>
-                <Buy slug={m.slug} build={p?.builds?.[build]?.name} label={`Buy now${s.price ? ` · ${total}` : ""}`} delivery={ship} crypto={s.crypto} />
+                <Buy slug={m.slug} build={p?.builds?.[build]?.name} label={`Buy now${s.price ? ` · ${total}` : ""}`} delivery={ship} crypto={s.crypto} onAdd={add} />
                 <Trust crypto={!!s.crypto?.address} />
               </>
             : <>
@@ -726,7 +735,7 @@ const Icon = {
   menu: <svg className="ic" width="16" height="20" viewBox="0 0 16 20" fill="none" stroke="currentColor" strokeWidth="1.3"><path d="M0 7.2h16M0 14.2h16" /></svg>,
   search: <svg className="ic" width="17" height="20" viewBox="0 0 17 20" fill="none" stroke="currentColor" strokeWidth="1.3"><circle cx="6.8" cy="8" r="6.1" /><path d="M10.7 12.7l5.6 6.7" /></svg>,
   user: <svg className="ic" width="18" height="20" viewBox="0 0 18 20" fill="none" stroke="currentColor" strokeWidth="1.3"><circle cx="9" cy="6" r="4.5" /><path d="M.65 19.35C.65 14.2 4.4 10.5 9 10.5s8.35 3.7 8.35 8.85z" /></svg>,
-  bag: <svg className="ic" width="16" height="20" viewBox="0 0 16 20" fill="none" stroke="currentColor" strokeWidth="1.3"><path d="M.65 5.2h14.7v14.15H.65zM4.6 5.2V4a3.4 3.4 0 016.8 0v1.2" /><rect x="5.3" y="8.6" width="5.4" height="7.4" rx="2.7" /></svg>,
+  bag: (n: number) => <svg className="ic" width="16" height="20" viewBox="0 0 16 20" fill="none" stroke="currentColor" strokeWidth="1.3"><path d="M.65 5.2h14.7v14.15H.65zM4.6 5.2V4a3.4 3.4 0 016.8 0v1.2" /><text x="8" y="15.6" textAnchor="middle" fontSize="9" fontWeight="600" fill="currentColor" stroke="none">{n > 9 ? "9+" : n}</text></svg>,
   x: <svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" strokeWidth="1.4" /></svg>,
 };
 
@@ -748,12 +757,16 @@ export default function Site({ doc: source, editing, onEdit, product, canBuy, fa
   const [solid, setSolid] = useState(false);
   const [track, setTrack] = useState(false);
   const [chat, setChat] = useState(false);
+  const [bagTab, setBagTab] = useState<BagTab | null>(null);
+  const closeBag = useCallback(() => setBagTab(null), []);
+  const bagged = useBag().bag;
+  const inBag = useMemo(() => { const known = modelsOf(source).map((m) => m.slug); return bagged.filter((x) => known.includes(x.slug)).length; }, [bagged, source]);
   const closeMenu = useCallback(() => setMenu(false), []);
   useEffect(() => {
     if (editing) return;
     trackEvent("pageview");
     if (product) trackEvent("product_view", { model: product });
-    if (thanks) trackEvent("purchase", { ref: thanks.ref });
+    if (thanks) { trackEvent("purchase", { ref: thanks.ref }); bought(); }
   }, [editing, product, thanks]);
   const closeTrack = useCallback(() => { setTrack(false); if (location.hash === "#track") history.replaceState(null, "", location.pathname + location.search); }, []);
   useEffect(() => {
@@ -826,14 +839,17 @@ export default function Site({ doc: source, editing, onEdit, product, canBuy, fa
         <a href="/" className="logo" aria-label={doc.brand} {...ed(editing, "logo", "media")}>{doc.logo ? <img src={doc.logo.url} alt={doc.brand} /> : <Logo />}</a>
         <div className="nav-r">
           <a href="/account" aria-label="Account">{Icon.user}</a>
-          <a href={sub ? "/#shop" : "#shop"} aria-label="Shop">{Icon.bag}</a>
+          <button type="button" aria-label={`Bag, ${inBag} ${inBag === 1 ? "item" : "items"}`} aria-haspopup="dialog" onClick={() => setBagTab("bag")}>{Icon.bag(inBag)}</button>
         </div>
       </header>
 
       <Menu open={menu} onClose={closeMenu} doc={doc} home={!sub && !thanks} onTrack={() => { setMenu(false); setTrack(true); }} onChat={() => { setMenu(false); setChat(true); }} />
 
+      <BagPanel tab={bagTab} onTab={setBagTab} onClose={closeBag} onMenu={() => { setBagTab(null); setMenu(true); }} doc={doc} icons={Icon}
+        buy={(x, total) => <Buy slug={x.slug} build={x.build} delivery={x.delivery} label={`Check out · ${total}`} crypto={doc.shop.crypto} />} />
+
       <main>
-        {thanks ? <Thanks doc={doc} t={thanks} /> : product ? <ProductPage doc={doc} slug={product} canBuy={canBuy} /> : faq ? <FaqPage doc={source} /> : article ? article : <>
+        {thanks ? <Thanks doc={doc} t={thanks} /> : product ? <ProductPage doc={doc} slug={product} canBuy={canBuy} onBag={() => setBagTab("bag")} /> : faq ? <FaqPage doc={source} /> : article ? article : <>
         <section className="hero">
           {doc.hero.clips?.length ? (
             <div className="hero-m" {...ed(editing, `hero.clips.${reelIdx}`, "media", "hero.clips", reelIdx)}>

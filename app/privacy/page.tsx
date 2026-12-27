@@ -62,6 +62,7 @@ export default async function PrivacyRoute() {
               <Table head={["Name", "What it does", "How long"]} rows={[
                 ["eve_vid, eve_sid", "Analytics. Only after you accept", "1 year, and until you close the tab"],
                 ["eve_consent", "Remembers your cookie choice", "Until you clear it"],
+                ["eve_bag", "Remembers your bag and wishlist, only in your own browser", "Until you remove the items or clear it"],
                 ["eve_region", "Remembers your country and currency", "1 year"],
                 ["eve_account", "Keeps you signed in", "90 days"],
                 ["eve_checkout, eve_adult, chat", "Keep your checkout, age confirmation and chat while you browse", "Until you close the tab"],

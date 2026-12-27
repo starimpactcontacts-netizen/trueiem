@@ -6,6 +6,7 @@ import { Back, Lock } from "./Checkout";
 import { cryptoOrder, type CryptoResult } from "./actions";
 import { COUNTRY_NAMES } from "@/lib/countries";
 import { track } from "@/lib/track";
+import { bought } from "@/lib/bag";
 
 // Crypto checkout on its own page: what to send and where is on screen at once, shipping details follow.
 type Props = { slug: string; name: string; build: string; photo: string; delivery: "sea" | "air"; country: string; price: number; sea: number; coin: string; network: string; address: string };
@@ -63,6 +64,7 @@ export default function CryptoCheckout({ slug, name, build, photo, delivery, cou
     const k = { slug, build, air, order: state, t: Date.now() };
     try { sessionStorage.setItem(KEY, JSON.stringify(k)); sessionStorage.removeItem(CENTS); } catch {}
     setKept(k);
+    bought();
     window.scrollTo(0, 0);
     track("crypto_reserved", { model: slug, ref: state.ref });
     // eslint-disable-next-line react-hooks/exhaustive-deps
