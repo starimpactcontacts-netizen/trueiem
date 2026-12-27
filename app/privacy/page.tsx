@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Site from "../Site";
 import Guide, { Table } from "../Guide";
 import CookieChoice from "../CookieChoice";
+import { GOOGLE_CLIENT_ID } from "@/lib/google";
 import { RegionProvider } from "../Region";
 import { visitorQuote } from "@/lib/quote";
 import { loadDoc } from "@/lib/content";
@@ -41,6 +42,7 @@ export default async function PrivacyRoute() {
               <Table head={["When", "What", "Why"]} rows={[
                 ["You order", "Name, email, phone, delivery address, what you bought, the amount and the order status", "To take payment, deliver, send updates and handle returns. Needed for our contract with you, and for tax and accounting law"],
                 ["You sign in", "Your email, sign-in times and a one-time code", "To show your orders. Needed to give you the account you asked for"],
+                ...(GOOGLE_CLIENT_ID ? [["You sign in with Google", "Your email address, confirmed by Google. We do not keep your Google name or photo. Google knows that you signed in to eveholm.com", "To open your account without a code. Only if you choose it"]] : []),
                 ["You use the chat", "The messages you send. If you are signed in, we also note that you used it", "To answer you. Our legitimate interest in helping customers"],
                 ["You email us", "Your email address and message", "To answer you and keep a record of what was agreed"],
                 ["You visit", "Pages viewed, the site you came from, approximate location (country, region, city), and type of device and browser", "To count visits, show the right currency and improve the site. Our legitimate interest, or your consent for cookies"],
@@ -65,6 +67,7 @@ export default async function PrivacyRoute() {
                 ["eve_bag", "Remembers your bag and wishlist, only in your own browser", "Until you remove the items or clear it"],
                 ["eve_region", "Remembers your country and currency", "1 year"],
                 ["eve_account", "Keeps you signed in", "90 days"],
+                ...(GOOGLE_CLIENT_ID ? [["eve_google", "Keeps Google sign-in secure while it opens", "10 minutes"]] : []),
                 ["eve_checkout, eve_adult, chat", "Keep your checkout, age confirmation and chat while you browse", "Until you close the tab"],
               ]} caption="Stripe and Klarna can set their own cookies on pages with payment, to process it and prevent fraud. Our film on the home page is shown with YouTube’s player in its privacy-enhanced mode. When the player loads, YouTube gets your IP address, and it can store data in your browser, especially if you press play." />
               <p>You can change your choice here at any time.</p>

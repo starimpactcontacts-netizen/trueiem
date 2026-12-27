@@ -588,6 +588,11 @@ h2{font-size:clamp(30px,7.4vw,44px);font-weight:600;line-height:1.15;letter-spac
 .acct-sub{margin-top:10px;font-size:15px;line-height:1.5;color:#555;overflow-wrap:anywhere}
 .acct .tform{margin-top:26px}
 .acct .pdp-btn{text-decoration:none;border:0;cursor:pointer}
+.acct-or{display:flex;align-items:center;gap:14px;margin:20px 0;font-size:13px;color:#6b6b6b}
+.acct-or::before,.acct-or::after{content:"";flex:1;height:1px;background:var(--line)}
+.acct-g{display:flex;align-items:center;justify-content:center;gap:10px;height:52px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:15px;transition:border-color .2s}
+.acct-g:hover{border-color:#8e9095}
+.acct-ge{margin-top:12px}
 .acct-code{text-align:center;letter-spacing:.3em;font-variant-numeric:tabular-nums}
 .acct-card{margin-top:26px;background:#fff;border-radius:16px;padding:22px 20px;display:flex;flex-direction:column;gap:12px}
 .acct-card h2,.acct-h{font-size:19px;font-weight:600;letter-spacing:-.01em}
