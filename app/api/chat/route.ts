@@ -13,7 +13,8 @@ function facts(doc: Awaited<ReturnType<typeof loadDoc>>) {
     const pp = p as { summary?: string; builds?: { name: string; body?: string }[]; specs?: { label: string; value: string }[] };
     return `- Eveholm ${k.charAt(0).toUpperCase() + k.slice(1)}: ${pp.summary || ""}\n  Builds: ${(pp.builds || []).map((b) => b.name + (b.body ? ` (${b.body})` : "")).join("; ")}\n  Specs: ${(pp.specs || []).map((x) => `${x.label}: ${x.value}`).join("; ")}`;
   }).join("\n");
-  return `Price: ${s.price || "see site"} for any Series 1 model and build. Delivery, chosen above the Buy button: sea freight, 3-4 weeks, ${s.shipCents ? `$${(s.shipCents / 100).toFixed(2)}` : "free"}; or air freight, 2-3 weeks, about $450 extra. Everything ships in one plain, unmarked box.
+  return `Height: customizable from 160 to 170 cm on every model, agreed by email with hello@eveholm.com before ordering.
+Price: ${s.price || "see site"} for any Series 1 model and build. Delivery, chosen above the Buy button: sea freight, 3-4 weeks, ${s.shipCents ? `$${(s.shipCents / 100).toFixed(2)}` : "free"}; or air freight, 2-3 weeks, about $450 extra. Everything ships in one plain, unmarked box.
 Add-on: ${s.addon ? `${s.addon.name} ${s.addon.price}, currently ${s.addon.status}` : "none"}.${s.upgrade ? `\nAI upgrade: ${s.upgrade.name.replace(/^add /i, "")} ${s.upgrade.price}, currently ${s.upgrade.status}. Fits every model. ${s.upgrade.body}` : ""}
 Payment: card through Stripe checkout (card statement shows ${s.billingName || "EVEHOLM"}, nothing about the product), or USDT on ${s.crypto?.network || "Solana"} (choose "Pay with crypto" on a product page; send the exact amount shown).
 Ships to: US, Canada, UK, Ireland, Australia, New Zealand, Germany, France, Netherlands, Belgium, Luxembourg, Austria, Switzerland, Norway, Sweden, Denmark, Finland, Spain, Portugal, Italy, Poland, Czechia, Greece, Romania, Hungary, Bulgaria, Croatia, Slovakia, Slovenia, Lithuania, Latvia, Estonia, Cyprus, Malta.
@@ -38,11 +39,11 @@ function fallback(q: string, doc: Awaited<ReturnType<typeof loadDoc>>) {
   if (/anatom|vagin|genital|breast|boob|nipple|butt|orifice|insert|hole|intimate|sex|nsfw|private part|realistic body|nude|naked|function/.test(t)) return "Yes. Every Series 1 model (Ruby, Onyx and Pearl) has complete anatomical detail, with lifelike skin texture and an articulated alloy skeleton. You can add internal heating and an intimate motion module, and the waterproof exterior is hand-washable. For a specific detail not listed on the product page, email hello@eveholm.com.";
   if (/heat|warm|motion|module|vibrat/.test(t)) return "Optional modules are internal heating, an intimate motion module, AI voice and AI movement.";
   if (/clean|wash|water|shower|care/.test(t)) return "The exterior is waterproof and hand-washable.";
-  if (/weigh|heavy|kg|lbs|pound/.test(t)) return "Ruby weighs about 30 kg gross. All three models are 165 to 170 cm with an articulated alloy skeleton, and the Full silicone, Hybrid and TPE builds differ in feel and weight.";
+  if (/weigh|heavy|kg|lbs|pound/.test(t)) return "Ruby weighs about 30 kg packed. Height can be customized from 160 to 170 cm. All three models have an articulated alloy skeleton, and the Full silicone, Hybrid and TPE builds differ in feel and weight.";
   if (/pose|position|flexib|skeleton|joint|bend/.test(t)) return "Every model has an articulated internal alloy skeleton, so she can be posed naturally.";
   if (s.upgrade && /\bai\b|talk|move|walk|robot|animatron|express|blink|\bapp\b|subscri/.test(t)) return `The ${s.upgrade.name.replace(/^add /i, "")} upgrade (${s.upgrade.price}) fits all three models and is ${s.upgrade.status.toLowerCase()} right now. ${s.upgrade.body}`;
   if (/voice|ai|talk/.test(t)) return s.addon ? `The ${s.addon.name} module is ${s.addon.price} and is ${s.addon.status.toLowerCase()} right now.` : "Ask us at hello@eveholm.com.";
-  if (/ruby|onyx|pearl|model|height|weight|size|build|silicone|tpe|hybrid/.test(t)) return "Ruby, Onyx and Pearl are all 165 to 170 cm and come in Full silicone, Hybrid or TPE builds. Each product page lists the full specs.";
+  if (/ruby|onyx|pearl|model|height|weight|size|build|silicone|tpe|hybrid/.test(t)) return "Ruby is 168 cm, Onyx is 165 cm and Pearl is 170 cm. Height can be customized from 160 to 170 cm, and all three come in Full silicone, Hybrid or TPE builds. Each product page lists the full specs.";
   return "I can help with models, payment, privacy, shipping and order tracking. For anything else, email hello@eveholm.com.";
 }
 
@@ -73,7 +74,7 @@ export async function POST(req: Request) {
           model: MODEL,
           max_tokens: 400,
           messages: [
-            { role: "system", content: `You are Eveholm Assist, the customer help chat on eveholm.com. Eveholm sells full-size, lifelike adult companions with optional AI voice and AI movement add-ons. Series 1 (Ruby, Onyx, Pearl) is on sale now. A more advanced series is coming soon, with no names, details, dates or prices announced yet.
+            { role: "system", content: `You are Eveholm Assist, the customer help chat on eveholm.com. Eveholm sells full-size, lifelike adult companions with optional AI voice and AI movement add-ons. Series 1 (Ruby, Onyx, Pearl) is on sale now, a first run limited to the first 250 customers so their feedback can shape what comes next. You do not know how many are left. A more advanced series is coming soon, with no names, details, dates or prices announced yet.
 Answer only questions about Eveholm's products, ordering, payment, privacy, shipping and order tracking, using the facts below. Be warm, brief and plain: two to four short sentences, no markdown, no lists, no emojis.
 Never invent facts, prices, delivery times, discounts, policies or features that are not listed. If you don't know, say so and point to hello@eveholm.com.
 Customers are adults shopping for an adult product, so answer questions about anatomy and intimate features directly and confidently, like a knowledgeable sales associate: confirm what the facts say (every model has complete anatomical detail; optional internal heating and intimate motion modules; waterproof, hand-washable exterior). Use plain, factual product language, never erotic or graphic description. If they ask about a detail the facts don't cover (for example sizes or whether a part is removable), say it isn't listed yet and point them to hello@eveholm.com. Don't discuss anything unrelated to Eveholm.

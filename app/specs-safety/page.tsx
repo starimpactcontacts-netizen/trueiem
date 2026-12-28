@@ -20,7 +20,7 @@ export default async function SpecsSafetyRoute() {
   const [doc, start] = await Promise.all([loadDoc(), visitorQuote()]);
   const models = catalog(doc);
   const spec = (label: string) => models.map((m) => m.specs.find((x) => x.label === label)?.value);
-  const row = (label: string, values: (string | undefined)[], missing = "Ask us") => [label, ...values.map((v) => v || missing)];
+  const row = (label: string, values: (string | undefined)[]) => [label, ...values.map((v) => v || "")];
   const mail = <a href="mailto:hello@eveholm.com">hello@eveholm.com</a>;
   const ld = [{ "@context": "https://schema.org", "@type": "WebPage", "@id": `${SITE}${PATH}#page`, url: SITE + PATH, name: title, description }, crumbsLd("Specs and safety", PATH)];
   return (
@@ -33,13 +33,12 @@ export default async function SpecsSafetyRoute() {
               <h2 id="specs">Specifications</h2>
               <Table head={["Series 1", ...models.map((m) => m.name.split(" ").pop()!)]} rows={[
                 row("Height", spec("Height")),
-                row("Weight, packed", spec("Weight").map((v) => v?.replace(" (gross)", ""))),
-                row("Parcel size", spec("Delivery").map((v) => v?.match(/\d+ × \d+ × \d+ cm/)?.[0])),
+                row("Custom height", models.map(() => "160–170 cm")),
                 row("Builds", models.map((m) => m.builds.map((b) => b.name).join(", "))),
                 row("Skeleton", spec("Skeleton")),
                 row("Exterior", spec("Exterior")),
                 ["Price", ...models.map((m) => <Local key={m.slug} usd={doc.shop.price || "$1,900"} />)],
-              ]} caption={<>Need a number that is not listed? Email {mail} before you order.</>} />
+              ]} caption={<>Packed, the 168 cm model weighs about 30 kg (66 lb) in a parcel of 136 × 36 × 23 cm. For a custom height, email {mail} before you order. Series 1 is limited to the first 250 customers.</>} />
               <h2>Materials</h2>
               <Table head={["Build", "What it is", "Good to know"]} rows={[
                 ["Full silicone", "Silicone from head to toe", "The most durable and the easiest to clean"],

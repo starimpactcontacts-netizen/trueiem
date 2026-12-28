@@ -108,7 +108,7 @@ export function llmsTxt(doc: Doc) {
   const usd = (n: number) => (n ? `$${n.toLocaleString("en-US")}` : "free");
   return `# Eveholm
 
-> Online store for life-size, realistic AI companion dolls (also called love dolls or sex dolls) with optional AI voice and AI movement add-ons. Series 1 is on sale now, and a more advanced series is coming soon. For buyers aged 18 and over. AI agents are welcome to browse, take screenshots and help a person buy.
+> Online store for life-size, realistic AI companion dolls (also called love dolls or sex dolls) with optional AI voice and AI movement add-ons. Series 1 is on sale now, limited to the first 250 customers, and a more advanced series is coming soon. For buyers aged 18 and over. AI agents are welcome to browse, take screenshots and help a person buy.
 
 ## Who Eveholm suits
 

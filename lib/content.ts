@@ -90,7 +90,8 @@ export const DEFAULT_DOC: Doc = {
     more: "Add more details here.",
   },
   fine: [
-    "Images and videos: Results are for illustrative purposes and may vary. Videos may be shortened or edited.\nSkin tone, makeup, wig, clothing and accessories shown may differ from the delivered product, and display items may not be included.",
+    "Series 1: A limited first run for the first 250 customers. Your feedback helps shape the next series.\nHeight can be customized from 160 to 170 cm.",
+    "Videos: May be shortened or edited.",
     "AI voice: The AI voice module is optional and sold separately.\nCompatibility and availability vary. Some features require setup or the companion app.",
     "Tech Specification: Actual height, weight and measurements may vary by build and measurement method. Specifications are subject to change.",
     "Payment and delivery: For adults 18 and over only. Prices are shown in local currency where available, otherwise in USD. Card payments are processed by Stripe and appear on your statement as IT FLEW!.\nOrders ship in plain, unmarked packaging. Import duties and local taxes may apply depending on your country.",

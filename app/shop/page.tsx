@@ -35,15 +35,16 @@ export default async function ShopRoute() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(ld) }} />
       <RegionProvider start={start}>
         <Site doc={doc} article={
-          <Guide title="Shop AI companion dolls" dek={<>Life-size, realistic companions in silicone, hybrid or TPE. Every Series 1 model is <Local usd={price} />, whichever build you choose.</>}>
+          <Guide title="Shop AI companion dolls" dek={<>Life-size, realistic companions in silicone, hybrid or TPE. Every Series 1 model is <Local usd={price} />, whichever build you choose. Limited to the first 250 customers.</>}>
             <Models shots={shots(doc)} price={price} />
             <div className="art-b">
               <h2>Compare the models</h2>
               <Table head={["Model", "Height", "Builds"]} rows={items.map((m) => [<a key="a" href={`/shop/${m.slug}`}>{m.name}</a>, height(m), m.builds.map((b) => b.name).join(", ")])} />
+              <p>Height can be customized from 160 to 170 cm. Email <a href="mailto:hello@eveholm.com">hello@eveholm.com</a> before you order.</p>
               <h2>Which build is right for you?</h2>
               <Table head={["Build", "What you get"]} rows={builds.map((b) => [b.name, b.description])} />
               <h2>New AI models</h2>
-              <p>A more advanced Eveholm series is coming soon. Details and prices will be shown here first.</p>
+              <p>Series 1 is a small first run, so we can learn from the first 250 customers. A more advanced Eveholm series is coming soon. Details and prices will be shown here first.</p>
               <h2>Before you order</h2>
               <ul>
                 <li>Sea freight is free and takes 3 to 4 weeks. Air freight takes 2 to 3 weeks. See <a href="/delivery-returns">delivery and returns</a>.</li>

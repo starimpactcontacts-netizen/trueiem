@@ -236,6 +236,7 @@ function Shop({ doc, editing }: { doc: Doc; editing?: boolean }) {
   return (
     <section className="shop" id="shop">
       <FillText text={s.title} editing={editing} edp={ed(editing, "shop.title", "text") as Record<string, string>} />
+      <p className="shop-run">Series 1 is limited to the first 250 customers.</p>
       <div className="grid">
         {models.map((x, i) => {
           const inner = (
@@ -588,6 +589,7 @@ function ProductPage({ doc, slug, canBuy, onBag }: { doc: Doc; slug: string; can
             ))}
           </div>
         ) : null}
+        <p className="pdp-run">Series 1 is limited to the first 250 customers.<br />Height can be customized from 160 to 170 cm. <a href={`mailto:hello@eveholm.com?subject=${encodeURIComponent(`Custom height for ${m.short}`)}`}>Email us before you order</a>.</p>
         {s.upgrade && (
           <div className="addon">
             <span className="addon-l">
