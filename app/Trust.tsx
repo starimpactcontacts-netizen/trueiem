@@ -14,10 +14,11 @@ const MARKS = [
 
 const line = { width: 22, height: 22, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.4, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
 
+const soft = { fill: "currentColor", fillOpacity: 0.16, stroke: "none" };
 const POINTS = [
-  { icon: <svg {...line}><rect x="5" y="10.5" width="14" height="10" rx="2" /><path d="M8 10.5V7.5a4 4 0 018 0v3" /></svg>, title: "Secure checkout", body: "Encrypted card payments, processed by Stripe" },
-  { icon: <svg {...line}><path d="M4 9h11a5 5 0 010 10H9" /><path d="M8 5L4 9l4 4" /></svg>, title: "14-day returns", body: "Changed your mind? Return it within 14 days of delivery" },
-  { icon: <svg {...line}><path d="M12 3l8 4.2v9.6L12 21l-8-4.2V7.2z" /><path d="M4 7.2l8 4.3 8-4.3M12 11.5V21" /></svg>, title: "Discreet delivery", body: "One plain, unmarked box with tracking" },
+  { icon: <svg {...line}><rect {...soft} x="4.5" y="10" width="15" height="11" rx="2.5" /><rect x="4.5" y="10" width="15" height="11" rx="2.5" /><path d="M8 10V7a4 4 0 018 0v3M12 14.5v2" /></svg>, title: "Secure checkout", body: "Encrypted card payments, processed by Stripe" },
+  { icon: <svg {...line}><rect {...soft} x="3.5" y="5" width="17" height="16" rx="2.5" /><path d="M20.5 11V7.5A2.5 2.5 0 0018 5H6a2.5 2.5 0 00-2.5 2.5v11A2.5 2.5 0 006 21h5M3.5 9.5h17M8 3v3.5M16 3v3.5M14 17h4.5a2 2 0 010 4H17M16 15l-2 2 2 2" /></svg>, title: "14-day returns", body: "Changed your mind? Return it within 14 days of delivery" },
+  { icon: <svg {...line}><path {...soft} d="M3.5 7.5L12 12v9.5l-8.5-4.7z" /><path d="M12 2.5l8.5 5v9.3L12 21.5l-8.5-4.7V7.5zM3.5 7.5L12 12l8.5-4.5M12 12v9.5" /></svg>, title: "Discreet delivery", body: "One plain, unmarked box with tracking" },
 ];
 
 // The three trust points.

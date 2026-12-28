@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { Marcellus } from "next/font/google";
+import { Instrument_Sans, Marcellus } from "next/font/google";
 import "./globals.css";
 
 const marcellus = Marcellus({ weight: "400", subsets: ["latin"], variable: "--font-display" });
+const ui = Instrument_Sans({ subsets: ["latin", "latin-ext"], variable: "--font-ui" });
 
 export const metadata: Metadata = {
   title: "AI Companion Dolls | Life-Size, Realistic Love Dolls | Eveholm",
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={marcellus.variable}>
+    <html lang="en" className={`${marcellus.variable} ${ui.variable}`}>
       <body>{children}</body>
     </html>
   );

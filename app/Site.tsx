@@ -286,11 +286,14 @@ function Shop({ doc, editing }: { doc: Doc; editing?: boolean }) {
   );
 }
 
+// Two-tone icons: a soft fill under a thin line, all on the same 24px grid.
+const duo = { viewBox: "0 0 24 24", width: 24, height: 24, fill: "none", stroke: "currentColor", strokeWidth: 1.4, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
+const soft = { fill: "currentColor", fillOpacity: 0.16, stroke: "none" };
 const WhyIcon: Record<string, React.ReactNode> = {
-  wave: <svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M8 20v8M14 16v16M20 10v28M26 16v16M32 20v8M38 14v20" /></svg>,
-  face: <svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><circle cx="24" cy="24" r="15" /><path d="M18 21h.01M30 21h.01M18 29c3.5 3 8.5 3 12 0" /></svg>,
-  sliders: <svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M8 14h12M28 14h12M28 10v8M8 24h20M36 24h4M36 20v8M8 34h6M22 34h18M22 30v8" /></svg>,
-  bell: <svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M14 32V22a10 10 0 0120 0v10l3 4H11l3-4zM20 40a4 4 0 008 0" /></svg>,
+  face: <svg {...duo}><path {...soft} d="M3.5 21c.4-4 3-5.7 6.2-6.2v-2h4.6v2c3.2.5 5.8 2.2 6.2 6.2z" /><path d="M8 8.2C8 5.3 9.6 3 12 3s4 2.3 4 5.2-1.8 5.3-4 5.3-4-2.4-4-5.3zM9.7 12.8v2C6.5 15.3 3.9 17 3.5 21h17c-.4-4-3-5.7-6.2-6.2v-2" /></svg>,
+  wave: <svg {...duo}><path {...soft} d="M3 5.5A2.5 2.5 0 015.5 3h13A2.5 2.5 0 0121 5.5v9a2.5 2.5 0 01-2.5 2.5H12l-4.5 4v-4h-2A2.5 2.5 0 013 14.5z" /><path d="M3 5.5A2.5 2.5 0 015.5 3h13A2.5 2.5 0 0121 5.5v9a2.5 2.5 0 01-2.5 2.5H12l-4.5 4v-4h-2A2.5 2.5 0 013 14.5zM8.5 8.8v2.4M12 7v6M15.5 8.8v2.4" /></svg>,
+  sliders: <svg {...duo}><path {...soft} d="M12 10.5l8.3 5.6c1.3.9.7 2.9-.9 2.9H4.6c-1.6 0-2.2-2-.9-2.9z" /><path d="M9.7 6.3A2.3 2.3 0 1112 8.6v1.9l8.3 5.6c1.3.9.7 2.9-.9 2.9H4.6c-1.6 0-2.2-2-.9-2.9L12 10.5" /></svg>,
+  bell: <svg {...duo}><path {...soft} d="M3.5 7.5L12 12v9.5l-8.5-4.7z" /><path d="M12 2.5l8.5 5v9.3L12 21.5l-8.5-4.7V7.5zM3.5 7.5L12 12l8.5-4.5M12 12v9.5" /></svg>,
 };
 
 function FillText({ text, className, editing, edp }: { text: string; className?: string; editing?: boolean; edp?: Record<string, string> }) {
