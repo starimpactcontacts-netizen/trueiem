@@ -44,12 +44,12 @@ h1{font-family:var(--font-display),Georgia,serif;-webkit-text-stroke:.03em curre
 .by-div{display:inline-block;width:1px;height:30px;background:var(--ink);margin:0 16px}
 .by-b{font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:17px}
 .hero-t h1{-webkit-text-stroke:.045em currentColor;letter-spacing:0}
-.hero-t>.center>.pill{margin-top:26px;height:56px;min-width:168px;padding:0 26px;font-size:16px}
+.hero-t>.center>.pill{margin-top:26px;height:56px;min-width:168px;padding:0 26px;background:#dfe0e3;color:#fff;font-size:17px}
 
-.pill{display:inline-flex;align-items:center;justify-content:center;margin-top:28px;height:52px;min-width:200px;padding:0 30px;border-radius:var(--r);background:var(--ink);color:#fff;font-size:16px}
+.pill{display:inline-flex;align-items:center;justify-content:center;margin-top:28px;height:52px;min-width:200px;padding:0 30px;border-radius:999px;background:var(--ink);color:#fff;font-size:16px}
 .pill:disabled{opacity:.45}
 .wl{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:100%;max-width:440px}
-.wl input{flex:1 1 200px;margin-top:28px;height:52px;padding:0 20px;border:1px solid var(--line);border-radius:var(--r);background:#fff;color:var(--ink);font-size:16px}
+.wl input{flex:1 1 200px;margin-top:28px;height:52px;padding:0 20px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font-size:16px}
 .wl input:focus{outline:none;border-color:var(--ink)}
 .wl .pill{min-width:0}
 .wl-err{width:100%;font-size:14px;color:#c0392b}
@@ -83,11 +83,12 @@ h2{font-size:clamp(28px,7.4vw,42px);font-weight:500;line-height:1.1;letter-spaci
   .specs,.faq:not(.faq-p){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);column-gap:72px;align-items:start}
   .specs>*,.faq:not(.faq-p)>*{grid-column:1}
   .specs>dl,.faq:not(.faq-p)>.accs{grid-column:2;grid-row:1/span 6;margin-top:0}
+  .specs>.center,.specs>.more-body,.faq:not(.faq-p)>.center{grid-column:1/-1;grid-row:auto}
 }
 .spec dt{font-size:16px;font-weight:500;line-height:1.4;text-align:right;font-variant-numeric:tabular-nums}
 .spec dd{flex:none;font-size:16px;line-height:1.4;color:var(--mute)}
-.specs .center{justify-content:flex-start;margin-top:24px}
-.more{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 20px;border-radius:var(--r);background:#fff;font-size:17px}
+.specs .center{justify-content:center;margin-top:48px}
+.more{display:inline-flex;align-items:center;gap:14px;height:52px;padding:0 30px;border-radius:999px;background:#fff;font-size:17px}
 .more-body{margin-top:28px}
 
 .fine{padding:56px var(--px) 64px;max-width:var(--w);display:flex;flex-direction:column;gap:22px;font-size:14px;line-height:1.6;color:var(--mute);white-space:pre-line}
@@ -205,7 +206,7 @@ h2{font-size:clamp(28px,7.4vw,42px);font-weight:500;line-height:1.1;letter-spaci
 .hero-o h2{font-size:clamp(34px,10vw,56px);line-height:1.04;font-weight:500;letter-spacing:-.025em;max-width:10ch}
 .hero-o-b{margin-top:14px;font-size:17px;line-height:1.45;max-width:30ch;color:rgba(255,255,255,.92)}
 .hero-o .pill-go{position:relative;width:100%;max-width:520px;margin-top:20px;height:56px;background:#fff;color:var(--ink);font-size:17px;padding:0 60px}
-.pill-go .go{position:absolute;right:5px;top:5px;width:46px;height:46px;border-radius:5px;background:#ececee;display:flex;align-items:center;justify-content:center}
+.pill-go .go{position:absolute;right:5px;top:5px;width:46px;height:46px;border-radius:50%;background:#ececee;display:flex;align-items:center;justify-content:center}
 .hero-o-n{margin-top:12px;font-size:13px;line-height:1.4;color:rgba(255,255,255,.75)}
 .wl-hero{justify-content:flex-start;max-width:520px;flex-wrap:nowrap}
 .wl-hero input{flex:1 1 0;min-width:0;height:56px;margin-top:20px;border-color:transparent}
@@ -477,7 +478,7 @@ h2{font-size:clamp(28px,7.4vw,42px);font-weight:500;line-height:1.1;letter-spaci
 .mk-klarna svg,.mk-tether svg{height:14px}
 
 .faq{padding:56px var(--px) 40px;max-width:var(--w);margin:0 auto}
-.faq .center{justify-content:flex-start;margin-top:24px}
+.faq .center{justify-content:center;margin-top:36px}
 .faq a.more{background:none;border:1px solid var(--line);font-size:15px;height:48px}
 .faq .acc-h,.pdp-faq .acc-h{gap:20px}
 .faq .acc-h svg,.pdp-faq .acc-h svg{flex:none}
@@ -664,13 +665,13 @@ h2{font-size:clamp(28px,7.4vw,42px);font-weight:500;line-height:1.1;letter-spaci
 .cko-e{margin-top:8px;font-size:14px;line-height:1.45;color:#b3261e}
 .cko-err{margin-top:20px}
 .cko .ship{margin-bottom:0}
-.cko .ship button{min-height:60px;border-radius:var(--r)}
+.cko .ship button{min-height:60px;border-radius:10px}
 .cko-ex{margin-top:28px}
 .cko-ex.off{height:0;margin:0;overflow:hidden;visibility:hidden}
 .cko-ex p{display:flex;align-items:center;gap:14px;margin-top:22px;font-size:13px;color:#6b6b6b}
 .cko-ex p::before,.cko-ex p::after{content:"";flex:1;height:1px;background:var(--line)}
 .cko-wait{min-height:180px;border-radius:var(--r);background:var(--bg)}
-.cko-pay{margin-top:28px;height:56px;border-radius:var(--r);font-size:16px;font-weight:500}
+.cko-pay{margin-top:28px;height:56px;border-radius:10px;font-size:16px;font-weight:500}
 .cko-note{margin-top:14px;text-align:center;font-size:13px;line-height:1.5;color:#6b6b6b}
 .cko-agree{margin-top:28px}
 .cko-agree+.cko-pay{margin-top:14px}
@@ -720,7 +721,7 @@ h2{font-size:clamp(28px,7.4vw,42px);font-weight:500;line-height:1.1;letter-spaci
 @media(min-width:900px){.gd-m{gap:20px}.gd-m b{font-size:17px}}
 .gd-ck{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}
 .gd-ck p{flex:1 1 100%;font-size:15px;color:#555}
-.gd-ck button{height:40px;padding:0 20px;border:1px solid var(--line);border-radius:var(--r);background:#fff;color:var(--ink);font-size:15px;font-weight:500}
+.gd-ck button{height:40px;padding:0 20px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font-size:15px;font-weight:500}
 .gd-ck button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 .cko-kl{display:flex;gap:14px;align-items:flex-start;margin-top:28px}
 .cko-k{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:var(--r2);background:#ffa8cd;color:#0b051d}
