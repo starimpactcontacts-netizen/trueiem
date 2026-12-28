@@ -652,6 +652,15 @@ function ProductPage({ doc, slug, canBuy, onBag }: { doc: Doc; slug: string; can
               </dl>
             </Acc>
           )}
+          <Acc title="Safety and privacy">
+            <ul className="acc-l">
+              <li><b>Lifting.</b> She is heavy. Plan for two people to lift the parcel.</li>
+              <li><b>Cleaning.</b> Wash before first use and after every use, and dry her fully.</li>
+              <li><b>Lubricant.</b> Water-based only.</li>
+              <li><b>Privacy.</b> Plain box, neutral card statement, and we never sell your data.</li>
+            </ul>
+            <p><a href="/specs-safety">Read the full specs and safety page</a></p>
+          </Acc>
         </div>
         <div className="pdp-faq">
           <h2>Questions about {m.short}</h2>

@@ -101,6 +101,7 @@ export const DEFAULT_DOC: Doc = {
       { label: "Shop", href: "/shop" },
       { label: "FAQ", href: "/faq" },
       { label: "Delivery and returns", href: "/delivery-returns" },
+      { label: "Specs and safety", href: "/specs-safety" },
       { label: "Realbotix alternatives", href: "/realbotix-alternatives" },
       { label: "Research", href: "/research/ai-sex-robots-2027" },
       { label: "Our story on Medium", href: "https://medium.com/@Dailydigestofficial/ai-companions-are-real-now-eveholm-is-giving-them-a-body-1b952c02ad92" },

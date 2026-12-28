@@ -237,7 +237,7 @@ h2{font-size:clamp(30px,7.4vw,44px);font-weight:600;line-height:1.15;letter-spac
 .acc{border-bottom:1px solid var(--line)}
 .acc-h{display:flex;justify-content:space-between;align-items:center;width:100%;padding:18px 0;font-size:15px;text-align:left}
 .acc-b{padding:0 0 20px;font-size:14px;line-height:1.6;color:#4a4a4a}
-.acc-b p+p,.acc-b p+ul{margin-top:10px}
+.acc-b p+p,.acc-b p+ul,.acc-b ul+p{margin-top:10px}
 .acc-l{display:flex;flex-direction:column;gap:8px;list-style:none;padding:0}
 .acc-l b{font-weight:500;color:var(--ink)}
 .acc-b .pspecs{margin:0}

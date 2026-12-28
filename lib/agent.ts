@@ -167,6 +167,7 @@ The cookie and location prompts are optional and can be closed.
 
 - [Shop](${SITE}/shop): all models, heights and builds compared
 - [Delivery and returns](${SITE}/delivery-returns): times, countries, packaging and returns
+- [Specs, safety and privacy](${SITE}/specs-safety): sizes, weight, materials, safe use, and what stays private
 - [Privacy policy](${SITE}/privacy) and [terms of sale](${SITE}/terms)
 - [Realbotix alternatives](${SITE}/realbotix-alternatives): prices, features and availability side by side
 

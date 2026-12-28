@@ -26,7 +26,7 @@ export default async function PrivacyRoute() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(crumbsLd("Privacy policy", PATH)) }} />
       <RegionProvider start={start}>
         <Site doc={doc} article={
-          <Guide title="Privacy policy" dek="What you buy here is your business. This page says what we collect, why, and who sees it." by={<>Last updated <time dateTime="2026-12-25">25 December 2026</time>.</>}>
+          <Guide title="Privacy policy" dek="What you buy here is your business. This page says what we collect, why, and who sees it." by={<>Last updated <time dateTime="2026-12-28">28 December 2026</time>.</>}>
             <div className="art-b">
               <section className="art-key">
                 <h2>In short</h2>
@@ -43,7 +43,7 @@ export default async function PrivacyRoute() {
                 ["You order", "Name, email, phone, delivery address, what you bought, the amount and the order status", "To take payment, deliver, send updates and handle returns. Needed for our contract with you, and for tax and accounting law"],
                 ["You sign in", "Your email, sign-in times and a one-time code", "To show your orders. Needed to give you the account you asked for"],
                 ...(GOOGLE_CLIENT_ID ? [["You sign in with Google", "Your email address, confirmed by Google. We do not keep your Google name or photo. Google knows that you signed in to eveholm.com", "To open your account without a code. Only if you choose it"]] : []),
-                ["You use the chat", "The messages you send.", "To answer you. Our legitimate interest in helping customers"],
+                ["You use the chat", "The messages you send", "To answer you. Our legitimate interest in helping customers"],
                 ["You email us", "Your email address and message", "To answer you and keep a record of what was agreed"],
                 ["You visit", "Pages viewed, the site you came from, approximate location (country, region, city), and type of device and browser", "To count visits, show the right currency and improve the site. Our legitimate interest, or your consent for cookies"],
               ]} />
