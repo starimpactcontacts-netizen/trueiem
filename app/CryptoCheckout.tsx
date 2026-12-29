@@ -57,6 +57,8 @@ export default function CryptoCheckout({ slug, name, build, photo, delivery, cou
       if (sessionStorage.getItem("eve_adult") !== "1") { window.location.replace(`/shop/${slug}`); return; }
     } catch {}
     setOk(true);
+    track("pageview");
+    track("checkout_open", { model: slug, pay: "crypto" });
   }, [slug, build]);
 
   useEffect(() => {

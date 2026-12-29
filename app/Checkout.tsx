@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Logo from "./Logo";
 import { REGIONS } from "@/lib/regions";
+import { track } from "@/lib/track";
 
 // Checkout on Eveholm's own page. Stripe supplies only the secure input fields and takes the payment.
 // If those can't load for any reason, the shopper is sent to Stripe's hosted page instead, so a sale is never blocked.
@@ -98,6 +99,9 @@ export default function Checkout({ slug, name, build, photo, billing, delivery, 
     try { adult = sessionStorage.getItem("eve_adult") === "1"; } catch {}
     if (!adult) { window.location.replace(`/shop/${slug}`); return; }
 
+    const about = { model: slug, pay: plan ? "plan" : "card" };
+    track("pageview");
+    track("checkout_open", about);
     const q = new URLSearchParams({ model: slug, build, delivery, country, ...(plan ? { plan: "1" } : {}), ...(eu ? { eu: "1" } : {}) }).toString();
     const post = (page: boolean) => fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug, build, adult: true, plan, delivery, country, page }) }).then((r) => r.json());
     let over = false;
@@ -105,6 +109,7 @@ export default function Checkout({ slug, name, build, photo, billing, delivery, 
       if (over) return;
       over = true; write(null);
       const j = await post(false).catch(() => null);
+      track(j?.url ? "checkout_hosted" : "checkout_failed", about);
       if (j?.url) window.location.replace(j.url);
       else setErr(j?.error || "Checkout is unavailable right now. Try again shortly.");
     };
@@ -143,7 +148,7 @@ export default function Checkout({ slug, name, build, photo, billing, delivery, 
         const ad = sdk.createShippingAddressElement({ fields: { phone: "always" } });
         ad.mount(address.current!);
         const pay = sdk.createPaymentElement({ layout: { type: "accordion", radios: "always", spacedAccordionItems: false, defaultCollapsed: false }, paymentMethodOrder: ["card", "klarna"], wallets: { applePay: "never", googlePay: "never", link: "never" }, terms: { card: "never" } });
-        pay.on("ready", () => { over = true; clearTimeout(slow); setReady(true); });
+        pay.on("ready", () => { over = true; clearTimeout(slow); setReady(true); track("checkout_ready", about); });
         pay.on("loaderror", (e: { error?: { message?: string } }) => { console.error("checkout fields", e?.error?.message); clearTimeout(slow); hosted(); });
         pay.mount(payment.current!);
       };
@@ -172,6 +177,7 @@ export default function Checkout({ slug, name, build, photo, billing, delivery, 
         if (!mail) document.getElementById("cko-email")?.focus();
         setErr("Please check the fields marked above."); setBusy(false); return;
       }
+      track("pay_click", { model: slug, pay: plan ? "plan" : "card" });
       const r = await a.confirm({});
       if (r.type === "error") { setErr(r.error.message); setBusy(false); return; }
       done(r.session.id);
