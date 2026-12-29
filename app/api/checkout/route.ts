@@ -10,7 +10,7 @@ const BRIDGE = process.env.EVE_CHECKOUT_BRIDGE || "https://itflew.com/api/eve";
 
 export async function POST(req: Request) {
   const key = process.env.STRIPE_SECRET_KEY;
-  let body: { slug?: unknown; build?: unknown; adult?: unknown; country?: unknown; plan?: unknown; delivery?: unknown; page?: unknown; secret?: unknown; email?: unknown };
+  let body: { slug?: unknown; build?: unknown; adult?: unknown; country?: unknown; plan?: unknown; delivery?: unknown; page?: unknown; secret?: unknown; email?: unknown; code?: unknown };
   try { body = await req.json(); } catch { return NextResponse.json({ error: "Bad request." }, { status: 400 }); }
   if (body.adult !== true) return NextResponse.json({ error: "Please confirm you are 18 or older." }, { status: 400 });
   if (!key) {
@@ -18,7 +18,7 @@ export async function POST(req: Request) {
     try {
       // secret: read or change the payment that this checkout already opened.
       const change = typeof body.secret === "string" ? { secret: body.secret, delivery: body.delivery, email: body.email } : null;
-      const r = await fetch(BRIDGE, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(change ?? { slug: body.slug, build: body.build, adult: true, plan: body.plan === true, page: body.page === true, delivery: body.delivery === "air" ? "air" : "sea", country: typeof body.country === "string" && /^[A-Z]{2}$/.test(body.country) ? body.country : req.headers.get("x-vercel-ip-country") || "" }), cache: "no-store" });
+      const r = await fetch(BRIDGE, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(change ?? { slug: body.slug, build: body.build, adult: true, plan: body.plan === true, page: body.page === true, ...(body.code ? { code: String(body.code).slice(0, 80) } : {}), delivery: body.delivery === "air" ? "air" : "sea", country: typeof body.country === "string" && /^[A-Z]{2}$/.test(body.country) ? body.country : req.headers.get("x-vercel-ip-country") || "" }), cache: "no-store" });
       const j = await r.json().catch(() => null);
       if (r.ok && j?.secret && (j?.pk || change)) return NextResponse.json(j);
       if (r.ok && j?.url) return NextResponse.json({ url: j.url });

@@ -51,7 +51,7 @@ export default async function CheckoutPage({ searchParams }: P) {
       delivery={plan && !planAir(quote) ? "sea" : delivery}
       plan={plan} month={month} later={payLater(quote)} airOk={!plan || planAir(quote)} swap={swap} eu={eu}
       country={country} home={home}
-      failed={one("failed") === "1"}
+      failed={one("failed") === "1"} code={one("code").slice(0, 80)}
     />
   );
 }

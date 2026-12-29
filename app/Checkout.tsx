@@ -68,9 +68,9 @@ export function Resume() {
   return <main className="cko" />;
 }
 
-type Props = { home: string; slug: string; name: string; build: string; photo: string; billing: string; delivery: "sea" | "air"; plan: boolean; month: { sea: string; air: string } | null; later: boolean; airOk: boolean; swap: { where: string; sea: string; air: string } | null; eu: boolean; country: string; failed: boolean };
+type Props = { home: string; slug: string; name: string; build: string; photo: string; billing: string; delivery: "sea" | "air"; plan: boolean; month: { sea: string; air: string } | null; later: boolean; airOk: boolean; swap: { where: string; sea: string; air: string } | null; eu: boolean; country: string; failed: boolean; code?: string };
 
-export default function Checkout({ slug, name, build, photo, billing, delivery, plan, month, later, airOk, swap, eu, country, home, failed }: Props) {
+export default function Checkout({ slug, name, build, photo, billing, delivery, plan, month, later, airOk, swap, eu, country, home, failed, code }: Props) {
   const express = useRef<HTMLDivElement>(null), address = useRef<HTMLDivElement>(null), payment = useRef<HTMLDivElement>(null);
   const stripe = useRef<StripeObj | null>(null), elements = useRef<Elements | null>(null);
   const [ses, setSes] = useState<Order | null>(null);
@@ -105,8 +105,8 @@ export default function Checkout({ slug, name, build, photo, billing, delivery, 
     const about = { model: slug, pay: plan ? "plan" : "card" };
     track("pageview");
     track("checkout_open", about);
-    const q = new URLSearchParams({ model: slug, build, delivery, country, ...(plan ? { plan: "1" } : {}), ...(eu ? { eu: "1" } : {}) }).toString();
-    const post = (page: boolean) => api({ slug, build, plan, delivery, country, page });
+    const q = new URLSearchParams({ model: slug, build, delivery, country, ...(plan ? { plan: "1" } : {}), ...(eu ? { eu: "1" } : {}), ...(code ? { code } : {}) }).toString();
+    const post = (page: boolean) => api({ slug, build, plan, delivery, country, page, ...(code ? { code } : {}) });
     let over = false;
     const hosted = async () => {
       if (over) return;
