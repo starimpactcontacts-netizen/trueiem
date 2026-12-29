@@ -155,7 +155,7 @@ function Carousel({ doc, si, editing }: { doc: Doc; si: number; editing?: boolea
 }
 
 // A model outside Series 1 has its own section under the hero, and stays out of the collection and the shop grid.
-// The model's video on YouTube, playing silently at once. Next to it our own copy, for places where YouTube is blocked.
+// The model's video in YouTube's own player, like the brand film. Next to it our own copy, for places where YouTube is blocked.
 function ModelFilm({ name, yt, label, lazy }: { name: string; yt?: string; label: string; lazy?: boolean }) {
   const rail = useRef<HTMLDivElement>(null), tube = useRef<HTMLIFrameElement>(null), own = useRef<HTMLVideoElement>(null);
   const [back, setBack] = useState(false);
@@ -177,10 +177,10 @@ function ModelFilm({ name, yt, label, lazy }: { name: string; yt?: string; label
   return (
     <div className="mfilm">
       <div className="mfilm-r" ref={rail} onScroll={moved}>
-        {yt && <div className="mfilm-s"><iframe ref={tube} loading={lazy ? "lazy" : undefined} src={`https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&mute=1&loop=1&playlist=${yt}&playsinline=1&rel=0&enablejsapi=1`} title={`${label} video on YouTube`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /></div>}
+        {yt && <div className="mfilm-s"><iframe ref={tube} loading={lazy ? "lazy" : undefined} src={`https://www.youtube-nocookie.com/embed/${yt}?playsinline=1&rel=0&enablejsapi=1`} title={`${label} video on YouTube`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /></div>}
         <div className="mfilm-s"><video ref={own} src={`/${name}.mp4`} poster={`/${name}.jpg`} controls playsInline preload="none" aria-label={`${label} video`} /></div>
       </div>
-      {yt && <button type="button" className="mfilm-t" onClick={slide}>{back ? "Slide left to go back to YouTube" : "In case the YouTube video won’t work, slide right to view it here"}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" style={back ? { transform: "scaleX(-1)" } : undefined} aria-hidden><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>}
+      {yt && <button type="button" className="mfilm-t" onClick={slide}>{back ? "Back to the YouTube video" : "In case the YouTube video won’t work, tap here to slide right and view it"}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" style={back ? { transform: "scaleX(-1)" } : undefined} aria-hidden><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>}
     </div>
   );
 }
