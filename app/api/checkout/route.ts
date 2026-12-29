@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { loadDoc, modelsOf, priceCents } from "@/lib/content";
+import { loadDoc, modelsOf } from "@/lib/content";
+import { priced } from "@/lib/pricing";
 
 export const dynamic = "force-dynamic";
 
@@ -29,10 +30,10 @@ export async function POST(req: Request) {
 
   const doc = await loadDoc();
   const m = modelsOf(doc).find((x) => x.slug === body.slug);
-  const amount = priceCents(doc.shop.price);
+  const item = m && priced(doc, m.slug, typeof body.build === "string" ? body.build : "");
+  const amount = item?.total;
   if (!m || !amount) return NextResponse.json({ error: "This model is not available." }, { status: 400 });
-  const builds = doc.products?.[m.slug]?.builds?.map((b) => b.name) || [];
-  const build = typeof body.build === "string" && builds.includes(body.build) ? body.build : builds[0];
+  const build = item.build;
 
   const origin = new URL(req.url).origin;
   const air = body.delivery === "air";
@@ -43,7 +44,7 @@ export async function POST(req: Request) {
   f.set("line_items[0][price_data][currency]", "usd");
   f.set("line_items[0][price_data][unit_amount]", String(amount));
   f.set("line_items[0][price_data][product_data][name]", m.name);
-  f.set("line_items[0][price_data][product_data][description]", build ? `Series 1, ${build}` : "Series 1");
+  f.set("line_items[0][price_data][product_data][description]", [item.own ? "" : "Series 1", build].filter(Boolean).join(", ") || m.name);
   COUNTRIES.forEach((c, i) => f.set(`shipping_address_collection[allowed_countries][${i}]`, c));
   f.set("shipping_options[0][shipping_rate_data][type]", "fixed_amount");
   f.set("shipping_options[0][shipping_rate_data][display_name]", air ? "Air freight, 2-3 weeks" : "Sea freight, 3-4 weeks");

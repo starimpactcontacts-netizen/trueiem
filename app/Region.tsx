@@ -1,6 +1,7 @@
 "use client";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { REGIONS, money, type Quote } from "@/lib/regions";
+import { local, type Priced } from "@/lib/pricing";
 export { money };
 
 const EU = new Set(["IE", "DE", "FR", "NL", "BE", "LU", "AT", "FI", "ES", "PT", "IT", "SE", "DK", "PL", "CZ", "GR", "RO", "HU", "BG", "HR", "SK", "SI", "LT", "LV", "EE", "CY", "MT"]);
@@ -32,9 +33,9 @@ export function useRegion() {
 }
 
 const cache: Record<string, Promise<Quote>> = {};
-function getQuote(c?: string) {
-  const k = c || "?";
-  cache[k] ??= fetch(`/api/quote${c ? `?c=${c}` : ""}`).then((r) => r.json()).catch(() => ({ currency: "usd", amount: 0, klarna: false, pk: "", country: c || "" }));
+function getQuote(c?: string, item = "") {
+  const k = (c || "?") + item;
+  cache[k] ??= fetch(`/api/quote${c ? `?c=${c}${item}` : ""}`).then((r) => r.json()).catch(() => ({ currency: "usd", amount: 0, klarna: false, pk: "", country: c || "" }));
   return cache[k];
 }
 export function useQuote() {
@@ -43,6 +44,26 @@ export function useQuote() {
   const [q, setQ] = useState<Quote | null>(start.quote);
   useEffect(() => { let on = true; if (start.quote) cache[start.region] ??= Promise.resolve(start.quote); getQuote(r).then((x) => on && setQ(x)); return () => { on = false; }; }, [r, start]);
   return q;
+}
+// The quote for one model with its options. The shop's own quote covers every model at the shop price.
+export function useItemQuote(slug: string, p: Priced) {
+  const q = useQuote();
+  const [got, setGot] = useState<{ k: string; q: Quote } | null>(null);
+  const plain = !p.own && p.cents.length === 1;
+  const item = `&${new URLSearchParams({ model: slug, build: p.build })}`;
+  const k = q ? q.country + item : "";
+  const r = useRegion();
+  const need = !plain && !!q?.amount && q.currency !== "usd";
+  useEffect(() => {
+    if (!need) return;
+    let on = true;
+    getQuote(r, item).then((x) => on && x.amount && setGot({ k: x.country + item, q: x }));
+    return () => { on = false; };
+  }, [need, r, item]);
+  if (plain || !q) return q;
+  if (got && got.k === k && got.q.currency === q.currency) return got.q;
+  // Worked out here at once. The monthly plan follows from the server.
+  return { ...q, amount: p.cents.reduce((a, c) => a + local(q, c), 0), klarna: false, pk: "", month: 0, monthly: "", home: "" };
 }
 export function fmt(q: Quote | null, usd?: string) {
   if (!q || !q.amount || q.currency === "usd") return usd || "";
@@ -78,8 +99,9 @@ function KlarnaMsg({ q, size }: { q: Quote; size: number }) {
 }
 
 // Price tag: in Klarna regions the monthly price leads and the full local price follows.
-export function Price({ usd, className, size = 15, klarna }: { usd: string; className?: string; size?: number; klarna?: boolean | "tile" }) {
-  const q = useQuote();
+export function Price({ slug, item, className, size = 15, klarna }: { slug: string; item: Priced; className?: string; size?: number; klarna?: boolean | "tile" }) {
+  const q = useItemQuote(slug, item);
+  const usd = item.usd;
   const local = fmt(q, usd);
   // Cards: the monthly figure as plain text, full price under it. Klarna's terms show on the model page.
   const lead = q?.month ? `From ${money(q, q.month)}/mo` : q?.monthly;

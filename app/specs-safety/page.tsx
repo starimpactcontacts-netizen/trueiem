@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function SpecsSafetyRoute() {
   const [doc, start] = await Promise.all([loadDoc(), visitorQuote()]);
-  const models = catalog(doc);
+  const models = catalog(doc).filter((m) => m.series1);
   const spec = (label: string) => models.map((m) => m.specs.find((x) => x.label === label)?.value);
   const row = (label: string, values: (string | undefined)[]) => [label, ...values.map((v) => v || "")];
   const mail = <a href="mailto:hello@eveholm.com">hello@eveholm.com</a>;

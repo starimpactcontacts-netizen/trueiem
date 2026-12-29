@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import { Price } from "./Region";
+import type { Priced } from "@/lib/pricing";
 
 // Plain information pages: shop, delivery and returns, comparisons. Same layout as the research
 // article, in the site font (.gd).
-type Shot = { url: string; name: string; href: string };
+type Shot = { url: string; name: string; href: string; slug: string; kind: string; item: Priced };
 
 export default function Guide({ title, dek, by, children }: { title: string; dek: ReactNode; by?: ReactNode; children: ReactNode }) {
   return (
@@ -30,14 +31,14 @@ export function Table({ head, rows, caption }: { head: string[]; rows: ReactNode
   );
 }
 
-export function Models({ shots, price }: { shots: Shot[]; price: string }) {
+export function Models({ shots }: { shots: Shot[] }) {
   return (
     <section className="gd-m" aria-label="Models">
       {shots.map((s) => (
         <a key={s.href} href={s.href}>
-          <img src={s.url} alt={`${s.name}, life-size realistic AI companion doll`} />
+          <img src={s.url} alt={`${s.name}, ${s.kind}`} />
           <b>{s.name}</b>
-          <Price usd={price} size={14} />
+          <Price slug={s.slug} item={s.item} size={14} />
         </a>
       ))}
     </section>

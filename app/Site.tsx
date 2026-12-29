@@ -11,7 +11,8 @@ import Assist, { AssistBar } from "./Assist";
 import Cookies from "./Cookies";
 import Trust, { TrustStrip } from "./Trust";
 import Value from "./Value";
-import { Price, RegionPop, RegionLink, useQuote, useRegion, setRegion, fmt, money } from "./Region";
+import { AIR, kindOf, local, priced, usd } from "@/lib/pricing";
+import { Price, RegionPop, RegionLink, useItemQuote, useQuote, useRegion, setRegion, fmt, money } from "./Region";
 import { track as trackEvent } from "@/lib/track";
 import Logo from "./Logo";
 import BagPanel, { type BagTab } from "./Bag";
@@ -173,7 +174,7 @@ function Design({ doc, editing }: { doc: Doc; editing?: boolean }) {
       <div className="rail" ref={ref}>
         {d.cards.map((c, i) => (
           <div className="card white" key={i} {...ed(editing, `design.cards.${i}.media`, "media", "design.cards", i)}>
-            <MediaView alt={`${c.name}, life-size realistic AI companion doll`} m={c.media} editing={editing} className="card-m" />
+            <MediaView alt={`${c.name}, ${kindOf(doc, modelsOf(doc).find((x) => x.name === c.name)?.slug || "")}`} m={c.media} editing={editing} className="card-m" />
           </div>
         ))}
       </div>
@@ -242,14 +243,16 @@ function Shop({ doc, editing }: { doc: Doc; editing?: boolean }) {
         {models.map((x, i) => {
           const inner = (
             <>
-              <div className="tile-m">{x.photos[0]?.kind === "image" ? <img src={x.photos[0].url} alt={`${x.name}, realistic AI companion doll`} /> : x.photos[0]?.kind === "video" ? <video src={x.photos[0].url} muted playsInline /> : null}</div>
+              <div className="tile-m">{x.photos[0]?.kind === "image" ? <img src={x.photos[0].url} alt={`${x.name}, ${kindOf(doc, x.slug)}`} /> : x.photos[0]?.kind === "video" ? <video src={x.photos[0].url} muted playsInline /> : null}</div>
               <p className="tile-n">{x.name}</p>
-              {editing || !s.price ? <p className="tile-p" {...ed(editing, s.price ? "shop.price" : "shop.status", "text")}>{s.price || s.status}</p> : <Price usd={s.price} className="tile-p" size={13} klarna="tile" />}
+              {editing || !s.price ? <p className="tile-p" {...ed(editing, s.price ? "shop.price" : "shop.status", "text")}>{s.price || s.status}</p> : <Price slug={x.slug} item={priced(doc, x.slug)} className="tile-p" size={13} klarna="tile" />}
             </>
           );
           return editing
             ? <button key={x.name} className={`tile${x === m ? " on" : ""}`} onClick={() => setSel(i)} aria-pressed={x === m}>{inner}</button>
-            : <a key={x.name} className="tile" href={`/shop/${x.slug}`}>{inner}</a>;
+            : doc.products?.[x.slug]?.featured
+              ? <a key={x.name} className="tile tile-f" href={`/shop/${x.slug}`}>{inner}<p className="tile-d">{doc.products[x.slug].featured}</p></a>
+              : <a key={x.name} className="tile" href={`/shop/${x.slug}`}>{inner}</a>;
         })}
       </div>
       {editing && (
@@ -449,9 +452,8 @@ function FaqPage({ doc }: { doc: Doc }) {
   );
 }
 
-function Buy({ slug, build, label, delivery, crypto, onAdd }: { slug: string; build?: string; label: string; delivery: "sea" | "air"; crypto?: { address: string; network?: string; coin?: string }; onAdd?: () => void }) {
+function Buy({ slug, quote, build, label, delivery, crypto, onAdd }: { slug: string; quote: Quote | null; build?: string; label: string; delivery: "sea" | "air"; crypto?: { address: string; network?: string; coin?: string }; onAdd?: () => void }) {
   const region = useRegion();
-  const quote = useQuote();
   const [busy, setBusy] = useState<"" | "plan" | "buy" | "crypto">("");
   // Coming back from Stripe or Klarna with the browser's back button: make the buttons usable again.
   useEffect(() => {
@@ -493,6 +495,10 @@ function Buy({ slug, build, label, delivery, crypto, onAdd }: { slug: string; bu
   );
 }
 
+function ItemBuy({ doc, ...b }: { doc: Doc; build: string } & Omit<Parameters<typeof Buy>[0], "quote" | "build">) {
+  return <Buy {...b} quote={useItemQuote(b.slug, priced(doc, b.slug, b.build))} />;
+}
+
 function Privacy({ billing, coin }: { billing: string; coin?: string }) {
   const items = [
     { t: "Discreet billing", b: `Your card statement shows only ${billing}. Nothing about the product.` },
@@ -532,16 +538,20 @@ function ProductPage({ doc, slug, canBuy, onBag }: { doc: Doc; slug: string; can
   const rail = useRef<HTMLDivElement>(null);
   const active = useActive(rail);
   const [build, setBuild] = useState(0);
+  const [picks, setPicks] = useState<number[]>([]);
   const cta = useRef<HTMLDivElement>(null);
-  const quote = useQuote();
+  const text = [p?.builds?.[build]?.name, ...(p?.options || []).map((o, i) => o.choices[picks[i] || 0]?.add)].filter(Boolean).join(", ");
+  const item = priced(doc, m.slug, text);
+  const quote = useItemQuote(m.slug, item);
+  const plus = (n: number) => `+${quote?.amount && quote.currency !== "usd" ? money(quote, local(quote, n * 100)) : usd(n * 100)}`;
   const [ship, setShip] = useState<"sea" | "air">("sea");
   const airPrice = quote?.air ? money(quote, quote.air) : "$450";
-  const total = ship === "air" && quote?.amount ? money(quote, quote.amount + (quote.air || 0)) : fmt(quote, s.price);
+  const total = ship === "air" ? (quote?.amount && quote.currency !== "usd" ? money(quote, quote.amount + (quote.air || 0)) : usd(item.total + AIR)) : fmt(quote, item.usd);
   // Links can preselect options: /shop/ruby?build=Hybrid&delivery=air
   useEffect(() => {
     const q = new URLSearchParams(location.search);
-    const b = (p?.builds || []).findIndex((x) => x.name.toLowerCase() === (q.get("build") || "").trim().toLowerCase());
-    if (b >= 0) setBuild(b);
+    const from = priced(doc, m.slug, q.get("build") || "");
+    setBuild(from.base); setPicks(from.picks);
     if (q.get("delivery") === "air") setShip("air");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -554,7 +564,7 @@ function ProductPage({ doc, slug, canBuy, onBag }: { doc: Doc; slug: string; can
     return () => io.disconnect();
   }, []);
   const liked = useBag().wish.includes(m.slug);
-  const add = () => { addToBag({ slug: m.slug, build: p?.builds?.[build]?.name || "", delivery: ship }); trackEvent("bag_add", { model: m.slug, build: p?.builds?.[build]?.name }); onBag(); };
+  const add = () => { addToBag({ slug: m.slug, build: text, delivery: ship }); trackEvent("bag_add", { model: m.slug, build: text }); onBag(); };
   const others = models.filter((x) => x !== m);
   const delivery = p?.specs.find((x) => /deliver/i.test(x.label))?.value;
   const photos = m.photos.filter((x): x is NonNullable<Media> => !!x && (x.kind === "image" || x.kind === "video"));
@@ -562,7 +572,7 @@ function ProductPage({ doc, slug, canBuy, onBag }: { doc: Doc; slug: string; can
     <section className="pdp">
       <div className="pdp-g" ref={rail}>
         {photos.map((ph, i) => (
-          <div key={i} className="pdp-s">{ph.kind === "image" ? <img src={ph.url} alt={`${m.name}, life-size companion doll, photo ${i + 1}`} /> : <video src={ph.url} muted playsInline autoPlay loop />}</div>
+          <div key={i} className="pdp-s">{ph.kind === "image" ? <img src={ph.url} alt={`${m.name}, ${p?.kind || "life-size companion doll"}, photo ${i + 1}`} /> : <video src={ph.url} muted playsInline autoPlay loop />}</div>
         ))}
       </div>
       {photos.length > 1 && (
@@ -574,22 +584,37 @@ function ProductPage({ doc, slug, canBuy, onBag }: { doc: Doc; slug: string; can
         <div className="pdp-top">
           <div>
             <h1 className="pdp-n">{m.name}</h1>
-            {s.price ? <Price usd={s.price} className="pdp-p" size={16} klarna /> : <p className="pdp-p">{s.status}</p>}
+            {s.price ? <Price slug={m.slug} item={item} className="pdp-p" size={16} klarna /> : <p className="pdp-p">{s.status}</p>}
           </div>
           <div className="pdp-r">
             {p?.builds?.length ? <p className="pdp-b">{p.builds[build]?.name}</p> : null}
             <button type="button" className={`pdp-w${liked ? " on" : ""}`} aria-pressed={liked} aria-label={liked ? "Remove from wishlist" : "Add to wishlist"} onClick={() => toggleWish(m.slug)}><svg width="22" height="22" viewBox="0 0 24 24" fill={liked ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"><path d="M12 20.2S3.6 15.4 3.6 9.3A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.4 2.6c0 6.1-8.4 10.9-8.4 10.9z" /></svg></button>
           </div>
         </div>
-        {p?.builds?.length ? (
+        {(p?.builds?.length || 0) > 1 && p ? (
           <div className="pdp-opts" role="radiogroup" aria-label={p.buildsTitle}>
             {p.builds.map((b, i) => (
               <button key={i} role="radio" aria-checked={i === build} className={i === build ? "on" : ""} onClick={() => setBuild(i)}>{b.name}</button>
             ))}
           </div>
         ) : null}
-        <p className="pdp-run">Series 1 is limited to the first 250 customers.<br />Height can be customized from 160 to 170 cm. <a href={`mailto:hello@eveholm.com?subject=${encodeURIComponent(`Custom height for ${m.short}`)}`}>Email us before you order</a>.</p>
-        {s.upgrade && (
+        {p?.options?.map((o, i) => {
+          const on = o.choices[picks[i] || 0], cost = Math.max(...o.choices.map((c) => c.usd || 0));
+          return (
+            <div key={o.title} className="opt">
+              <p className="opt-h" id={`opt-${i}`}><span>{o.title}</span><span>{on?.add ? plus(on.usd || 0) : plus(cost)}</span></p>
+              <div className="pdp-opts" role="radiogroup" aria-labelledby={`opt-${i}`}>
+                {o.choices.map((c, j) => (
+                  <button key={c.label} type="button" role="radio" aria-checked={c === on} className={c === on ? "on" : ""} onClick={() => setPicks(p.options!.map((_, n) => (n === i ? j : picks[n] || 0)))}>
+                    {c.iris && <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden><circle cx="8" cy="8" r="7.5" fill={c.iris} /><ellipse cx="8" cy="8" rx={c.slit ? 1.3 : 3} ry={c.slit ? 5.6 : 3} fill="#111" /></svg>}{c.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+        {!item.own && <p className="pdp-run">Series 1 is limited to the first 250 customers.<br />Height can be customized from 160 to 170 cm. <a href={`mailto:hello@eveholm.com?subject=${encodeURIComponent(`Custom height for ${m.short}`)}`}>Email us before you order</a>.</p>}
+        {!item.own && s.upgrade && (
           <div className="addon">
             <span className="addon-l">
               <span>{s.upgrade.name}</span> <span className="addon-pr">{s.upgrade.price}</span>
@@ -599,7 +624,7 @@ function ProductPage({ doc, slug, canBuy, onBag }: { doc: Doc; slug: string; can
             <span className="sw" role="switch" aria-checked="false" aria-disabled="true" aria-label={`${s.upgrade.name}, ${s.upgrade.status}`} />
           </div>
         )}
-        {s.addon && (
+        {!item.own && s.addon && (
           <div className="addon" aria-disabled="true">
             <span className="addon-l">
               <span>{s.addon.name}</span> <span className="addon-pr">{s.addon.price}</span>
@@ -615,7 +640,7 @@ function ProductPage({ doc, slug, canBuy, onBag }: { doc: Doc; slug: string; can
                   <button type="button" role="radio" aria-checked={ship === "sea"} className={ship === "sea" ? "on" : ""} onClick={() => setShip("sea")}><span>By sea<small>3–4 weeks</small></span><span>Free</span></button>
                   <button type="button" role="radio" aria-checked={ship === "air"} className={ship === "air" ? "on" : ""} onClick={() => setShip("air")}><span>Air freight<small>2–3 weeks</small></span><span>+{airPrice}</span></button>
                 </div>
-                <Buy slug={m.slug} build={p?.builds?.[build]?.name} label={`Buy now${s.price ? ` · ${total}` : ""}`} delivery={ship} crypto={s.crypto} onAdd={add} />
+                <Buy slug={m.slug} quote={quote} build={text} label={`Buy now${s.price ? ` · ${total}` : ""}`} delivery={ship} crypto={s.crypto} onAdd={add} />
                 <Trust crypto={!!s.crypto?.address} />
               </>
             : <>
@@ -624,7 +649,7 @@ function ProductPage({ doc, slug, canBuy, onBag }: { doc: Doc; slug: string; can
               </>}
         </div>
         <Privacy billing={s.billingName || "EVEHOLM"} coin={s.crypto?.address ? s.crypto.coin || "USDT" : undefined} />
-        <Skin compact ruby={m.slug === "ruby" ? null : undefined} />
+        {!item.own && <Skin compact ruby={m.slug === "ruby" ? null : undefined} />}
         <Made compact name={m.short} />
         <div className="accs">
           <Acc title="Shipping and delivery">
@@ -665,7 +690,7 @@ function ProductPage({ doc, slug, canBuy, onBag }: { doc: Doc; slug: string; can
         </div>
         <div className="pdp-faq">
           <h2>Questions about {m.short}</h2>
-          <FaqList items={faqs(doc).flatMap((g) => g.items).filter((x) => x.product)} />
+          <FaqList items={faqs(doc).flatMap((g) => g.items).filter((x) => x.product && !(item.own && x.series))} />
           <a href="/faq">See all questions</a>
         </div>
         <div className="pdp-about">
@@ -678,9 +703,9 @@ function ProductPage({ doc, slug, canBuy, onBag }: { doc: Doc; slug: string; can
             <div className="grid">
               {others.map((x) => (
                 <a key={x.slug} className="tile" href={`/shop/${x.slug}`}>
-                  <div className="tile-m">{x.photos[0]?.kind === "image" ? <img src={x.photos[0].url} alt={`${x.name}, realistic AI companion doll`} /> : null}</div>
+                  <div className="tile-m">{x.photos[0]?.kind === "image" ? <img src={x.photos[0].url} alt={`${x.name}, ${kindOf(doc, x.slug)}`} /> : null}</div>
                   <p className="tile-n">{x.name}</p>
-                  {s.price ? <Price usd={s.price} className="tile-p" size={13} klarna="tile" /> : <p className="tile-p">{s.status}</p>}
+                  {s.price ? <Price slug={x.slug} item={priced(doc, x.slug)} className="tile-p" size={13} klarna="tile" /> : <p className="tile-p">{s.status}</p>}
                 </a>
               ))}
             </div>
@@ -855,7 +880,7 @@ export default function Site({ doc: source, editing, onEdit, product, canBuy, fa
       <Menu open={menu} onClose={closeMenu} doc={doc} home={!sub && !thanks} onTrack={() => { setMenu(false); setTrack(true); }} onChat={() => { setMenu(false); setChat(true); }} />
 
       <BagPanel tab={bagTab} onTab={setBagTab} onClose={closeBag} onMenu={() => { setBagTab(null); setMenu(true); }} doc={doc} icons={Icon}
-        buy={(x, total) => <Buy slug={x.slug} build={x.build} delivery={x.delivery} label={`Check out · ${total}`} crypto={doc.shop.crypto} />} />
+        buy={(x, total) => <ItemBuy doc={doc} slug={x.slug} build={x.build} delivery={x.delivery} label={`Check out · ${total}`} crypto={doc.shop.crypto} />} />
 
       <main>
         {thanks ? <Thanks doc={doc} t={thanks} /> : product ? <ProductPage doc={doc} slug={product} canBuy={canBuy} onBag={() => setBagTab("bag")} /> : faq ? <FaqPage doc={source} /> : article ? article : <>

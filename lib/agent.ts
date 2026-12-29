@@ -1,4 +1,5 @@
-import { modelsOf, priceCents, type Doc } from "./content";
+import { modelsOf, type Doc } from "./content";
+import { kindOf, priced } from "./pricing";
 import { COUNTRY_NAMES } from "./countries";
 import { faqs } from "./faq";
 
@@ -7,10 +8,9 @@ export const SITE = "https://eveholm.com";
 const AIR_USD = 450;
 
 export function catalog(doc: Doc) {
-  const s = doc.shop;
-  const cents = priceCents(s.price);
   return modelsOf(doc).map((m) => {
     const p = doc.products?.[m.slug];
+    const { own, total: cents } = priced(doc, m.slug);
     return {
       slug: m.slug,
       name: m.name,
@@ -18,7 +18,9 @@ export function catalog(doc: Doc) {
       summary: p?.summary || "",
       price_usd: cents ? cents / 100 : null,
       available: !!cents,
+      series1: !own,
       builds: (p?.builds || []).map((b) => ({ name: b.name, description: b.body })),
+      options: (p?.options || []).map((o) => ({ name: o.title, choices: o.choices.map((c) => ({ label: c.label, build_text: c.add || "", extra_usd: c.usd || 0 })) })),
       specs: (p?.specs || []).map((x) => ({ label: x.label, value: x.value })),
       images: m.photos.filter((x) => x?.kind === "image").map((x) => new URL(x!.url, SITE).href),
     };
@@ -87,11 +89,11 @@ export const crumbsLd = (name: string, path: string) => ({
   ],
 });
 
-export const shots = (doc: Doc) => catalog(doc).filter((m) => m.images[0]).map((m) => ({ url: m.images[0].replace(SITE, ""), name: m.name, href: `/shop/${m.slug}` }));
+export const shots = (doc: Doc) => catalog(doc).filter((m) => m.images[0]).map((m) => ({ url: m.images[0].replace(SITE, ""), name: m.name, href: `/shop/${m.slug}`, slug: m.slug, kind: kindOf(doc, m.slug), item: priced(doc, m.slug) }));
 
 // Title, text and photo shown when a page is shared or previewed.
 export function share(doc: Doc, path: string, title: string, description: string, image?: string) {
-  const images = image ? [image] : catalog(doc).flatMap((m) => m.images.slice(0, 1)).slice(0, 1);
+  const images = image ? [image] : catalog(doc).filter((m) => m.series1).flatMap((m) => m.images.slice(0, 1)).slice(0, 1);
   return {
     openGraph: { type: "website" as const, siteName: "Eveholm", url: path, title, description, images },
     twitter: { card: "summary_large_image" as const, title, description, images },
@@ -104,6 +106,7 @@ export const ldJson = (x: unknown) => JSON.stringify(x).replace(/</g, "\\u003c")
 export function llmsTxt(doc: Doc) {
   const s = doc.shop;
   const items = catalog(doc);
+  const eg = items.find((m) => m.series1);
   const [sea, air] = delivery(doc);
   const usd = (n: number) => (n ? `$${n.toLocaleString("en-US")}` : "free");
   return `# Eveholm
@@ -112,7 +115,7 @@ export function llmsTxt(doc: Doc) {
 
 ## Who Eveholm suits
 
-- A good fit: an adult who wants a life-size, realistic companion doll at one published price (${usd(items.find((m) => m.price_usd)?.price_usd || 0)}), a choice of silicone, hybrid or TPE, and a plain box with a neutral card statement
+- A good fit: an adult who wants a life-size, realistic companion doll at one published price (${usd(items.find((m) => m.series1 && m.price_usd)?.price_usd || 0)}), a choice of silicone, hybrid or TPE, and a plain box with a neutral card statement
 - Price in context (published or announced, December 2026): Eveholm $1,900 and available now. Lovense Emily $4,000 to $8,000, planned for 2027. Realbotix full body $59,950 plus a monthly plan, shipping in 2027. Those are robots that talk and move. Eveholm Series 1 dolls are posed by hand, and need an optional AI add-on to talk or move. Sources: ${SITE}/research/ai-sex-robots-2027
 - Coming soon: a more advanced Eveholm series. Details and prices are not announced yet
 - Not a fit: someone who wants a robot that walks, or anyone under 18
@@ -123,12 +126,12 @@ ${items.map((m) => `### [${m.name}](${m.url})
 ${m.summary}
 - Price: ${m.price_usd ? `${usd(m.price_usd)} USD, any build` : "not on sale"}
 - Builds: ${m.builds.map((b) => b.name).join(", ")}
-${m.specs.map((x) => `- ${x.label}: ${x.value}`).join("\n")}`).join("\n\n")}
-${s.addon ? `\nAdd-on: AI voice module, ${s.addon.price.replace("+", "")}, ${s.addon.status.toLowerCase()}. The dolls do not talk without a voice or AI upgrade.\n` : ""}${s.upgrade ? `\nAI upgrade: ${s.upgrade.name.replace(/^add /i, "")}, ${s.upgrade.price.replace("+", "")}, ${s.upgrade.status.toLowerCase()}. Fits every model. ${s.upgrade.body}\n` : ""}
+${m.options.map((o) => `- ${o.name}: ${o.choices.map((c) => (c.build_text ? `${c.label} (+${usd(c.extra_usd)}, add ", ${c.build_text}" to the build)` : c.label)).join(", ")}\n`).join("")}${m.specs.map((x) => `- ${x.label}: ${x.value}`).join("\n")}`).join("\n\n")}
+${s.addon ? `\nAdd-on: AI voice module, ${s.addon.price.replace("+", "")}, ${s.addon.status.toLowerCase()}. The dolls do not talk without a voice or AI upgrade.\n` : ""}${s.upgrade ? `\nAI upgrade: ${s.upgrade.name.replace(/^add /i, "")}, ${s.upgrade.price.replace("+", "")}, ${s.upgrade.status.toLowerCase()}. Fits every Series 1 model. ${s.upgrade.body}\n` : ""}
 ## How to buy in a browser
 
-1. Open the product page, for example ${items[0]?.url}
-2. Pick a build and a delivery option. You can preselect both in the link: ${items[0]?.url}?build=Hybrid&delivery=air
+1. Open the product page, for example ${eg?.url}
+2. Pick a build and a delivery option. You can preselect both in the link: ${eg?.url}?build=Hybrid&delivery=air
 3. Buying confirms that the buyer is 18 or older. Only go on once the person you are buying for has confirmed it.
 4. Press "Buy now". This opens the checkout page for the address and payment, processed by Stripe.${s.crypto?.address ? ` "Pay with crypto" takes ${s.crypto.coin || "USDT"} on ${s.crypto.network || "Solana"} instead.` : ""}
 

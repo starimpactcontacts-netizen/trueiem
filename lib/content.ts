@@ -2,7 +2,10 @@ export type Media = { url: string; kind: "image" | "video"; poster?: string } | 
 export type Link = { label: string; href: string };
 export type Card = { media: Media; caption: string };
 export type Section = { kicker: string; title: string; cards: Card[] };
-export type Product = { summary: string; buildsTitle: string; builds: { name: string; body: string }[]; specsTitle: string; specs: { label: string; value: string }[] };
+export type Product = { summary: string; buildsTitle: string; builds: { name: string; body: string }[]; specsTitle: string; specs: { label: string; value: string }[];
+  // Only for a model that isn't Series 1: its own price in USD, paid options, what it is, and a big spot at the top of the shop.
+  usd?: number; options?: Option[]; kind?: string; featured?: string };
+export type Option = { title: string; choices: { label: string; add?: string; usd?: number; iris?: string; slit?: boolean }[] };
 export type Doc = {
   announce: string;
   brand: string;

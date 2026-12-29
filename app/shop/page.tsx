@@ -22,7 +22,7 @@ export default async function ShopRoute() {
   const items = catalog(doc);
   const price = doc.shop.price || "";
   const height = (m: (typeof items)[number]) => m.specs.find((x) => /^height$/i.test(x.label))?.value || "";
-  const builds = items[0]?.builds || [];
+  const builds = items.find((m) => m.series1)?.builds || [];
   const ld = [
     {
       "@context": "https://schema.org", "@type": "CollectionPage", "@id": `${SITE}${PATH}#page`, url: SITE + PATH, name: "Shop AI companion dolls",
@@ -36,11 +36,11 @@ export default async function ShopRoute() {
       <RegionProvider start={start}>
         <Site doc={doc} article={
           <Guide title="Shop AI companion dolls" dek={<>Life-size, realistic companions in silicone, hybrid or TPE. Every Series 1 model is <Local usd={price} />, whichever build you choose. Limited to the first 250 customers.</>}>
-            <Models shots={shots(doc)} price={price} />
+            <Models shots={shots(doc)} />
             <div className="art-b">
               <h2>Compare the models</h2>
               <Table head={["Model", "Height", "Builds"]} rows={items.map((m) => [<a key="a" href={`/shop/${m.slug}`}>{m.name}</a>, height(m), m.builds.map((b) => b.name).join(", ")])} />
-              <p>Height can be customized from 160 to 170 cm. Email <a href="mailto:hello@eveholm.com">hello@eveholm.com</a> before you order.</p>
+              <p>Series 1 height can be customized from 160 to 170 cm. Email <a href="mailto:hello@eveholm.com">hello@eveholm.com</a> before you order.</p>
               <h2>Which build is right for you?</h2>
               <Table head={["Build", "What you get"]} rows={builds.map((b) => [b.name, b.description])} />
               <h2>New AI models</h2>

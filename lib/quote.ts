@@ -4,12 +4,12 @@ import { REGIONS, type Quote } from "./regions";
 const BRIDGE = process.env.EVE_CHECKOUT_BRIDGE || "https://itflew.com/api/eve";
 
 // Local price for a region, plus whether Klarna is offered there. Null if it can't be loaded.
-export async function fetchQuote(country: string, detected: string, timeout = 10000): Promise<Quote | null> {
+export async function fetchQuote(country: string, detected: string, timeout = 10000, item?: { slug: string; build: string }): Promise<Quote | null> {
   try {
-    const r = await fetch(`${BRIDGE}?quote=6&country=${encodeURIComponent(country)}${country === "EU" ? `&from=${encodeURIComponent(detected)}` : ""}`, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(timeout) });
+    const r = await fetch(`${BRIDGE}?quote=7&country=${encodeURIComponent(country)}${country === "EU" ? `&from=${encodeURIComponent(detected)}` : ""}${item ? `&${new URLSearchParams({ model: item.slug, build: item.build })}` : ""}`, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(timeout) });
     if (!r.ok) return null;
     const j = await r.json();
-    return { currency: j.currency || "usd", amount: j.amount || 0, air: Number(j.air) || 0, klarna: !!j.klarna, pk: j.pk || "", monthly: typeof j.monthly === "string" ? j.monthly : "", month: Number(j.month) || 0, home: typeof j.home === "string" ? j.home : "", country: j.country || country, detected };
+    return { currency: j.currency || "usd", amount: j.amount || 0, air: Number(j.air) || 0, rate: Number(j.rate) || 0, klarna: !!j.klarna, pk: j.pk || "", monthly: typeof j.monthly === "string" ? j.monthly : "", month: Number(j.month) || 0, home: typeof j.home === "string" ? j.home : "", country: j.country || country, detected };
   } catch {
     return null;
   }

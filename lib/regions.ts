@@ -11,7 +11,7 @@ export const REGIONS: Record<string, { name: string; locale: string }> = {
   LV: { name: "Latvia", locale: "lv-LV" }, EE: { name: "Estonia", locale: "et-EE" }, CY: { name: "Cyprus", locale: "el-CY" }, MT: { name: "Malta", locale: "en-MT" },
 };
 
-export type Quote = { currency: string; amount: number; klarna: boolean; pk: string; country: string; detected?: string; monthly?: string; air?: number; month?: number; home?: string };
+export type Quote = { currency: string; amount: number; klarna: boolean; pk: string; country: string; detected?: string; monthly?: string; air?: number; month?: number; home?: string; rate?: number };
 
 // Where Klarna's instalments stop below the price with air freight (minor units, from Stripe's Klarna docs).
 const PLAN_MAX: Record<string, number> = { IE: 210000, PT: 210000 };
@@ -20,7 +20,7 @@ export const planAir = (q: Quote | null) => !q || q.amount + (q.air || 0) <= (PL
 export const payLater = (q: Quote | null) => !!q?.klarna && !q.month && /30 days/i.test(q.monthly || "");
 
 // Smallest price step per currency (minor units), rounded down, same as checkout.
-const STEP: Record<string, number> = { eur: 1000, gbp: 1000, chf: 1000, pln: 1000, ron: 10000, nok: 10000, sek: 10000, dkk: 10000, czk: 10000 };
+export const STEP: Record<string, number> = { eur: 1000, gbp: 1000, chf: 1000, pln: 1000, ron: 10000, nok: 10000, sek: 10000, dkk: 10000, czk: 10000 };
 
 export function money(q: Quote, minor: number) {
   return new Intl.NumberFormat(REGIONS[q.country]?.locale || "en", { style: "currency", currency: q.currency.toUpperCase(), maximumFractionDigits: 0 }).format(Math.ceil(minor / 100));
