@@ -471,6 +471,8 @@ function Buy({ slug, build, label, delivery, crypto, onAdd }: { slug: string; bu
     setBusy(kind); setErr("");
     trackEvent(kind === "crypto" ? "crypto_start" : plan ? "plan_click" : "buy_click", { model: slug, build });
     try { sessionStorage.setItem("eve_adult", "1"); } catch {}
+    // Keep it in the bag until it is paid for, so leaving checkout never loses it.
+    addToBag({ slug, build: build || "", delivery: delivery === "air" ? "air" : "sea" });
     buying({ slug, build: build || "" });
     window.location.href = `/checkout?${new URLSearchParams({ model: slug, build: build || "", delivery, country, ...(plan ? { plan: "1", ...(region === "EU" && country !== region ? { eu: "1" } : {}) } : kind === "crypto" ? { pay: "crypto" } : {}) })}`;
   }
