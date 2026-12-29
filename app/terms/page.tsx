@@ -34,7 +34,7 @@ export default async function TermsRoute() {
               <p>You place an order when you pay, and our agreement starts when the payment is confirmed. If we cannot supply what you ordered, or a price was clearly wrong, we tell you and refund what you paid. If an AI assistant shops for you, you must approve the order and confirm your age yourself.</p>
               <h2>Prices and payment</h2>
               <ul>
-                <li>The total is shown before you pay. Import duties and local taxes are not included unless we say so, and you pay them if they apply.</li>
+                <li>The total is shown before you pay. We cover import duties for some orders, but not all. Unless we have confirmed in writing that yours is covered, import duties and local taxes are not included and you pay them if they apply.</li>
                 <li>Card payments are processed by Stripe and appear on your statement as {s.billingName || "IT FLEW!"}.</li>
                 <li>Klarna payment plans are an agreement between you and Klarna, under Klarna’s own terms. Klarna decides who is approved.</li>
                 {s.crypto?.address && <li>{s.crypto.coin || "USDT"} payments must be sent on {s.crypto.network || "Solana"}, for the amount and to the address shown. A transfer sent to another address or network usually cannot be recovered.</li>}

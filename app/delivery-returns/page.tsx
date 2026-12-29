@@ -39,7 +39,8 @@ export default async function DeliveryRoute() {
               <h2>Where we deliver</h2>
               <p>{WORLDWIDE}</p>
               <h2>Import duties and tax</h2>
-              <p>Import duties and local taxes are not included in the price. They depend on your country, and your customs office can tell you what applies.</p>
+              <p>We cover import duties for some orders, depending on the country. Email <a href="mailto:hello@eveholm.com">hello@eveholm.com</a> before you order and we confirm whether yours is covered.</p>
+              <p>Unless we have confirmed it, import duties and local taxes are not included in the price. Your customs office can tell you what applies.</p>
               <h2>Returns</h2>
               <p>You have 14 days from the day your order arrives. Email <a href="mailto:hello@eveholm.com">hello@eveholm.com</a> with your order number, which starts with EH, and we send you the return details.</p>
               <h2>If something arrives damaged</h2>

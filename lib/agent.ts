@@ -153,7 +153,7 @@ The cookie and location prompts are optional and can be closed.
 - Sea freight: ${sea.weeks} weeks, ${usd(sea.price_usd)}
 - Air freight: ${air.weeks} weeks, about ${usd(air.price_usd)}, converted to local currency
 - Ships in one plain, unmarked box, worldwide
-- Import duties and local taxes may apply depending on the country
+- Import duties: Eveholm covers them for some orders, not all. Email hello@eveholm.com before ordering to confirm. Unless confirmed, import duties and local taxes are not included in the price
 
 ## Payment, returns and help
 
