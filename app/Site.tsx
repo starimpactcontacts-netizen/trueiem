@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { modelsOf, priceCents, type Doc, type Media, type Product } from "@/lib/content";
 import { localText, payLater, planAir, type Quote } from "@/lib/regions";
 import Waitlist from "./Waitlist";
@@ -156,7 +156,7 @@ function Carousel({ doc, si, editing }: { doc: Doc; si: number; editing?: boolea
 
 // A model outside Series 1 has its own section under the hero, and stays out of the collection and the shop grid.
 // The model's video on YouTube, playing silently at once. Next to it our own copy, for places where YouTube is blocked.
-function ModelFilm({ name, yt, label }: { name: string; yt?: string; label: string }) {
+function ModelFilm({ name, yt, label, lazy }: { name: string; yt?: string; label: string; lazy?: boolean }) {
   const rail = useRef<HTMLDivElement>(null), tube = useRef<HTMLIFrameElement>(null), own = useRef<HTMLVideoElement>(null);
   const [back, setBack] = useState(false);
   function moved() {
@@ -177,7 +177,7 @@ function ModelFilm({ name, yt, label }: { name: string; yt?: string; label: stri
   return (
     <div className="mfilm">
       <div className="mfilm-r" ref={rail} onScroll={moved}>
-        {yt && <div className="mfilm-s"><iframe ref={tube} src={`https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&mute=1&loop=1&playlist=${yt}&playsinline=1&rel=0&enablejsapi=1`} title={`${label} video on YouTube`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /></div>}
+        {yt && <div className="mfilm-s"><iframe ref={tube} loading={lazy ? "lazy" : undefined} src={`https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&mute=1&loop=1&playlist=${yt}&playsinline=1&rel=0&enablejsapi=1`} title={`${label} video on YouTube`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /></div>}
         <div className="mfilm-s"><video ref={own} src={`/${name}.mp4`} poster={`/${name}.jpg`} controls playsInline preload="none" aria-label={`${label} video`} /></div>
       </div>
       {yt && <button type="button" className="mfilm-t" onClick={slide}>{back ? "Slide left to go back to YouTube" : "In case the YouTube video won’t work, slide right to view it here"}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" style={back ? { transform: "scaleX(-1)" } : undefined} aria-hidden><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>}
@@ -205,7 +205,8 @@ function Featured({ doc }: { doc: Doc }) {
   return modelsOf(doc).filter((m) => doc.products?.[m.slug]?.featured).map((m) => {
     const p = doc.products![m.slug], ph = m.photos[0];
     return (
-      <section key={m.slug} className="fm" aria-label={m.name}>
+      <Fragment key={m.slug}>
+      <section className="fm" aria-label={m.name}>
         <a className="fm-m" href={`/shop/${m.slug}`} tabIndex={-1} aria-hidden>{ph?.kind === "image" && <img src={ph.url} alt="" />}</a>
         <div className="fm-t">
           <h2>Meet {m.short}</h2>
@@ -215,6 +216,8 @@ function Featured({ doc }: { doc: Doc }) {
           <a className="pdp-btn" href={`/shop/${m.slug}`}>Shop {m.short}</a>
         </div>
       </section>
+      {p?.film && <div className="fm-v"><ModelFilm name={p.film} yt={p.youtube} label={m.name} lazy /></div>}
+      </Fragment>
     );
   });
 }
