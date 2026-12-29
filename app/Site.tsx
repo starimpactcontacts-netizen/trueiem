@@ -154,8 +154,27 @@ function Carousel({ doc, si, editing }: { doc: Doc; si: number; editing?: boolea
   );
 }
 
+// A model outside Series 1 has its own section under the hero, and stays out of the collection and the shop grid.
+function Featured({ doc }: { doc: Doc }) {
+  return modelsOf(doc).filter((m) => doc.products?.[m.slug]?.featured).map((m) => {
+    const p = doc.products![m.slug], ph = m.photos[0];
+    return (
+      <section key={m.slug} className="fm" aria-label={m.name}>
+        <a className="fm-m" href={`/shop/${m.slug}`} tabIndex={-1} aria-hidden>{ph?.kind === "image" && <img src={ph.url} alt="" />}</a>
+        <div className="fm-t">
+          <h2>Meet {m.short}</h2>
+          <p className="fm-b">{p.featured}</p>
+          <Price slug={m.slug} item={priced(doc, m.slug)} className="fm-p" size={14} klarna="tile" />
+          <a className="pdp-btn" href={`/shop/${m.slug}`}>Shop {m.short}</a>
+        </div>
+      </section>
+    );
+  });
+}
+
 function Design({ doc, editing }: { doc: Doc; editing?: boolean }) {
-  const d = doc.design;
+  const own = modelsOf(doc).filter((m) => doc.products?.[m.slug]?.featured).map((m) => m.name);
+  const d = editing ? doc.design : { ...doc.design, cards: doc.design.cards.filter((c) => !own.includes(c.name)) };
   const ref = useRef<HTMLDivElement>(null);
   const active = Math.min(useActive(ref), d.cards.length - 1);
   const tref = useRef<HTMLDivElement>(null);
@@ -231,7 +250,7 @@ function ProductInfo({ p, base, editing }: { p: Product; base: string; editing?:
 
 function Shop({ doc, editing }: { doc: Doc; editing?: boolean }) {
   const s = doc.shop;
-  const models = modelsOf(doc);
+  const models = modelsOf(doc).filter((x) => editing || !doc.products?.[x.slug]?.featured);
   const [sel, setSel] = useState(0);
   const m = models[Math.min(sel, models.length - 1)];
   if (!m) return null;
@@ -250,9 +269,7 @@ function Shop({ doc, editing }: { doc: Doc; editing?: boolean }) {
           );
           return editing
             ? <button key={x.name} className={`tile${x === m ? " on" : ""}`} onClick={() => setSel(i)} aria-pressed={x === m}>{inner}</button>
-            : doc.products?.[x.slug]?.featured
-              ? <a key={x.name} className="tile tile-f" href={`/shop/${x.slug}`}>{inner}<p className="tile-d">{doc.products[x.slug].featured}</p></a>
-              : <a key={x.name} className="tile" href={`/shop/${x.slug}`}>{inner}</a>;
+            : <a key={x.name} className="tile" href={`/shop/${x.slug}`}>{inner}</a>;
         })}
       </div>
       {editing && (
@@ -693,10 +710,10 @@ function ProductPage({ doc, slug, canBuy, onBag }: { doc: Doc; slug: string; can
           <FaqList items={faqs(doc).flatMap((g) => g.items).filter((x) => x.product && !(item.own && x.series))} />
           <a href="/faq">See all questions</a>
         </div>
-        <div className="pdp-about">
+        {!item.own && <div className="pdp-about">
           <h2>{doc.design.title}</h2>
           <p>{doc.design.body}</p>
-        </div>
+        </div>}
         {others.length > 0 && (
           <div className="pdp-more">
             <h2>More from Eveholm</h2>
@@ -909,6 +926,7 @@ export default function Site({ doc: source, editing, onEdit, product, canBuy, fa
           </div>
         </section>
 
+        {!editing && <Featured doc={doc} />}
         <Design doc={doc} editing={editing} />
         <Shop doc={doc} editing={editing} />
         {!editing && <Film />}
