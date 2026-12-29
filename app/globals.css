@@ -813,3 +813,6 @@ h2{font-size:clamp(28px,7.4vw,42px);font-weight:500;line-height:1.1;letter-spaci
   .fm-b{font-size:18px;margin-top:18px}
   .fm .pdp-btn{max-width:280px;margin-top:28px}
 }
+
+.offer{margin-top:16px;font-size:15px;line-height:1.5;color:#4a4a4a}
+.offer-h{font-weight:500;color:var(--ink)}

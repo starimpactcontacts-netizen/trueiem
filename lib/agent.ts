@@ -17,6 +17,7 @@ export function catalog(doc: Doc) {
       url: `${SITE}/shop/${m.slug}`,
       summary: p?.summary || "",
       price_usd: cents ? cents / 100 : null,
+      offer: own && p?.offer ? { regular_price_usd: p.offer.regular, first_orders: p.offer.first, note: p.offer.note } : null,
       available: !!cents,
       series1: !own,
       builds: (p?.builds || []).map((b) => ({ name: b.name, description: b.body })),
@@ -124,7 +125,7 @@ export function llmsTxt(doc: Doc) {
 
 ${items.map((m) => `### [${m.name}](${m.url})
 ${m.summary}
-- Price: ${m.price_usd ? `${usd(m.price_usd)} USD, any build` : "not on sale"}
+- Price: ${m.price_usd ? `${usd(m.price_usd)} USD, any build${m.offer ? `. Launch price for the first ${m.offer.first_orders} orders, regular price ${usd(m.offer.regular_price_usd)}. ${m.offer.note}` : ""}` : "not on sale"}
 - Builds: ${m.builds.map((b) => b.name).join(", ")}
 ${m.options.map((o) => `- ${o.name}: ${o.choices.map((c) => (c.build_text ? `${c.label} (+${usd(c.extra_usd)}, add ", ${c.build_text}" to the build)` : c.label)).join(", ")}\n`).join("")}${m.specs.map((x) => `- ${x.label}: ${x.value}`).join("\n")}`).join("\n\n")}
 ${s.addon ? `\nAdd-on: AI voice module, ${s.addon.price.replace("+", "")}, ${s.addon.status.toLowerCase()}. The dolls do not talk without a voice or AI upgrade.\n` : ""}${s.upgrade ? `\nAI upgrade: ${s.upgrade.name.replace(/^add /i, "")}, ${s.upgrade.price.replace("+", "")}, ${s.upgrade.status.toLowerCase()}. Fits every Series 1 model. ${s.upgrade.body}\n` : ""}

@@ -155,6 +155,22 @@ function Carousel({ doc, si, editing }: { doc: Doc; si: number; editing?: boolea
 }
 
 // A model outside Series 1 has its own section under the hero, and stays out of the collection and the shop grid.
+// The launch offer: what she costs now against her regular price, and for how many orders.
+function Offer({ p, name }: { p?: Product; name: string }) {
+  const q = useQuote();
+  if (!p?.offer || !p.usd) return null;
+  const { regular, first, note } = p.offer;
+  const at = (usd: number) => (q?.amount && q.currency !== "usd" ? money(q, local(q, usd * 100)) : `$${usd.toLocaleString("en-US")}`);
+  const save = q?.amount && q.currency !== "usd" ? money(q, local(q, regular * 100) - local(q, p.usd * 100)) : at(regular - p.usd);
+  return (
+    <div className="offer">
+      <p className="offer-h">{Math.round((1 - p.usd / regular) * 100)}% off {name} for the first {first} orders</p>
+      <p>Regular price {at(regular)}, you save {save}.</p>
+      <p>{note}</p>
+    </div>
+  );
+}
+
 function Featured({ doc }: { doc: Doc }) {
   return modelsOf(doc).filter((m) => doc.products?.[m.slug]?.featured).map((m) => {
     const p = doc.products![m.slug], ph = m.photos[0];
@@ -165,6 +181,7 @@ function Featured({ doc }: { doc: Doc }) {
           <h2>Meet {m.short}</h2>
           <p className="fm-b">{p.featured}</p>
           <Price slug={m.slug} item={priced(doc, m.slug)} className="fm-p" size={14} klarna="tile" />
+          <Offer p={p} name={m.short} />
           <a className="pdp-btn" href={`/shop/${m.slug}`}>Shop {m.short}</a>
         </div>
       </section>
@@ -615,6 +632,7 @@ function ProductPage({ doc, slug, canBuy, onBag }: { doc: Doc; slug: string; can
             ))}
           </div>
         ) : null}
+        <Offer p={p} name={m.short} />
         {p?.options?.map((o, i) => {
           const on = o.choices[picks[i] || 0], cost = Math.max(...o.choices.map((c) => c.usd || 0));
           return (

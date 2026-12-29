@@ -7,11 +7,13 @@ type Msg = { role: "user" | "assistant"; content: string };
 const MODEL = "anthropic/claude-haiku-5.5";
 const hits = new Map<string, number[]>();
 
+const deal = (usd: number, o: { regular: number; first: number }) => `${Math.round((1 - usd / o.regular) * 100)}% off the $${o.regular.toLocaleString("en-US")} regular price, for the first ${o.first} orders`;
+
 function facts(doc: Awaited<ReturnType<typeof loadDoc>>) {
   const s = doc.shop;
   const models = Object.entries(doc.products || {}).map(([k, p]) => {
-    const pp = p as { summary?: string; builds?: { name: string; body?: string }[]; specs?: { label: string; value: string }[]; usd?: number; kind?: string; options?: { title: string; choices: { label: string; add?: string; usd?: number }[] }[] };
-    return `- Eveholm ${k.charAt(0).toUpperCase() + k.slice(1)}: ${pp.summary || ""}\n  Builds: ${(pp.builds || []).map((b) => b.name + (b.body ? ` (${b.body})` : "")).join("; ")}\n  Specs: ${(pp.specs || []).map((x) => `${x.label}: ${x.value}`).join("; ")}${pp.usd ? `\n  Not Series 1: a ${pp.kind}, $${pp.usd.toLocaleString("en-US")}. Only the facts listed here are known about her. Paid options on her page: ${(pp.options || []).map((o) => `${o.title} (${o.choices.filter((c) => c.add).map((c) => `${c.label} +$${c.usd}`).join(", ")})`).join("; ")}` : ""}`;
+    const pp = p as { summary?: string; builds?: { name: string; body?: string }[]; specs?: { label: string; value: string }[]; usd?: number; offer?: { regular: number; first: number; note: string }; kind?: string; options?: { title: string; choices: { label: string; add?: string; usd?: number }[] }[] };
+    return `- Eveholm ${k.charAt(0).toUpperCase() + k.slice(1)}: ${pp.summary || ""}\n  Builds: ${(pp.builds || []).map((b) => b.name + (b.body ? ` (${b.body})` : "")).join("; ")}\n  Specs: ${(pp.specs || []).map((x) => `${x.label}: ${x.value}`).join("; ")}${pp.usd ? `\n  Not Series 1: a ${pp.kind}, $${pp.usd.toLocaleString("en-US")}. ${pp.offer ? `Launch offer: that is ${deal(pp.usd, pp.offer)}. ${pp.offer.note} ` : ""}Only the facts listed here are known about her. Paid options on her page: ${(pp.options || []).map((o) => `${o.title} (${o.choices.filter((c) => c.add).map((c) => `${c.label} +$${c.usd}`).join(", ")})`).join("; ")}` : ""}`;
   }).join("\n");
   return `Height: customizable from 160 to 170 cm on every Series 1 model, agreed by email with hello@eveholm.com before ordering.
 Price: ${s.price || "see site"} for any Series 1 model and build. Delivery, chosen above the Buy button: sea freight, 3-4 weeks, ${s.shipCents ? `$${(s.shipCents / 100).toFixed(2)}` : "free"}; or air freight, 2-3 weeks, about $450 extra. Everything ships in one plain, unmarked box.
@@ -33,7 +35,7 @@ const WORDS: [RegExp, RegExp][] = [[/heat/i, /heat|warm/], [/sound/i, /sound|moa
 // Models with their own price and options, like Bonnie. Read from the shop's own data, so prices always match checkout.
 function ownModels(doc: Awaited<ReturnType<typeof loadDoc>>) {
   return Object.entries(doc.products || {}).filter(([, p]) => (p.usd || 0) >= 1).map(([slug, p]) => ({
-    slug, name: cap(slug), usd: p.usd!, summary: p.summary || "", anime: /anime/i.test(p.kind || ""),
+    slug, name: cap(slug), usd: p.usd!, offer: p.offer, summary: p.summary || "", anime: /anime/i.test(p.kind || ""),
     specs: p.specs || [],
     height: p.specs?.find((x) => /height/i.test(x.label))?.value || "",
     options: (p.options || []).map((o) => ({ title: o.title, usd: Math.max(0, ...o.choices.map((c) => c.usd || 0)), many: o.choices.filter((c) => c.add).length > 1 })),
@@ -62,7 +64,7 @@ function fallback(msgs: Msg[], doc: Awaited<ReturnType<typeof loadDoc>>) {
   if (her && /price|cost|how much|\$|total/.test(t) && !/weigh|heavy/.test(t)) {
     const asked = /\b(without|no|not)\b/.test(t) ? [] : her.options.filter((o) => WORDS.some(([a, b]) => a.test(o.title) && b.test(t)));
     const sum = her.usd + asked.reduce((n, o) => n + o.usd, 0);
-    return `${her.name} is ${money(her.usd)}.${asked.length ? ` With ${and(asked.map((o) => o.title.toLowerCase()))} she's ${money(sum)}.` : ""} Her paid options are ${optionList(her)}. Sea freight is ${s.shipCents ? `$${(s.shipCents / 100).toFixed(2)}` : "free"}, and air freight is about $450 extra.`;
+    return `${her.name} is ${money(her.usd)}${her.offer ? `, ${deal(her.usd, her.offer)}` : ""}.${asked.length ? ` With ${and(asked.map((o) => o.title.toLowerCase()))} she's ${money(sum)}.` : ""} Her paid options are ${optionList(her)}. Sea freight is ${s.shipCents ? `$${(s.shipCents / 100).toFixed(2)}` : "free"}, and air freight is about $450 extra.`;
   }
   if (/how long|how fast|weeks|days|\bsea\b|\bair\b|freight|delivery time|shipping (time|cost|option)|express/.test(t)) return `Sea freight takes 3-4 weeks and is ${s.shipCents ? `$${(s.shipCents / 100).toFixed(2)}` : "free"}. Air freight takes 2-3 weeks for about $450 extra. Pick one above the Buy button on any product page.`;
   if (/track|where.*order|status|shipped|deliver/.test(t)) return "Tap the person icon at the top of the page, then enter your order number (it starts with EH) and the email you used. You'll see the live status and tracking.";
@@ -77,6 +79,7 @@ function fallback(msgs: Msg[], doc: Awaited<ReturnType<typeof loadDoc>>) {
     if (/measure|bust|waist|\bhips?\b|thigh|calf|calves|shoulder|\barms?\b|\blegs?\b|\bfeet\b|\bfoot\b|shoe|clothes|clothing|outfit/.test(t)) return say(/bust|waist|hip|shoulder|arm|leg|thigh|calf|feet/i);
     if (/height|tall|\bears?\b/.test(t)) return say(/height|ears|head to toe/i);
     if (/skeleton|pose|posing|bend|nipple/.test(t)) return ask;
+    if (her.offer && /discount|\bsale\b|\bdeal|offer|coupon|promo|% ?off|\bnew\b|\bused\b|second.?hand|first.?hand|quality/.test(t)) return `${her.name} is ${money(her.usd)}, ${deal(her.usd, her.offer)}. ${her.offer.note}`;
   }
   if (her && WORDS.some(([, b]) => b.test(t)) || her && /option|add-?on|custom|upgrade|module|colou?r/.test(t)) return `Yes, you can customize ${her!.name}. Her paid options are ${optionList(her!)}. Pick them on her page and the price updates as you go.`;
   if (her && /\bai\b|voice|talk|walk|robot/.test(t)) return `The AI voice and AI movement add-ons are for Series 1. ${her.name}'s own options are ${optionList(her)}.`;
