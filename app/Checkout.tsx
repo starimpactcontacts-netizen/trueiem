@@ -8,35 +8,27 @@ import { isAdult } from "@/lib/adult";
 // Checkout on Eveholm's own page. Stripe supplies only the secure input fields and takes the payment.
 // If those can't load for any reason, the shopper is sent to Stripe's hosted page instead, so a sale is never blocked.
 
-type Amount = { minorUnitsAmount: number };
-type Session = {
-  id: string; currency: string; status: { type: string };
-  total: { total: Amount; subtotal: Amount; shippingRate: Amount };
-  shipping: { shippingOption: { id: string } } | null;
-  shippingOptions: (Amount & { id: string; displayName: string | null })[];
-};
-type Result = { type: "success"; session: Session } | { type: "error"; error: { message: string } };
+type Way = "sea" | "air";
+// The open payment, as our server describes it. Prices only ever come from there.
+type Order = { secret: string; status: string; currency: string; total: number; price: number; sea: number | null; air: number | null; delivery: Way; pk?: string };
+type Err = { message?: string };
 type El = { mount: (el: HTMLElement) => void; on: (e: string, f: (ev: never) => void) => void };
-type Actions = {
-  getSession: () => Session;
-  updateEmail: (e: string) => Promise<Result>;
-  updateShippingOption: (id: string) => Promise<Result>;
-  validateElements: () => Promise<{ type: "success" } | { type: "error"; error: { message: string } }>;
-  confirm: (o: object) => Promise<Result>;
+type Elements = { create: (type: string, o: object) => El; submit: () => Promise<{ error?: Err }>; fetchUpdates: () => Promise<unknown> };
+type StripeObj = { elements: (o: object) => Elements; confirmPayment: (o: object) => Promise<{ error?: Err }> };
+type StripeNew = (pk: string, o?: object) => StripeObj;
+type Express = {
+  resolve: (o?: object) => void; reject: () => void; paymentFailed: (o?: object) => void; shippingRate?: { id: string };
+  billingDetails?: { email?: string; phone?: string; name?: string };
+  shippingAddress?: { name: string; address: Record<string, string | null> };
 };
-type Sdk = {
-  on: (e: "change", f: (s: Session) => void) => void;
-  loadActions: () => Promise<{ type: "success"; actions: Actions } | { type: "error"; error: { message: string } }>;
-  createPaymentElement: (o: object) => El;
-  createShippingAddressElement: (o: object) => El;
-  createExpressCheckoutElement: (o: object) => El;
-};
-type StripeNew = (pk: string, o?: object) => { initCheckoutElementsSdk: (o: object) => Sdk };
 
+const COUNTRIES = ["US", "CA", "GB", "IE", "AU", "NZ", "DE", "FR", "NL", "BE", "LU", "AT", "CH", "NO", "SE", "DK", "FI", "ES", "PT", "IT", "PL", "CZ", "GR", "RO", "HU", "BG", "HR", "SK", "SI", "LT", "LV", "EE", "CY", "MT"];
+const WAYS = { sea: ["Sea freight", "3-4 weeks"], air: ["Air freight", "2-3 weeks"] } as const;
+const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const SRC = "https://js.stripe.com/endive/stripe.js";
 const STORE = "eve_checkout";
 const MAX_AGE = 2 * 3600 * 1000;
-type Saved = { q: string; cs: string; pk: string; t: number };
+type Saved = { q: string; secret: string; pk: string; t: number };
 const read = (): Saved | null => { try { return JSON.parse(sessionStorage.getItem(STORE) || "null"); } catch { return null; } };
 const write = (s: Saved | null) => { try { if (s) sessionStorage.setItem(STORE, JSON.stringify(s)); else sessionStorage.removeItem(STORE); } catch {} };
 
@@ -80,8 +72,9 @@ type Props = { slug: string; name: string; build: string; photo: string; billing
 
 export default function Checkout({ slug, name, build, photo, billing, delivery, plan, month, later, airOk, swap, eu, country, failed }: Props) {
   const express = useRef<HTMLDivElement>(null), address = useRef<HTMLDivElement>(null), payment = useRef<HTMLDivElement>(null);
-  const actions = useRef<Actions | null>(null);
-  const [ses, setSes] = useState<Session | null>(null);
+  const stripe = useRef<StripeObj | null>(null), elements = useRef<Elements | null>(null);
+  const [ses, setSes] = useState<Order | null>(null);
+  const now = useRef<Order | null>(null);
   const [ready, setReady] = useState(false);
   const [wallets, setWallets] = useState(false);
   const [email, setEmail] = useState("");
@@ -91,7 +84,18 @@ export default function Checkout({ slug, name, build, photo, billing, delivery, 
   const started = useRef(false);
 
   const money = (n: number, cur = ses?.currency || "usd") => new Intl.NumberFormat(REGIONS[country]?.locale || "en", { style: "currency", currency: cur.toUpperCase(), minimumFractionDigits: n % 100 ? 2 : 0, maximumFractionDigits: n % 100 ? 2 : 0 }).format(n / 100);
-  const done = (id: string) => { write(null); window.location.href = `/shop/thanks?s=${encodeURIComponent(id)}`; };
+  const show = (o: Order) => { now.current = o; setSes(o); };
+  const back = () => `${window.location.origin}/shop/thanks`;
+  const api = (body: object) => fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ adult: true, ...body }) }).then((r) => r.json());
+
+  // Saves the delivery and email on the payment, and brings the form in line with the new total.
+  async function save(next: { delivery?: Way; email?: string }) {
+    const o = await api({ secret: now.current?.secret, ...next }) as Order & { error?: string };
+    if (!o.secret) throw new Error(o.error || "update");
+    const moved = o.total !== now.current?.total;
+    show(o);
+    if (moved) await elements.current?.fetchUpdates();
+  }
 
   useEffect(() => {
     if (started.current) return;
@@ -102,7 +106,7 @@ export default function Checkout({ slug, name, build, photo, billing, delivery, 
     track("pageview");
     track("checkout_open", about);
     const q = new URLSearchParams({ model: slug, build, delivery, country, ...(plan ? { plan: "1" } : {}), ...(eu ? { eu: "1" } : {}) }).toString();
-    const post = (page: boolean) => fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug, build, adult: true, plan, delivery, country, page }) }).then((r) => r.json());
+    const post = (page: boolean) => api({ slug, build, plan, delivery, country, page });
     let over = false;
     const hosted = async () => {
       if (over) return;
@@ -118,35 +122,50 @@ export default function Checkout({ slug, name, build, photo, billing, delivery, 
       const old = read();
       const reuse = old && old.q === q && Date.now() - old.t < MAX_AGE;
       const open = async (fresh: boolean): Promise<void> => {
-        const [S, j] = await Promise.all([loadStripe(), !fresh && old ? Promise.resolve({ cs: old.cs, pk: old.pk }) : post(true)]);
+        const [S, j] = await Promise.all([loadStripe(), !fresh && old ? api({ secret: old.secret }) : post(true)]);
         if (over) return;
-        if (!j.cs || !j.pk) {
-          if (j.url) { over = true; clearTimeout(slow); window.location.replace(j.url); return; }
-          throw new Error(j.error || "session");
+        if (!fresh && old) {
+          if (j.status === "succeeded" || j.status === "processing") { over = true; clearTimeout(slow); write(null); window.location.replace(`/shop/thanks?s=${encodeURIComponent(old.secret)}`); return; }
+          if (j.status !== "requires_payment_method" && j.status !== "requires_confirmation") return open(true);
+          j.pk = old.pk;
         }
-        const sdk = S(j.pk, { locale: "en" }).initCheckoutElementsSdk({ clientSecret: j.cs, elementsOptions: { appearance, loader: "auto" } });
-        const r = await sdk.loadActions();
-        if (over) return;
-        const s = r.type === "success" ? r.actions.getSession() : null;
-        if (r.type !== "success" || !s || s.status.type === "expired") { if (!fresh) return open(true); throw new Error("load"); }
-        if (s.status.type === "complete") { over = true; clearTimeout(slow); done(s.id); return; }
-        if (fresh) write({ q, cs: j.cs, pk: j.pk, t: Date.now() });
-        actions.current = r.actions;
-        setSes(s);
-        sdk.on("change", setSes);
+        if (!j.secret || !j.pk) {
+          if (j.url) { over = true; clearTimeout(slow); window.location.replace(j.url); return; }
+          throw new Error(j.error || "payment");
+        }
+        if (fresh) write({ q, secret: j.secret, pk: j.pk, t: Date.now() });
+        const st = S(j.pk, { locale: "en" });
+        const el = st.elements({ clientSecret: j.secret, appearance, loader: "auto" });
+        stripe.current = st; elements.current = el;
+        show(j);
 
         if (!plan) {
-          const ex = sdk.createExpressCheckoutElement({ buttonHeight: 50, buttonTheme: { applePay: "black", googlePay: "black" }, layout: { maxColumns: 2, maxRows: 1, overflow: "auto" }, paymentMethods: { klarna: "never", link: "never", amazonPay: "never", paypal: "never" } });
+          const ex = el.create("expressCheckout", { buttonHeight: 50, buttonTheme: { applePay: "black", googlePay: "black" }, layout: { maxColumns: 2, maxRows: 1, overflow: "auto" }, paymentMethods: { klarna: "never", link: "never", amazonPay: "never", paypal: "never" } });
           ex.on("ready", (e: { availablePaymentMethods?: object }) => setWallets(!!e.availablePaymentMethods));
-          ex.on("confirm", async (e: object) => {
-            const c = await r.actions.confirm({ expressCheckoutConfirmEvent: e });
-            if (c.type === "error") setErr(c.error.message); else done(c.session.id);
+          ex.on("click", (e: Express) => {
+            const o = now.current!;
+            const ways = (["sea", "air"] as const).filter((w) => o[w] !== null).sort((a) => (a === o.delivery ? -1 : 1));
+            e.resolve({ emailRequired: true, phoneNumberRequired: true, shippingAddressRequired: true, allowedShippingCountries: COUNTRIES, shippingRates: ways.map((w) => ({ id: w, displayName: WAYS[w].join(", "), amount: o[w] })) });
+          });
+          ex.on("shippingaddresschange", (e: Express) => e.resolve());
+          ex.on("shippingratechange", async (e: Express) => {
+            try { await save({ delivery: e.shippingRate?.id === "air" ? "air" : "sea" }); e.resolve(); } catch { e.reject(); }
+          });
+          ex.on("confirm", async (e: Express) => {
+            setErr("");
+            const b = e.billingDetails, a = e.shippingAddress;
+            try {
+              track("pay_click", { model: slug, pay: "wallet" });
+              await save({ email: b?.email, ...(now.current ? { delivery: now.current.delivery } : {}) });
+              const r = await st.confirmPayment({ elements: el, confirmParams: { return_url: back(), ...(a ? { shipping: { name: a.name, phone: b?.phone, address: Object.fromEntries(Object.entries(a.address).filter(([, v]) => v)) } } : {}) } });
+              if (r.error) setErr(r.error.message || "The payment didn't go through. Please try again.");
+            } catch { e.paymentFailed(); setErr("Something went wrong and the payment didn't go through. Please try again."); }
           });
           ex.mount(express.current!);
         }
-        const ad = sdk.createShippingAddressElement({ fields: { phone: "always" } });
+        const ad = el.create("address", { mode: "shipping", allowedCountries: COUNTRIES, ...(COUNTRIES.includes(country) ? { defaultValues: { address: { country } } } : {}), fields: { phone: "always" }, validation: { phone: { required: "always" } } });
         ad.mount(address.current!);
-        const pay = sdk.createPaymentElement({ layout: { type: "accordion", radios: "always", spacedAccordionItems: false, defaultCollapsed: false }, paymentMethodOrder: ["card", "klarna"], wallets: { applePay: "never", googlePay: "never", link: "never" }, terms: { card: "never" } });
+        const pay = el.create("payment", { layout: { type: "accordion", radios: "always", spacedAccordionItems: false, defaultCollapsed: false }, paymentMethodOrder: ["card", "klarna"], wallets: { applePay: "never", googlePay: "never", link: "never" }, terms: { card: "never" }, fields: { billingDetails: { email: "never" } } });
         pay.on("ready", () => { over = true; clearTimeout(slow); setReady(true); track("checkout_ready", about); });
         pay.on("loaderror", (e: { error?: { message?: string } }) => { console.error("checkout fields", e?.error?.message); clearTimeout(slow); hosted(); });
         pay.mount(payment.current!);
@@ -156,41 +175,41 @@ export default function Checkout({ slug, name, build, photo, billing, delivery, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function checkMail() {
+  function checkMail() {
     const v = email.trim();
-    if (!v) { setMailErr("Enter your email."); return false; }
-    const r = await actions.current?.updateEmail(v);
-    if (!r || r.type === "error") { setMailErr("Enter a valid email address."); return false; }
-    setMailErr(""); return true;
+    setMailErr(!v ? "Enter your email." : EMAIL.test(v) ? "" : "Enter a valid email address.");
+    return EMAIL.test(v);
   }
 
   async function pay(e: React.FormEvent) {
     e.preventDefault();
-    const a = actions.current;
-    if (!a || busy) return;
+    const st = stripe.current, el = elements.current;
+    if (!st || !el || busy) return;
     setBusy(true); setErr("");
     try {
-      const mail = await checkMail();
-      const v = await a.validateElements();
-      if (!mail || v.type === "error") {
+      const mail = checkMail();
+      const v = await el.submit();
+      if (!mail || v.error) {
         if (!mail) document.getElementById("cko-email")?.focus();
         setErr("Please check the fields marked above."); setBusy(false); return;
       }
       track("pay_click", { model: slug, pay: plan ? "plan" : "card" });
-      const r = await a.confirm({});
-      if (r.type === "error") { setErr(r.error.message); setBusy(false); return; }
-      done(r.session.id);
+      await save({ email: email.trim() });
+      // Goes on to the thank-you page by itself; it only comes back here if the payment failed.
+      const r = await st.confirmPayment({ elements: el, confirmParams: { return_url: back(), payment_method_data: { billing_details: { email: email.trim() } } } });
+      setErr(r.error?.message || "The payment didn't go through. Please try again."); setBusy(false);
     } catch { setErr("Something went wrong and the payment didn't go through. Please try again."); setBusy(false); }
   }
 
-  async function pick(id: string) {
-    const r = await actions.current?.updateShippingOption(id);
-    if (r?.type === "error") setErr(r.error.message);
+  async function pick(w: Way) {
+    if (w === ses?.delivery) return;
+    setBusy(true); setErr("");
+    try { await save({ delivery: w }); } catch { setErr("We couldn't change the delivery. Please try again."); }
+    setBusy(false);
   }
 
-  const chosen = ses?.shipping?.shippingOption.id ?? ses?.shippingOptions[0]?.id;
-  const air = /air/i.test(ses?.shippingOptions.find((o) => o.id === chosen)?.displayName || delivery);
-  const ship = ses?.total.shippingRate.minorUnitsAmount ?? 0;
+  const air = (ses?.delivery ?? delivery) === "air";
+  const ship = ses ? ses.total - ses.price : 0;
   return (
     <main className="cko">
       <header className="cko-top">
@@ -203,11 +222,11 @@ export default function Checkout({ slug, name, build, photo, billing, delivery, 
           <div className="cko-item">
             {photo && <img src={photo} alt={name} />}
             <div><p className="cko-n">{name}</p><p>{build}</p></div>
-            <p className="cko-n">{ses ? money(ses.total.subtotal.minorUnitsAmount) : ""}</p>
+            <p className="cko-n">{ses ? money(ses.price) : ""}</p>
           </div>
           <dl>
             <div><dt>Delivery</dt><dd>{ses ? (ship ? money(ship) : "Free") : ""}</dd></div>
-            <div className="cko-tot"><dt>Total</dt><dd>{ses ? money(ses.total.total.minorUnitsAmount) : ""}</dd></div>
+            <div className="cko-tot"><dt>Total</dt><dd>{ses ? money(ses.total) : ""}</dd></div>
           </dl>
           <ul>
             <li>Card statement shows only {billing}</li>
@@ -229,21 +248,20 @@ export default function Checkout({ slug, name, build, photo, billing, delivery, 
           <div className={wallets ? "cko-ex" : "cko-ex off"}><div ref={express} /><small>By paying you confirm you are 18 or older and agree to our <a href="/terms" target="_blank">terms of sale</a>. See our <a href="/privacy" target="_blank">privacy policy</a>.</small><p>Or pay another way</p></div>
           <section>
             <h2>Contact</h2>
-            <input id="cko-email" className={mailErr ? "bad" : ""} type="email" autoComplete="email" inputMode="email" placeholder="Email" aria-label="Email" aria-invalid={!!mailErr} value={email} onChange={(e) => { setEmail(e.target.value); setMailErr(""); }} onBlur={() => { if (email.trim()) checkMail(); }} />
+            <input id="cko-email" className={mailErr ? "bad" : ""} type="email" autoComplete="email" inputMode="email" placeholder="Email" aria-label="Email" aria-invalid={!!mailErr} value={email} onChange={(e) => { setEmail(e.target.value); setMailErr(""); }} onBlur={() => { if (email.trim() && checkMail()) save({ email: email.trim() }).catch(() => {}); }} />
             {mailErr && <p className="cko-e" role="alert">{mailErr}</p>}
           </section>
           <section>
             <h2>Where should we send it?</h2>
             <div ref={address} className={ready ? "" : "cko-wait"} />
           </section>
-          {ses && ses.shippingOptions.length > 0 && (
+          {ses && (
             <section>
               <h2>Delivery</h2>
               <div className="ship" role="radiogroup" aria-label="Delivery">
-                {ses.shippingOptions.filter((o) => airOk || !/air/i.test(o.displayName || "")).sort((a, b) => a.minorUnitsAmount - b.minorUnitsAmount).map((o) => {
-                  const [t, d] = (o.displayName || "Delivery").split(", ");
-                  return <button key={o.id} type="button" role="radio" aria-checked={o.id === chosen} className={o.id === chosen ? "on" : ""} disabled={busy} onClick={() => pick(o.id)}><span>{t}<small>{d?.replace("-", "–")}</small></span><span>{o.minorUnitsAmount ? money(o.minorUnitsAmount) : "Free"}</span></button>;
-                })}
+                {(["sea", "air"] as const).filter((w) => ses[w] !== null && (airOk || w === "sea")).sort((a, b) => ses[a]! - ses[b]!).map((w) => (
+                  <button key={w} type="button" role="radio" aria-checked={w === ses.delivery} className={w === ses.delivery ? "on" : ""} disabled={busy} onClick={() => pick(w)}><span>{WAYS[w][0]}<small>{WAYS[w][1].replace("-", "–")}</small></span><span>{ses[w] ? money(ses[w]!) : "Free"}</span></button>
+                ))}
               </div>
             </section>
           )}
@@ -253,7 +271,7 @@ export default function Checkout({ slug, name, build, photo, billing, delivery, 
           </section>
           {err && <p className="cko-e cko-err" role="alert">{err}</p>}
           <p className="cko-note cko-agree">By paying you confirm you are 18 or older and agree to our <a href="/terms" target="_blank">terms of sale</a>. See how we handle your data in our <a href="/privacy" target="_blank">privacy policy</a>.</p>
-          <button className="pdp-btn cko-pay" disabled={!ready || busy}>{busy ? (plan ? "Opening Klarna…" : "Processing…") : plan && ready ? "Continue to Klarna" : ses && ready ? `Pay ${money(ses.total.total.minorUnitsAmount)}` : "Loading secure payment…"}</button>
+          <button className="pdp-btn cko-pay" disabled={!ready || busy}>{busy ? (plan ? "Opening Klarna…" : "Processing…") : plan && ready ? "Continue to Klarna" : ses && ready ? `Pay ${money(ses.total)}` : "Loading secure payment…"}</button>
           <p className="cko-note">{plan ? "Klarna decides who is approved and shows the exact cost and terms before you agree to anything." : "Payments are processed securely by Stripe. We never see your card number."}</p>
           <p className="cko-note">Questions? <a href="mailto:hello@eveholm.com">hello@eveholm.com</a></p>
         </form>

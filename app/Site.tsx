@@ -781,7 +781,7 @@ export default function Site({ doc: source, editing, onEdit, product, canBuy, fa
     if (editing) return;
     trackEvent("pageview");
     if (product) trackEvent("product_view", { model: product });
-    if (thanks) { trackEvent("purchase", { ref: thanks.ref }); bought(); }
+    if (thanks) { try { sessionStorage.removeItem("eve_checkout"); } catch {} trackEvent("purchase", { ref: thanks.ref }); bought(); }
   }, [editing, product, thanks]);
   const closeTrack = useCallback(() => { setTrack(false); if (location.hash === "#track") history.replaceState(null, "", location.pathname + location.search); }, []);
   useEffect(() => {

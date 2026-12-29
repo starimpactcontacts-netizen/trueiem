@@ -8,12 +8,14 @@ import { loadDoc } from "@/lib/content";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Order received", robots: { index: false } };
 
-type P = { searchParams: Promise<{ s?: string }> };
+type P = { searchParams: Promise<{ s?: string; payment_intent_client_secret?: string }> };
 
 export default async function Thanks({ searchParams }: P) {
-  const { s } = await searchParams;
+  const q = await searchParams;
+  // Stripe returns the shopper with the payment's own secret; its hosted page uses the session id.
+  const s = q.payment_intent_client_secret || q.s;
   const key = process.env.STRIPE_SECRET_KEY;
-  if (!s || !/^cs_(live|test)_[A-Za-z0-9]{10,200}$/.test(s)) redirect("/");
+  if (!s || !/^(cs_(live|test)_[A-Za-z0-9]{10,200}|pi_[A-Za-z0-9]{10,60}_secret_[A-Za-z0-9]{10,80})$/.test(s)) redirect("/");
   let paid = false, open = false, ref = "", email: string | null = null;
   try {
     if (key) {
