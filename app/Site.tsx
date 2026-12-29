@@ -16,7 +16,7 @@ import { track as trackEvent } from "@/lib/track";
 import Logo from "./Logo";
 import BagPanel, { type BagTab } from "./Bag";
 import { addToBag, bought, buying, toggleWish, useBag } from "@/lib/bag";
-import { setAdult, useAdult } from "@/lib/adult";
+import { setAdult } from "@/lib/adult";
 import { faqs, type Faq } from "@/lib/faq";
 
 export type EditKind = "text" | "long" | "media" | "link";
@@ -452,7 +452,6 @@ function FaqPage({ doc }: { doc: Doc }) {
 function Buy({ slug, build, label, delivery, crypto, onAdd }: { slug: string; build?: string; label: string; delivery: "sea" | "air"; crypto?: { address: string; network?: string; coin?: string }; onAdd?: () => void }) {
   const region = useRegion();
   const quote = useQuote();
-  const age = useAdult();
   const [busy, setBusy] = useState<"" | "plan" | "buy" | "crypto">("");
   // Coming back from Stripe or Klarna with the browser's back button: make the buttons usable again.
   useEffect(() => {
@@ -460,16 +459,15 @@ function Buy({ slug, build, label, delivery, crypto, onAdd }: { slug: string; bu
     window.addEventListener("pageshow", back);
     return () => window.removeEventListener("pageshow", back);
   }, []);
-  const [err, setErr] = useState("");
   // plan: checkout with Klarna only, in the currency Klarna works in for this shopper.
   function go(kind: "plan" | "buy" | "crypto") {
     const plan = kind === "plan";
-    if (!age) { setErr("Please confirm you are 18 or older."); return; }
+    setAdult(); // The line above the buttons says that buying confirms it.
     // Klarna only takes the shopper's own currency. With EU picked, one tap still works:
     // the page switches to that currency while checkout opens, so the amounts match.
     const country = (plan && quote?.home) || region;
     if (country !== region) setRegion(country, false);
-    setBusy(kind); setErr("");
+    setBusy(kind);
     trackEvent(kind === "crypto" ? "crypto_start" : plan ? "plan_click" : "buy_click", { model: slug, build });
     // Keep it in the bag until it is paid for, so leaving checkout never loses it.
     addToBag({ slug, build: build || "", delivery: delivery === "air" ? "air" : "sea" });
@@ -478,10 +476,7 @@ function Buy({ slug, build, label, delivery, crypto, onAdd }: { slug: string; bu
   }
   return (
     <div className="buy">
-      <label className="age">
-        <input type="checkbox" checked={age} onChange={(e) => { setAdult(e.target.checked); setErr(""); }} />
-        <span>I confirm I am 18 or older</span>
-      </label>
+      <p className="age">By buying, you confirm you are 18 or older and agree to our <a href="/terms" target="_blank">terms of sale</a>.</p>
       {!!quote?.month && (delivery === "sea" || planAir(quote)) && (
         <button type="button" className="pdp-btn pdp-btn2" onClick={() => go("plan")} disabled={!!busy}>{busy === "plan" ? "Opening checkout…" : `Payment plan · from ${money(quote, delivery === "air" ? Math.round((quote.month * (quote.amount + (quote.air || 0))) / quote.amount) : quote.month)}/mo`}</button>
       )}
@@ -490,7 +485,6 @@ function Buy({ slug, build, label, delivery, crypto, onAdd }: { slug: string; bu
       )}
       <button type="button" className="pdp-btn" onClick={() => go("buy")} disabled={!!busy}>{busy === "buy" ? "Opening checkout…" : label}</button>
       {onAdd && <button type="button" className="pdp-btn pdp-btn2" onClick={onAdd} disabled={!!busy}>Add to bag</button>}
-      {err && <p className="wl-err" role="alert">{err}</p>}
       {crypto?.address && (
         <button type="button" className="pdp-btn pdp-btn2" onClick={() => go("crypto")} disabled={!!busy}>{busy === "crypto" ? "Opening checkout…" : `Pay with crypto (${crypto.coin || "USDT"})`}</button>
       )}

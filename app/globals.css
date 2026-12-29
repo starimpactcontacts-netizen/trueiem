@@ -275,8 +275,7 @@ h2{font-size:clamp(28px,7.4vw,42px);font-weight:500;line-height:1.1;letter-spaci
 
 /* buy + privacy */
 .buy{display:flex;flex-direction:column;gap:12px}
-.age{display:flex;align-items:center;gap:10px;font-size:14px;color:#4a4a4a;cursor:pointer}
-.age input{width:18px;height:18px;accent-color:var(--ink)}
+.age{font-size:13px;line-height:1.45;color:#4a4a4a}.age a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .pdp-btn:disabled{opacity:.6}
 .priv{margin-top:36px;padding:22px 20px;background:#fff;border-radius:var(--r2)}
 .priv h2{font-size:15px;font-weight:500}
