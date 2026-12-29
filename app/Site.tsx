@@ -668,10 +668,10 @@ function ProductPage({ doc, slug, canBuy, onBag }: { doc: Doc; slug: string; can
         ) : null}
         <Offer p={p} name={m.short} />
         {p?.options?.map((o, i) => {
-          const on = o.choices[picks[i] || 0], cost = Math.max(...o.choices.map((c) => c.usd || 0));
+          const on = o.choices[picks[i] || 0];
           return (
             <div key={o.title} className="opt">
-              <p className="opt-h" id={`opt-${i}`}><span>{o.title}</span><span>{on?.add ? plus(on.usd || 0) : plus(cost)}</span></p>
+              <p className="opt-h" id={`opt-${i}`}><span>{o.title}</span>{on?.add && on.usd ? <span>{plus(on.usd)}</span> : null}</p>
               <div className="pdp-opts" role="radiogroup" aria-labelledby={`opt-${i}`}>
                 {o.choices.map((c, j) => (
                   <button key={c.label} type="button" role="radio" aria-checked={c === on} className={c === on ? "on" : ""} onClick={() => setPicks(p.options!.map((_, n) => (n === i ? j : picks[n] || 0)))}>
