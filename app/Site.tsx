@@ -16,6 +16,7 @@ import { track as trackEvent } from "@/lib/track";
 import Logo from "./Logo";
 import BagPanel, { type BagTab } from "./Bag";
 import { addToBag, bought, buying, toggleWish, useBag } from "@/lib/bag";
+import { setAdult, useAdult } from "@/lib/adult";
 import { faqs, type Faq } from "@/lib/faq";
 
 export type EditKind = "text" | "long" | "media" | "link";
@@ -451,7 +452,7 @@ function FaqPage({ doc }: { doc: Doc }) {
 function Buy({ slug, build, label, delivery, crypto, onAdd }: { slug: string; build?: string; label: string; delivery: "sea" | "air"; crypto?: { address: string; network?: string; coin?: string }; onAdd?: () => void }) {
   const region = useRegion();
   const quote = useQuote();
-  const [age, setAge] = useState(false);
+  const age = useAdult();
   const [busy, setBusy] = useState<"" | "plan" | "buy" | "crypto">("");
   // Coming back from Stripe or Klarna with the browser's back button: make the buttons usable again.
   useEffect(() => {
@@ -470,7 +471,6 @@ function Buy({ slug, build, label, delivery, crypto, onAdd }: { slug: string; bu
     if (country !== region) setRegion(country, false);
     setBusy(kind); setErr("");
     trackEvent(kind === "crypto" ? "crypto_start" : plan ? "plan_click" : "buy_click", { model: slug, build });
-    try { sessionStorage.setItem("eve_adult", "1"); } catch {}
     // Keep it in the bag until it is paid for, so leaving checkout never loses it.
     addToBag({ slug, build: build || "", delivery: delivery === "air" ? "air" : "sea" });
     buying({ slug, build: build || "" });
@@ -479,7 +479,7 @@ function Buy({ slug, build, label, delivery, crypto, onAdd }: { slug: string; bu
   return (
     <div className="buy">
       <label className="age">
-        <input type="checkbox" checked={age} onChange={(e) => { setAge(e.target.checked); setErr(""); }} />
+        <input type="checkbox" checked={age} onChange={(e) => { setAdult(e.target.checked); setErr(""); }} />
         <span>I confirm I am 18 or older</span>
       </label>
       {!!quote?.month && (delivery === "sea" || planAir(quote)) && (

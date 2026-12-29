@@ -6,6 +6,7 @@ import { Back, Lock } from "./Checkout";
 import { cryptoOrder, type CryptoResult } from "./actions";
 import { COUNTRY_NAMES } from "@/lib/countries";
 import { track } from "@/lib/track";
+import { isAdult } from "@/lib/adult";
 import { bought } from "@/lib/bag";
 
 // Crypto checkout on its own page: what to send and where is on screen at once, shipping details follow.
@@ -54,7 +55,7 @@ export default function CryptoCheckout({ slug, name, build, photo, delivery, cou
       // A refresh must not lose an order that is waiting for payment.
       const k = JSON.parse(sessionStorage.getItem(KEY) || "null") as Kept | null;
       if (k && k.slug === slug && k.build === build && Date.now() - k.t < DAY) { setKept(k); setAir(k.air); setOk(true); return; }
-      if (sessionStorage.getItem("eve_adult") !== "1") { window.location.replace(`/shop/${slug}`); return; }
+      if (!isAdult()) { window.location.replace(`/shop/${slug}`); return; }
     } catch {}
     setOk(true);
     track("pageview");

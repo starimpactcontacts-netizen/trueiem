@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Logo from "./Logo";
 import { REGIONS } from "@/lib/regions";
 import { track } from "@/lib/track";
+import { isAdult } from "@/lib/adult";
 
 // Checkout on Eveholm's own page. Stripe supplies only the secure input fields and takes the payment.
 // If those can't load for any reason, the shopper is sent to Stripe's hosted page instead, so a sale is never blocked.
@@ -95,9 +96,7 @@ export default function Checkout({ slug, name, build, photo, billing, delivery, 
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    let adult = false;
-    try { adult = sessionStorage.getItem("eve_adult") === "1"; } catch {}
-    if (!adult) { window.location.replace(`/shop/${slug}`); return; }
+    if (!isAdult()) { window.location.replace(`/shop/${slug}`); return; }
 
     const about = { model: slug, pay: plan ? "plan" : "card" };
     track("pageview");
