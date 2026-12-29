@@ -69,7 +69,7 @@ export default async function PrivacyRoute() {
                 ...(GOOGLE_CLIENT_ID ? [["eve_google", "Keeps Google sign-in secure while it opens", "10 minutes"]] : []),
                 ["eve_adult", "Remembers that you confirmed you are 18 or older", "Until you clear it"],
                 ["eve_checkout, chat", "Keep your checkout and chat while you browse", "Until you close the tab"],
-              ]} caption="Stripe and Klarna can set their own cookies on pages with payment, to process it and prevent fraud. Our film on the home page is shown with YouTube’s player in its privacy-enhanced mode. When the player loads, YouTube gets your IP address, and it can store data in your browser, especially if you press play." />
+              ]} caption="Stripe and Klarna can set their own cookies on pages with payment, to process it and prevent fraud. Our film on the home page and some product videos are shown with YouTube’s player in its privacy-enhanced mode. When the player loads, YouTube gets your IP address, and it can store data in your browser, especially if you press play." />
               <p>You can change your choice here at any time.</p>
               <CookieChoice />
               <h2>How long we keep it</h2>

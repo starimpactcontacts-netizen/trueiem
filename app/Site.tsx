@@ -155,26 +155,32 @@ function Carousel({ doc, si, editing }: { doc: Doc; si: number; editing?: boolea
 }
 
 // A model outside Series 1 has its own section under the hero, and stays out of the collection and the shop grid.
-// The model's own video. Plays silently at once; the button starts it over with sound and controls.
-function ModelFilm({ name, label }: { name: string; label: string }) {
-  const ref = useRef<HTMLVideoElement>(null);
-  const [loud, setLoud] = useState(false);
-  useEffect(() => {
-    const v = ref.current;
-    if (!v) return;
-    v.muted = true;
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) v.play().catch(() => {});
-  }, []);
-  function sound() {
-    const v = ref.current;
-    if (!v) return;
-    v.muted = false; v.currentTime = 0; v.play().catch(() => {});
-    setLoud(true);
+// The model's video on YouTube, playing silently at once. Next to it our own copy, for places where YouTube is blocked.
+function ModelFilm({ name, yt, label }: { name: string; yt?: string; label: string }) {
+  const rail = useRef<HTMLDivElement>(null), tube = useRef<HTMLIFrameElement>(null), own = useRef<HTMLVideoElement>(null);
+  const [back, setBack] = useState(false);
+  function moved() {
+    const el = rail.current;
+    if (el && el.scrollWidth > el.clientWidth) setBack(el.scrollLeft > (el.scrollWidth - el.clientWidth) / 2);
   }
+  const was = useRef(false);
+  useEffect(() => {
+    if (back === was.current) return;
+    was.current = back;
+    const v = own.current;
+    if (!back) { v?.pause(); return; }
+    tube.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func: "pauseVideo", args: [] }), "https://www.youtube-nocookie.com");
+    // Browsers may refuse sound after a swipe. Then it starts silently, with its own controls.
+    if (v) { v.muted = false; v.play().catch(() => { v.muted = true; v.play().catch(() => {}); }); }
+  }, [back]);
+  const slide = () => { const el = rail.current; el?.scrollTo({ left: back ? 0 : el.scrollWidth, behavior: "smooth" }); };
   return (
     <div className="mfilm">
-      <video ref={ref} src={`/${name}.mp4`} poster={`/${name}.jpg`} width={1280} height={720} muted={!loud} loop={!loud} controls={loud} playsInline preload="metadata" aria-label={`${label} video`} />
-      {!loud && <button type="button" aria-label="Watch with sound" onClick={sound}><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M7 4.5v15l13-7.5z" /></svg>Sound</button>}
+      <div className="mfilm-r" ref={rail} onScroll={moved}>
+        {yt && <div className="mfilm-s"><iframe ref={tube} src={`https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&mute=1&loop=1&playlist=${yt}&playsinline=1&rel=0&enablejsapi=1`} title={`${label} video on YouTube`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /></div>}
+        <div className="mfilm-s"><video ref={own} src={`/${name}.mp4`} poster={`/${name}.jpg`} controls playsInline preload="none" aria-label={`${label} video`} /></div>
+      </div>
+      {yt && <button type="button" className="mfilm-t" onClick={slide}>{back ? "Slide left to go back to YouTube" : "In case the YouTube video won’t work, slide right to view it here"}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" style={back ? { transform: "scaleX(-1)" } : undefined} aria-hidden><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>}
     </div>
   );
 }
@@ -628,7 +634,7 @@ function ProductPage({ doc, slug, canBuy, onBag }: { doc: Doc; slug: string; can
   const photos = m.photos.filter((x): x is NonNullable<Media> => !!x && (x.kind === "image" || x.kind === "video"));
   return (
     <section className="pdp">
-      {p?.film && <ModelFilm name={p.film} label={m.name} />}
+      {p?.film && <ModelFilm name={p.film} yt={p.youtube} label={m.name} />}
       <div className="pdp-g" ref={rail}>
         {photos.map((ph, i) => (
           <div key={i} className="pdp-s">{ph.kind === "image" ? <img src={ph.url} alt={`${m.name}, ${p?.kind || "life-size companion doll"}, photo ${i + 1}`} /> : <video src={ph.url} muted playsInline autoPlay loop />}</div>
