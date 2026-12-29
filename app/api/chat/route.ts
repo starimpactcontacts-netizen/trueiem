@@ -17,7 +17,7 @@ function facts(doc: Awaited<ReturnType<typeof loadDoc>>) {
 Price: ${s.price || "see site"} for any Series 1 model and build. Delivery, chosen above the Buy button: sea freight, 3-4 weeks, ${s.shipCents ? `$${(s.shipCents / 100).toFixed(2)}` : "free"}; or air freight, 2-3 weeks, about $450 extra. Everything ships in one plain, unmarked box.
 Add-on: ${s.addon ? `${s.addon.name} ${s.addon.price}, currently ${s.addon.status}` : "none"}.${s.upgrade ? `\nAI upgrade: ${s.upgrade.name.replace(/^add /i, "")} ${s.upgrade.price}, currently ${s.upgrade.status}. Fits every Series 1 model. ${s.upgrade.body}` : ""}
 Payment: card through Stripe checkout (card statement shows ${s.billingName || "EVEHOLM"}, nothing about the product), or USDT on ${s.crypto?.network || "Solana"} (choose "Pay with crypto" on a product page; send the exact amount shown).
-Ships to: US, Canada, UK, Ireland, Australia, New Zealand, Germany, France, Netherlands, Belgium, Luxembourg, Austria, Switzerland, Norway, Sweden, Denmark, Finland, Spain, Portugal, Italy, Poland, Czechia, Greece, Romania, Hungary, Bulgaria, Croatia, Slovakia, Slovenia, Lithuania, Latvia, Estonia, Cyprus, Malta.
+Ships worldwide. Import duties and local rules depend on the country.
 Order tracking: tap the person icon at the top of the site, enter the order number (starts with EH) and the email used.
 Returns: 14 days from the day the order arrives. Email hello@eveholm.com with the order number to start one.
 Buyers must be 18 or older. Contact: hello@eveholm.com.
@@ -35,7 +35,7 @@ function fallback(q: string, doc: Awaited<ReturnType<typeof loadDoc>>) {
   if (/statement|bank|billing|discreet|privacy|private|package|box/.test(t)) return `Your card statement shows only ${s.billingName || "EVEHOLM"}, nothing about the product. Orders ship in one plain, unmarked box, and our emails never describe what's inside.`;
   if (/series 2|next (series|batch|gen)|new (model|series|batch|doll)|coming soon|upcoming/.test(t)) return "A more advanced series is coming soon. Names, details and prices will be shown on the shop page first.";
   if (/price|cost|how much|\$/.test(t)) return `Every Series 1 model is ${s.price}. Sea freight is ${s.shipCents ? `$${(s.shipCents / 100).toFixed(2)}` : "free"}, and air freight is about $450 extra.`;
-  if (/ship|country|countries|international/.test(t)) return "We ship to the US, Canada, the UK, Ireland, Australia, New Zealand, the whole EU, Norway and Switzerland, in one plain, unmarked box.";
+  if (/ship|country|countries|international/.test(t)) return "We ship worldwide, in one plain, unmarked box. Pick your country at checkout. Import duties and local rules depend on where you live.";
   if (/anatom|vagin|genital|breast|boob|nipple|butt|orifice|insert|hole|intimate|sex|nsfw|private part|realistic body|nude|naked|function/.test(t)) return "Yes. Every Series 1 model (Ruby, Onyx and Pearl) has complete anatomical detail, with lifelike skin texture and an articulated alloy skeleton. You can add internal heating and an intimate motion module, and the waterproof exterior is hand-washable. For a specific detail not listed on the product page, email hello@eveholm.com.";
   if (/heat|warm|motion|module|vibrat/.test(t)) return "Optional modules are internal heating, an intimate motion module, AI voice and AI movement.";
   if (/clean|wash|water|shower|care/.test(t)) return "The exterior is waterproof and hand-washable.";

@@ -23,14 +23,17 @@ export default async function CheckoutPage({ searchParams }: P) {
   const photo = m.photos.find((x) => x?.kind === "image")?.url || "";
   const delivery = one("delivery") === "air" ? "air" as const : "sea" as const;
   const country = REGIONS[one("country")] ? one("country") : "US";
+  // Where the parcel most likely goes: the picked country, or where the visitor is if they shop in dollars or euros.
+  const seen = ((await headers()).get("x-vercel-ip-country") || "").toUpperCase();
+  const home = country === "US" || country === "EU" ? seen || country : country;
   const c = doc.shop.crypto;
   if (one("pay") === "crypto" && c?.address) return (
-    <CryptoCheckout slug={m.slug} name={m.name} build={build} photo={photo} delivery={delivery} country={country}
+    <CryptoCheckout slug={m.slug} name={m.name} build={build} photo={photo} delivery={delivery} country={home}
       price={item.total / 100} sea={Number(doc.shop.shipCents || 0) / 100} coin={c.coin || "USDT"} network={c.network || "Solana"} address={c.address} />
   );
   const plan = one("plan") === "1";
   // Buyers who picked EU can come from any country; Klarna's plans depend on which one.
-  const from = plan ? ((await headers()).get("x-vercel-ip-country") || "").toUpperCase() : "";
+  const from = plan ? seen : "";
   const eu = plan && one("eu") === "1" && country !== "EU";
   const [quote, euro] = await Promise.all([plan ? fetchQuote(country, from, 4000, only) : null, eu ? fetchQuote("EU", country, 4000, only) : null]);
   const both = (x: Quote | null) => x?.month && x.amount ? { sea: money(x, x.month), air: money(x, Math.round((x.month * (x.amount + (x.air || 0))) / x.amount)) } : null;
@@ -47,7 +50,7 @@ export default async function CheckoutPage({ searchParams }: P) {
       billing={doc.shop.billingName || "EVEHOLM"}
       delivery={plan && !planAir(quote) ? "sea" : delivery}
       plan={plan} month={month} later={payLater(quote)} airOk={!plan || planAir(quote)} swap={swap} eu={eu}
-      country={country}
+      country={country} home={home}
       failed={one("failed") === "1"}
     />
   );

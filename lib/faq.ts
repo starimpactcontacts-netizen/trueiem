@@ -1,5 +1,5 @@
 import { priceCents, type Doc } from "./content";
-import { COUNTRY_NAMES } from "./countries";
+import { WORLDWIDE } from "./countries";
 
 // Questions and answers for the home page, product pages, /faq, llms.txt and structured data.
 // Amounts are written in USD and converted to the shopper's currency where they are shown.
@@ -49,7 +49,7 @@ export function faqs(doc: Doc): FaqGroup[] {
     group("Delivery and privacy", [
       { home: true, q: "How long does delivery take?", a: `Sea freight takes 3 to 4 weeks and is free. Air freight takes 2 to 3 weeks and costs ${air} extra. You choose on the product page and get an email with tracking when your order ships.` },
       { home: true, q: "Is the packaging discreet?", a: "Yes. She ships in one plain, unmarked, reinforced box, with nothing on the outside about what is inside." },
-      { q: "Which countries do you ship to?", a: `We ship to ${COUNTRY_NAMES.map(([, n]) => n).join(", ")}.` },
+      { q: "Which countries do you ship to?", a: WORLDWIDE },
       { q: "Will I have to pay customs or import tax?", a: "You might. Import duties and local taxes depend on your country and are not included in the price. Your customs office can tell you what applies." },
       { q: "Is it legal to own a sex doll?", a: "Rules differ between countries and can change, so check your local law and import rules before you order. You must be 18 or older to buy from Eveholm." },
       { q: "How do I track my order?", a: "Tap the person icon at the top of the site, then enter your order number, which starts with EH, and the email you used. You see the status and tracking there." },

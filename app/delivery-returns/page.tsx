@@ -5,7 +5,7 @@ import Local from "../Local";
 import { RegionProvider } from "../Region";
 import { visitorQuote } from "@/lib/quote";
 import { loadDoc } from "@/lib/content";
-import { COUNTRY_NAMES } from "@/lib/countries";
+import { WORLDWIDE } from "@/lib/countries";
 import { crumbsLd, delivery, ldJson, share, SITE } from "@/lib/agent";
 
 export const dynamic = "force-dynamic";
@@ -37,7 +37,7 @@ export default async function DeliveryRoute() {
                 <li><strong>Your card statement:</strong> only {doc.shop.billingName || "IT FLEW!"}. Nothing about dolls or what you bought.</li>
               </ul>
               <h2>Where we deliver</h2>
-              <p>{COUNTRY_NAMES.map(([, n]) => n).join(", ")}.</p>
+              <p>{WORLDWIDE}</p>
               <h2>Import duties and tax</h2>
               <p>Import duties and local taxes are not included in the price. They depend on your country, and your customs office can tell you what applies.</p>
               <h2>Returns</h2>

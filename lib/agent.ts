@@ -151,7 +151,7 @@ The cookie and location prompts are optional and can be closed.
 
 - Sea freight: ${sea.weeks} weeks, ${usd(sea.price_usd)}
 - Air freight: ${air.weeks} weeks, about ${usd(air.price_usd)}, converted to local currency
-- Ships in one plain, unmarked box to: ${COUNTRY_NAMES.map(([, n]) => n).join(", ")}
+- Ships in one plain, unmarked box, worldwide
 - Import duties and local taxes may apply depending on the country
 
 ## Payment, returns and help

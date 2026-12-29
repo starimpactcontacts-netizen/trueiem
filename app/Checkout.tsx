@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Logo from "./Logo";
+import { COUNTRIES } from "@/lib/countries";
 import { REGIONS } from "@/lib/regions";
 import { track } from "@/lib/track";
 import { isAdult } from "@/lib/adult";
@@ -22,7 +23,6 @@ type Express = {
   shippingAddress?: { name: string; address: Record<string, string | null> };
 };
 
-const COUNTRIES = ["US", "CA", "GB", "IE", "AU", "NZ", "DE", "FR", "NL", "BE", "LU", "AT", "CH", "NO", "SE", "DK", "FI", "ES", "PT", "IT", "PL", "CZ", "GR", "RO", "HU", "BG", "HR", "SK", "SI", "LT", "LV", "EE", "CY", "MT"];
 const WAYS = { sea: ["Sea freight", "3-4 weeks"], air: ["Air freight", "2-3 weeks"] } as const;
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const SRC = "https://js.stripe.com/endive/stripe.js";
@@ -68,9 +68,9 @@ export function Resume() {
   return <main className="cko" />;
 }
 
-type Props = { slug: string; name: string; build: string; photo: string; billing: string; delivery: "sea" | "air"; plan: boolean; month: { sea: string; air: string } | null; later: boolean; airOk: boolean; swap: { where: string; sea: string; air: string } | null; eu: boolean; country: string; failed: boolean };
+type Props = { home: string; slug: string; name: string; build: string; photo: string; billing: string; delivery: "sea" | "air"; plan: boolean; month: { sea: string; air: string } | null; later: boolean; airOk: boolean; swap: { where: string; sea: string; air: string } | null; eu: boolean; country: string; failed: boolean };
 
-export default function Checkout({ slug, name, build, photo, billing, delivery, plan, month, later, airOk, swap, eu, country, failed }: Props) {
+export default function Checkout({ slug, name, build, photo, billing, delivery, plan, month, later, airOk, swap, eu, country, home, failed }: Props) {
   const express = useRef<HTMLDivElement>(null), address = useRef<HTMLDivElement>(null), payment = useRef<HTMLDivElement>(null);
   const stripe = useRef<StripeObj | null>(null), elements = useRef<Elements | null>(null);
   const [ses, setSes] = useState<Order | null>(null);
@@ -163,7 +163,7 @@ export default function Checkout({ slug, name, build, photo, billing, delivery, 
           });
           ex.mount(express.current!);
         }
-        const ad = el.create("address", { mode: "shipping", allowedCountries: COUNTRIES, ...(COUNTRIES.includes(country) ? { defaultValues: { address: { country } } } : {}), fields: { phone: "always" }, validation: { phone: { required: "always" } } });
+        const ad = el.create("address", { mode: "shipping", allowedCountries: COUNTRIES, ...(COUNTRIES.includes(home) ? { defaultValues: { address: { country: home } } } : {}), fields: { phone: "always" }, validation: { phone: { required: "always" } } });
         ad.mount(address.current!);
         const pay = el.create("payment", { layout: { type: "accordion", radios: "always", spacedAccordionItems: false, defaultCollapsed: false }, paymentMethodOrder: ["card", "klarna"], wallets: { applePay: "never", googlePay: "never", link: "never" }, terms: { card: "never" }, fields: { billingDetails: { email: "never" } } });
         pay.on("ready", () => { over = true; clearTimeout(slow); setReady(true); track("checkout_ready", about); });
