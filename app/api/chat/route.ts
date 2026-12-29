@@ -25,16 +25,54 @@ Models:
 ${models}`;
 }
 
-function fallback(q: string, doc: Awaited<ReturnType<typeof loadDoc>>) {
-  const t = q.toLowerCase();
+const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+const money = (n: number) => `$${n.toLocaleString("en-US")}`;
+const and = (l: string[]) => (l.length > 1 ? `${l.slice(0, -1).join(", ")} and ${l[l.length - 1]}` : l[0] || "");
+const WORDS: [RegExp, RegExp][] = [[/heat/i, /heat|warm/], [/sound/i, /sound|moan/], [/jaw/i, /jaw|mouth/], [/eye/i, /\beyes?\b/]];
+
+// Models with their own price and options, like Bonnie. Read from the shop's own data, so prices always match checkout.
+function ownModels(doc: Awaited<ReturnType<typeof loadDoc>>) {
+  return Object.entries(doc.products || {}).filter(([, p]) => (p.usd || 0) >= 1).map(([slug, p]) => ({
+    slug, name: cap(slug), usd: p.usd!, summary: p.summary || "", anime: /anime/i.test(p.kind || ""),
+    height: p.specs?.find((x) => /height/i.test(x.label))?.value || "",
+    options: (p.options || []).map((o) => ({ title: o.title, usd: Math.max(0, ...o.choices.map((c) => c.usd || 0)), many: o.choices.filter((c) => c.add).length > 1 })),
+  }));
+}
+type Own = ReturnType<typeof ownModels>[number];
+const optionList = (m: Own) => and(m.options.map((o) => `${o.title.toLowerCase()} (+${money(o.usd)})`));
+
+// The model a question is about: named in it, or named last in the shopper's earlier messages.
+function about(msgs: Msg[], own: Own[], all: string[]) {
+  for (const m of msgs.filter((x) => x.role === "user").reverse()) {
+    const t = m.content.toLowerCase();
+    const named = all.filter((n) => new RegExp(`\\b${n}\\b`).test(t));
+    const hit = own.find((o) => named.includes(o.slug) || (o.anime && /anime/.test(t)));
+    if (hit && named.every((n) => n === hit.slug)) return hit;
+    if (named.length || /series 1/.test(t)) return undefined;
+  }
+}
+
+function fallback(msgs: Msg[], doc: Awaited<ReturnType<typeof loadDoc>>) {
+  const t = msgs[msgs.length - 1].content.toLowerCase();
   const s = doc.shop;
+  const own = ownModels(doc);
+  const her = about(msgs, own, Object.keys(doc.products || {}));
   if (/return|refund|money back|send (it|her) back/.test(t)) return "You have 14 days from the day your order arrives to return it. Email hello@eveholm.com with your order number and we send you the return details.";
+  if (her && /price|cost|how much|\$|total/.test(t) && !/weigh|heavy/.test(t)) {
+    const asked = /\b(without|no|not)\b/.test(t) ? [] : her.options.filter((o) => WORDS.some(([a, b]) => a.test(o.title) && b.test(t)));
+    const sum = her.usd + asked.reduce((n, o) => n + o.usd, 0);
+    return `${her.name} is ${money(her.usd)}.${asked.length ? ` With ${and(asked.map((o) => o.title.toLowerCase()))} she's ${money(sum)}.` : ""} Her paid options are ${optionList(her)}. Sea freight is ${s.shipCents ? `$${(s.shipCents / 100).toFixed(2)}` : "free"}, and air freight is about $450 extra.`;
+  }
   if (/how long|how fast|weeks|days|\bsea\b|\bair\b|freight|delivery time|shipping (time|cost|option)|express/.test(t)) return `Sea freight takes 3-4 weeks and is ${s.shipCents ? `$${(s.shipCents / 100).toFixed(2)}` : "free"}. Air freight takes 2-3 weeks for about $450 extra. Pick one above the Buy button on any product page.`;
   if (/track|where.*order|status|shipped|deliver/.test(t)) return "Tap the person icon at the top of the page, then enter your order number (it starts with EH) and the email you used. You'll see the live status and tracking.";
   if (/pay|card|crypto|usdt|bitcoin|klarna|stripe/.test(t)) return `You can pay by card through Stripe, or with USDT on ${s.crypto?.network || "Solana"} using "Pay with crypto" on any product page.`;
   if (/statement|bank|billing|discreet|privacy|private|package|box/.test(t)) return `Your card statement shows only ${s.billingName || "EVEHOLM"}, nothing about the product. Orders ship in one plain, unmarked box, and our emails never describe what's inside.`;
-  if (/series 2|next (series|batch|gen)|new (model|series|batch|doll)|coming soon|upcoming/.test(t)) return "A more advanced series is coming soon. Names, details and prices will be shown on the shop page first.";
-  if (/price|cost|how much|\$/.test(t)) return `Every Series 1 model is ${s.price}. Sea freight is ${s.shipCents ? `$${(s.shipCents / 100).toFixed(2)}` : "free"}, and air freight is about $450 extra.`;
+  if (her && /weigh|heavy|\bkg\b|lbs|pound|anatom|vagin|genital|nipple|butt|orifice|insert|hole|sex|nsfw|private part|nude|naked|skeleton|pose|posing|bend/.test(t)) return `${her.name}'s page lists everything confirmed so far. For that detail, email hello@eveholm.com and we'll check it for you before you order.`;
+  if (her && WORDS.some(([, b]) => b.test(t)) || her && /option|add-?on|custom|upgrade|module|colou?r/.test(t)) return `Yes, you can customize ${her!.name}. Her paid options are ${optionList(her!)}. Pick them on her page and the price updates as you go.`;
+  if (her && /\bai\b|voice|talk|walk|robot/.test(t)) return `The AI voice and AI movement add-ons are for Series 1. ${her.name}'s own options are ${optionList(her)}.`;
+  if (her && /height|tall|size|cup|breast|boob|material|silicone|tpe|hybrid|build|model|tell me|about|who|what|spec|info|anime|bonnie/.test(t)) return `${her.summary} She's ${money(her.usd)}, and her page has the photos and full details.`;
+  if (/series 2|next (series|batch|gen)|new (model|series|batch|doll)|coming soon|upcoming/.test(t)) return `${own.map((m) => `${m.name} is our newest model, at ${money(m.usd)}. `).join("")}A more advanced series is coming soon. Names, details and prices will be shown on the shop page first.`;
+  if (/price|cost|how much|\$/.test(t)) return `Every Series 1 model is ${s.price}. ${own.map((m) => `${m.name} is ${money(m.usd)}, with paid options from ${money(Math.min(...m.options.map((o) => o.usd)))}. `).join("")}Sea freight is ${s.shipCents ? `$${(s.shipCents / 100).toFixed(2)}` : "free"}, and air freight is about $450 extra.`;
   if (/ship|country|countries|international/.test(t)) return "We ship worldwide, in one plain, unmarked box. Pick your country at checkout. Import duties and local rules depend on where you live.";
   if (/anatom|vagin|genital|breast|boob|nipple|butt|orifice|insert|hole|intimate|sex|nsfw|private part|realistic body|nude|naked|function/.test(t)) return "Yes. Every Series 1 model (Ruby, Onyx and Pearl) has complete anatomical detail, with lifelike skin texture and an articulated alloy skeleton. You can add internal heating and an intimate motion module, and the waterproof exterior is hand-washable. For a specific detail not listed on the product page, email hello@eveholm.com.";
   if (/heat|warm|motion|module|vibrat/.test(t)) return "Optional modules are internal heating, an intimate motion module, AI voice and AI movement.";
@@ -43,7 +81,7 @@ function fallback(q: string, doc: Awaited<ReturnType<typeof loadDoc>>) {
   if (/pose|position|flexib|skeleton|joint|bend/.test(t)) return "Every model has an articulated internal alloy skeleton, so she can be posed naturally.";
   if (s.upgrade && /\bai\b|talk|move|walk|robot|animatron|express|blink|\bapp\b|subscri/.test(t)) return `The ${s.upgrade.name.replace(/^add /i, "")} upgrade (${s.upgrade.price}) fits all three models and is ${s.upgrade.status.toLowerCase()} right now. ${s.upgrade.body}`;
   if (/voice|ai|talk/.test(t)) return s.addon ? `The ${s.addon.name} module is ${s.addon.price} and is ${s.addon.status.toLowerCase()} right now.` : "Ask us at hello@eveholm.com.";
-  if (/ruby|onyx|pearl|model|height|weight|size|build|silicone|tpe|hybrid/.test(t)) return "Ruby is 168 cm, Onyx is 165 cm and Pearl is 170 cm. Height can be customized from 160 to 170 cm, and all three come in Full silicone, Hybrid or TPE builds. Each product page lists the full specs.";
+  if (/ruby|onyx|pearl|model|height|weight|size|build|silicone|tpe|hybrid/.test(t)) return `Ruby is 168 cm, Onyx is 165 cm and Pearl is 170 cm. Their height can be customized from 160 to 170 cm, and all three come in Full silicone, Hybrid or TPE builds.${own.map((m) => ` ${m.name} is ${m.height}${m.anime ? ", an anime character model" : ""}.`).join("")} Each product page lists the full specs.`;
   return "I can help with models, payment, privacy, shipping and order tracking. For anything else, email hello@eveholm.com.";
 }
 
@@ -62,7 +100,6 @@ export async function POST(req: Request) {
     .map((m) => ({ role: m.role, content: m.content.slice(0, 800) }));
   if (!msgs.length || msgs[msgs.length - 1].role !== "user") return NextResponse.json({ error: "Bad request" }, { status: 400 });
   const doc = await loadDoc();
-  const last = msgs[msgs.length - 1].content;
 
   const token = process.env.AI_GATEWAY_API_KEY || req.headers.get("x-vercel-oidc-token") || process.env.VERCEL_OIDC_TOKEN;
   if (token) {
@@ -94,5 +131,5 @@ ${facts(doc)}` },
       }
     } catch (e) { console.error("chat gateway", e); }
   }
-  return NextResponse.json({ reply: fallback(last, doc) });
+  return NextResponse.json({ reply: fallback(msgs, doc) });
 }
