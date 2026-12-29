@@ -155,6 +155,30 @@ function Carousel({ doc, si, editing }: { doc: Doc; si: number; editing?: boolea
 }
 
 // A model outside Series 1 has its own section under the hero, and stays out of the collection and the shop grid.
+// The model's own video. Plays silently at once; the button starts it over with sound and controls.
+function ModelFilm({ name, label }: { name: string; label: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [loud, setLoud] = useState(false);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    v.muted = true;
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) v.play().catch(() => {});
+  }, []);
+  function sound() {
+    const v = ref.current;
+    if (!v) return;
+    v.muted = false; v.currentTime = 0; v.play().catch(() => {});
+    setLoud(true);
+  }
+  return (
+    <div className="mfilm">
+      <video ref={ref} src={`/${name}.mp4`} poster={`/${name}.jpg`} width={1280} height={720} muted={!loud} loop={!loud} controls={loud} playsInline preload="metadata" aria-label={`${label} video`} />
+      {!loud && <button type="button" aria-label="Watch with sound" onClick={sound}><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M7 4.5v15l13-7.5z" /></svg>Sound</button>}
+    </div>
+  );
+}
+
 // The launch offer: what she costs now against her regular price, and for how many orders.
 function Offer({ p, name }: { p?: Product; name: string }) {
   const q = useQuote();
@@ -604,6 +628,7 @@ function ProductPage({ doc, slug, canBuy, onBag }: { doc: Doc; slug: string; can
   const photos = m.photos.filter((x): x is NonNullable<Media> => !!x && (x.kind === "image" || x.kind === "video"));
   return (
     <section className="pdp">
+      {p?.film && <ModelFilm name={p.film} label={m.name} />}
       <div className="pdp-g" ref={rail}>
         {photos.map((ph, i) => (
           <div key={i} className="pdp-s">{ph.kind === "image" ? <img src={ph.url} alt={`${m.name}, ${p?.kind || "life-size companion doll"}, photo ${i + 1}`} /> : <video src={ph.url} muted playsInline autoPlay loop />}</div>

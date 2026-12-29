@@ -6,7 +6,9 @@ export type Product = { summary: string; buildsTitle: string; builds: { name: st
   // Only for a model that isn't Series 1: its own price in USD, paid options, what it is, and a big spot at the top of the shop.
   usd?: number; options?: Option[]; kind?: string; featured?: string;
   // A launch offer on that price: the regular price it goes back to after the first orders. Raise usd to regular once they are gone.
-  offer?: { regular: number; first: number; note: string } };
+  offer?: { regular: number; first: number; note: string };
+  // Name of a video in /public, with a .jpg still next to it. Plays at the top of the model's page.
+  film?: string };
 export type Option = { title: string; choices: { label: string; add?: string; usd?: number; iris?: string; slit?: boolean }[] };
 export type Doc = {
   announce: string;
