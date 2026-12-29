@@ -15,7 +15,9 @@ export function priced(doc: Doc, slug: string, raw = "") {
   const base = Math.max(0, names.findIndex(has));
   const cents = [own ? Math.round(p!.usd! * 100) : priceCents(doc.shop.price) || 0, ...chosen.map((c) => Math.round((c.usd || 0) * 100))];
   const total = cents.reduce((a, b) => a + b, 0);
-  return { own, base, picks, cents, total, usd: total ? usd(total) : "", build: [names[base], ...chosen.map((c) => c.add)].filter(Boolean).join(", ") };
+  // What the launch offer takes off, as [regular, now] in cents. The crossed-out price includes the picked options.
+  const deal = own && p?.offer && p.offer.regular > p.usd! ? [Math.round(p.offer.regular * 100), cents[0]] : null;
+  return { own, deal, base, picks, cents, total, usd: total ? usd(total) : "", build: [names[base], ...chosen.map((c) => c.add)].filter(Boolean).join(", ") };
 }
 export type Priced = ReturnType<typeof priced>;
 

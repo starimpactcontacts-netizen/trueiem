@@ -816,3 +816,7 @@ h2{font-size:clamp(28px,7.4vw,42px);font-weight:500;line-height:1.1;letter-spaci
 
 .offer{margin-top:16px;font-size:15px;line-height:1.5;color:#4a4a4a}
 .offer-h{font-weight:500;color:var(--ink)}
+.was{display:inline-flex;align-items:baseline;gap:8px;font-size:20px;font-variant-numeric:tabular-nums}
+.was s{color:#8a8a8e;font-size:.85em}
+.was b{color:var(--ink);font-weight:500}
+.tile-p .was{font-size:inherit}.tile-p .was s{font-size:1em}

@@ -165,7 +165,7 @@ function Offer({ p, name }: { p?: Product; name: string }) {
   return (
     <div className="offer">
       <p className="offer-h">{Math.round((1 - p.usd / regular) * 100)}% off {name} for the first {first} orders</p>
-      <p>Regular price {at(regular)}, you save {save}.</p>
+      <p>You save {save}. After that she goes to her regular price, {at(regular)}.</p>
       <p>{note}</p>
     </div>
   );

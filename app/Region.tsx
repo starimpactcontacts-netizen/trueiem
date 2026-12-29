@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { REGIONS, money, type Quote } from "@/lib/regions";
-import { local, type Priced } from "@/lib/pricing";
+import { local, usd as dollars, type Priced } from "@/lib/pricing";
 export { money };
 
 const EU = new Set(["IE", "DE", "FR", "NL", "BE", "LU", "AT", "FI", "ES", "PT", "IT", "SE", "DK", "PL", "CZ", "GR", "RO", "HU", "BG", "HR", "SK", "SI", "LT", "LV", "EE", "CY", "MT"]);
@@ -102,29 +102,31 @@ function KlarnaMsg({ q, size }: { q: Quote; size: number }) {
 export function Price({ slug, item, className, size = 15, klarna }: { slug: string; item: Priced; className?: string; size?: number; klarna?: boolean | "tile" }) {
   const q = useItemQuote(slug, item);
   const usd = item.usd;
-  const local = fmt(q, usd);
+  const foreign = !!q?.amount && q.currency !== "usd";
+  const was = !item.deal ? "" : foreign ? money(q!, q!.amount + local(q!, item.deal[0]) - local(q!, item.deal[1])) : dollars(item.total + item.deal[0] - item.deal[1]);
+  const now = was ? <span className="was"><s>{was}</s> <b>{fmt(q, usd)}</b></span> : fmt(q, usd);
   // Cards: the monthly figure as plain text, full price under it. Klarna's terms show on the model page.
   const lead = q?.month ? `From ${money(q, q.month)}/mo` : q?.monthly;
   if (klarna === "tile" && lead) return (
     <div className={`kl ${className || ""}`}>
       <p className="kl-t">{lead}</p>
-      <p className="kl-p">{local}</p>
+      <p className="kl-p">{now}</p>
     </div>
   );
   if (klarna === true && q && q.pk && q.amount) return (
     <div className={`kl ${className || ""}`}>
       <KlarnaMsg q={q} size={size} />
-      <p className="kl-p">{local}</p>
+      <p className="kl-p">{now}</p>
     </div>
   );
   // EU picked where Klarna uses a local currency: the plan in euros. The Payment plan button opens it.
   if (klarna === true && q?.home && q.month && REGIONS[q.home]) return (
     <div className={`kl ${className || ""}`}>
       <p className="kl-t">From {money(q, q.month)}/mo</p>
-      <p className="kl-p">{local}</p>
+      <p className="kl-p">{now}</p>
     </div>
   );
-  return <p className={className}>{local}</p>;
+  return <p className={className}>{now}</p>;
 }
 
 // "Confirm your location" prompt, shown once to shoppers from a region with its own currency.
