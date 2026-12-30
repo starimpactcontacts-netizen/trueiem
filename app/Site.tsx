@@ -23,7 +23,7 @@ import { faqs, type Faq } from "@/lib/faq";
 export type EditKind = "text" | "long" | "media" | "link";
 export type EditTarget = { p: string; t: EditKind; list?: string; i?: number };
 
-type Props = { doc: Doc; editing?: boolean; onEdit?: (t: EditTarget) => void; product?: string; canBuy?: boolean; faq?: boolean; article?: ReactNode; thanks?: { ref: string; email: string | null } };
+type Props = { doc: Doc; editing?: boolean; onEdit?: (t: EditTarget) => void; product?: string; canBuy?: boolean; faq?: boolean; article?: ReactNode; thanks?: { ref: string; email: string | null; held?: boolean } };
 
 function ed(editing: boolean | undefined, p: string, t: EditKind, list?: string, i?: number) {
   if (!editing) return {};
@@ -519,9 +519,10 @@ function FaqPage({ doc }: { doc: Doc }) {
   );
 }
 
-function Buy({ slug, quote, build, label, delivery, crypto, onAdd }: { slug: string; quote: Quote | null; build?: string; label: string; delivery: "sea" | "air"; crypto?: { address: string; network?: string; coin?: string }; onAdd?: () => void }) {
+type Kind = "plan" | "buy" | "crypto" | "reserve";
+function Buy({ slug, quote, build, label, delivery, crypto, onAdd, hold }: { slug: string; hold?: string; quote: Quote | null; build?: string; label: string; delivery: "sea" | "air"; crypto?: { address: string; network?: string; coin?: string }; onAdd?: () => void }) {
   const region = useRegion();
-  const [busy, setBusy] = useState<"" | "plan" | "buy" | "crypto">("");
+  const [busy, setBusy] = useState<"" | Kind>("");
   // Coming back from Stripe or Klarna with the browser's back button: make the buttons usable again.
   useEffect(() => {
     const back = (e: PageTransitionEvent) => { if (e.persisted) setBusy(""); };
@@ -529,7 +530,7 @@ function Buy({ slug, quote, build, label, delivery, crypto, onAdd }: { slug: str
     return () => window.removeEventListener("pageshow", back);
   }, []);
   // plan: checkout with Klarna only, in the currency Klarna works in for this shopper.
-  function go(kind: "plan" | "buy" | "crypto") {
+  function go(kind: Kind) {
     const plan = kind === "plan";
     setAdult(); // The line above the buttons says that buying confirms it.
     // Klarna only takes the shopper's own currency. With EU picked, one tap still works:
@@ -537,11 +538,11 @@ function Buy({ slug, quote, build, label, delivery, crypto, onAdd }: { slug: str
     const country = (plan && quote?.home) || region;
     if (country !== region) setRegion(country, false);
     setBusy(kind);
-    trackEvent(kind === "crypto" ? "crypto_start" : plan ? "plan_click" : "buy_click", { model: slug, build });
+    trackEvent(kind === "crypto" ? "crypto_start" : plan ? "plan_click" : kind === "reserve" ? "reserve_click" : "buy_click", { model: slug, build });
     // Keep it in the bag until it is paid for, so leaving checkout never loses it.
     addToBag({ slug, build: build || "", delivery: delivery === "air" ? "air" : "sea" });
     buying({ slug, build: build || "" });
-    window.location.href = `/checkout?${new URLSearchParams({ model: slug, build: build || "", delivery, country, ...(plan ? { plan: "1", ...(region === "EU" && country !== region ? { eu: "1" } : {}) } : kind === "crypto" ? { pay: "crypto" } : {}) })}`;
+    window.location.href = `/checkout?${new URLSearchParams({ model: slug, build: build || "", delivery, country, ...(plan ? { plan: "1", ...(region === "EU" && country !== region ? { eu: "1" } : {}) } : kind === "crypto" ? { pay: "crypto" } : kind === "reserve" ? { reserve: "1" } : {}) })}`;
   }
   return (
     <div className="buy">
@@ -553,6 +554,8 @@ function Buy({ slug, quote, build, label, delivery, crypto, onAdd }: { slug: str
         <button type="button" className="pdp-btn pdp-btn2" onClick={() => go("plan")} disabled={!!busy}>{busy === "plan" ? "Opening checkout…" : "Pay in 30 days with Klarna"}</button>
       )}
       <button type="button" className="pdp-btn" onClick={() => go("buy")} disabled={!!busy}>{busy === "buy" ? "Opening checkout…" : label}</button>
+      {hold && <button type="button" className="pdp-btn pdp-btn2" onClick={() => go("reserve")} disabled={!!busy}>{busy === "reserve" ? "Opening checkout…" : `Reserve for ${hold}`}</button>}
+      {hold && <p className="pdp-note buy-h">Holds your spot and today&apos;s price for as long as you need. It comes off the total, and it&apos;s refundable until you pay the rest.</p>}
       {onAdd && <button type="button" className="pdp-btn pdp-btn2" onClick={onAdd} disabled={!!busy}>Add to bag</button>}
       {crypto?.address && (
         <button type="button" className="pdp-btn pdp-btn2" onClick={() => go("crypto")} disabled={!!busy}>{busy === "crypto" ? "Opening checkout…" : `Pay with crypto (${crypto.coin || "USDT"})`}</button>
@@ -584,7 +587,16 @@ function Privacy({ billing, coin }: { billing: string; coin?: string }) {
   );
 }
 
-function Thanks({ doc, t }: { doc: Doc; t: { ref: string; email: string | null } }) {
+function Thanks({ doc, t }: { doc: Doc; t: { ref: string; email: string | null; held?: boolean } }) {
+  if (t.held) return (
+    <section className="thanks">
+      <h1>You&apos;re reserved.</h1>
+      <p className="thanks-ref">Order {t.ref}</p>
+      <p>Your spot and today&apos;s price are held for you. We sent {t.email || "your email"} a link to pay the rest whenever you&apos;re ready.</p>
+      <p>Changed your mind before then? Email <a href="mailto:hello@eveholm.com">hello@eveholm.com</a> and we refund it. {doc.shop.billingName || "EVEHOLM"} is all your card statement shows.</p>
+      <a href="/" className="pdp-btn thanks-btn">Continue browsing</a>
+    </section>
+  );
   return (
     <section className="thanks">
       <h1>Thank you. Your order is in.</h1>
@@ -709,7 +721,7 @@ function ProductPage({ doc, slug, canBuy, onBag }: { doc: Doc; slug: string; can
                   <button type="button" role="radio" aria-checked={ship === "sea"} className={ship === "sea" ? "on" : ""} onClick={() => setShip("sea")}><span>By sea<small>3–4 weeks</small></span><span>Free</span></button>
                   <button type="button" role="radio" aria-checked={ship === "air"} className={ship === "air" ? "on" : ""} onClick={() => setShip("air")}><span>Air freight<small>2–3 weeks</small></span><span>+{airPrice}</span></button>
                 </div>
-                <Buy slug={m.slug} quote={quote} build={text} label={`Buy now${s.price ? ` · ${total}` : ""}`} delivery={ship} crypto={s.crypto} onAdd={add} />
+                <Buy slug={m.slug} quote={quote} build={text} label={`Buy now${s.price ? ` · ${total}` : ""}`} delivery={ship} crypto={s.crypto} onAdd={add} hold={p?.reserve ? plus(p.reserve).slice(1) : undefined} />
                 <Trust crypto={!!s.crypto?.address} />
               </>
             : <>
@@ -869,7 +881,7 @@ export default function Site({ doc: source, editing, onEdit, product, canBuy, fa
     if (editing) return;
     trackEvent("pageview");
     if (product) trackEvent("product_view", { model: product });
-    if (thanks) { try { sessionStorage.removeItem("eve_checkout"); } catch {} trackEvent("purchase", { ref: thanks.ref }); bought(); }
+    if (thanks) { try { sessionStorage.removeItem("eve_checkout"); } catch {} trackEvent(thanks.held ? "reserve_paid" : "purchase", { ref: thanks.ref }); bought(); }
   }, [editing, product, thanks]);
   const closeTrack = useCallback(() => { setTrack(false); if (location.hash === "#track") history.replaceState(null, "", location.pathname + location.search); }, []);
   useEffect(() => {

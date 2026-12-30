@@ -8,7 +8,9 @@ export type Product = { summary: string; buildsTitle: string; builds: { name: st
   // A launch offer on that price: the regular price it goes back to after the first orders. Raise usd to regular once they are gone.
   offer?: { regular: number; first: number; note: string };
   // Name of a video in /public, with a .jpg still next to it. Sits at the top of the model's page, after the YouTube one if set.
-  film?: string; youtube?: string };
+  film?: string; youtube?: string;
+  // What it costs, in USD, to reserve this model at today's price. It comes off the total. Leave out for no reservations.
+  reserve?: number };
 export type Option = { title: string; choices: { label: string; add?: string; usd?: number; iris?: string; slit?: boolean }[] };
 export type Doc = {
   announce: string;

@@ -12,8 +12,8 @@ const deal = (usd: number, o: { regular: number; first: number }) => `${Math.rou
 function facts(doc: Awaited<ReturnType<typeof loadDoc>>) {
   const s = doc.shop;
   const models = Object.entries(doc.products || {}).map(([k, p]) => {
-    const pp = p as { summary?: string; builds?: { name: string; body?: string }[]; specs?: { label: string; value: string }[]; usd?: number; offer?: { regular: number; first: number; note: string }; kind?: string; options?: { title: string; choices: { label: string; add?: string; usd?: number }[] }[] };
-    return `- Eveholm ${k.charAt(0).toUpperCase() + k.slice(1)}: ${pp.summary || ""}\n  Builds: ${(pp.builds || []).map((b) => b.name + (b.body ? ` (${b.body})` : "")).join("; ")}\n  Specs: ${(pp.specs || []).map((x) => `${x.label}: ${x.value}`).join("; ")}${pp.usd ? `\n  Not Series 1: a ${pp.kind}, $${pp.usd.toLocaleString("en-US")}. ${pp.offer ? `Launch offer: that is ${deal(pp.usd, pp.offer)}. ${pp.offer.note} ` : ""}Only the facts listed here are known about her. Paid options on her page: ${(pp.options || []).map((o) => `${o.title} (${o.choices.filter((c) => c.add).map((c) => `${c.label} +$${c.usd}`).join(", ")})`).join("; ")}` : ""}`;
+    const pp = p as { summary?: string; builds?: { name: string; body?: string }[]; specs?: { label: string; value: string }[]; usd?: number; reserve?: number; offer?: { regular: number; first: number; note: string }; kind?: string; options?: { title: string; choices: { label: string; add?: string; usd?: number }[] }[] };
+    return `- Eveholm ${k.charAt(0).toUpperCase() + k.slice(1)}: ${pp.summary || ""}\n  Builds: ${(pp.builds || []).map((b) => b.name + (b.body ? ` (${b.body})` : "")).join("; ")}\n  Specs: ${(pp.specs || []).map((x) => `${x.label}: ${x.value}`).join("; ")}${pp.usd ? `\n  Not Series 1: a ${pp.kind}, $${pp.usd.toLocaleString("en-US")}. ${pp.offer ? `Launch offer: that is ${deal(pp.usd, pp.offer)}. ${pp.offer.note} ` : ""}${pp.reserve ? `Reserve for $${pp.reserve} on her page: it holds the shopper's spot and today's price with no deadline, comes off the total, and is refundable until the rest is paid with the link in the reservation email. ` : ""}Only the facts listed here are known about her. Paid options on her page: ${(pp.options || []).map((o) => `${o.title} (${o.choices.filter((c) => c.add).map((c) => `${c.label} +$${c.usd}`).join(", ")})`).join("; ")}` : ""}`;
   }).join("\n");
   return `Height: customizable from 160 to 170 cm on every Series 1 model, agreed by email with hello@eveholm.com before ordering.
 Price: ${s.price || "see site"} for any Series 1 model and build. Delivery, chosen above the Buy button: sea freight, 3-4 weeks, ${s.shipCents ? `$${(s.shipCents / 100).toFixed(2)}` : "free"}; or air freight, 2-3 weeks, about $450 extra. Everything ships in one plain, unmarked box.
@@ -61,6 +61,10 @@ function fallback(msgs: Msg[], doc: Awaited<ReturnType<typeof loadDoc>>) {
   const own = ownModels(doc);
   const her = about(msgs, own, Object.keys(doc.products || {}));
   if (/\b(dut(y|ies)|customs|import(ed|s)?|tariffs?)\b/.test(t)) return "We cover import duties for some orders, depending on your country, but not all. Email hello@eveholm.com before you order and we confirm whether yours is covered. If it isn't, any import duties and local taxes are yours to pay.";
+  if (/\breserv|\bdeposit|hold (her|my|a|one)/.test(t)) {
+    const [slug, p] = Object.entries(doc.products || {}).find(([, x]) => x.reserve) || [];
+    if (slug && p?.reserve) return `You can reserve ${cap(slug)} for ${money(p.reserve)} on her page. It holds your spot and today's price for as long as you need, comes off the total, and is refundable until you pay the rest.`;
+  }
   if (/return|refund|money back|send (it|her) back/.test(t)) return "You have 14 days from the day your order arrives to return it. Email hello@eveholm.com with your order number and we send you the return details.";
   if (her && /price|cost|how much|\$|total/.test(t) && !/weigh|heavy/.test(t)) {
     const asked = /\b(without|no|not)\b/.test(t) ? [] : her.options.filter((o) => WORDS.some(([a, b]) => a.test(o.title) && b.test(t)));

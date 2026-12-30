@@ -16,7 +16,7 @@ export default async function Thanks({ searchParams }: P) {
   const s = q.payment_intent_client_secret || q.s;
   const key = process.env.STRIPE_SECRET_KEY;
   if (!s || !/^(cs_(live|test)_[A-Za-z0-9]{10,200}|pi_[A-Za-z0-9]{10,60}_secret_[A-Za-z0-9]{10,80})$/.test(s)) redirect("/");
-  let paid = false, open = false, ref = "", email: string | null = null;
+  let paid = false, open = false, ref = "", email: string | null = null, held = false;
   try {
     if (key) {
       const r = await fetch(`${process.env.STRIPE_API_BASE || "https://api.stripe.com"}/v1/checkout/sessions/${s}`, { headers: { Authorization: `Bearer ${key}` }, cache: "no-store" });
@@ -25,7 +25,7 @@ export default async function Thanks({ searchParams }: P) {
     } else {
       const r = await fetch(`${process.env.EVE_CHECKOUT_BRIDGE || "https://itflew.com/api/eve"}?s=${encodeURIComponent(s)}`, { cache: "no-store" });
       const j = r.ok ? await r.json() : null;
-      paid = !!j?.paid; open = !!j?.open; ref = j?.ref || ""; email = j?.email || null;
+      paid = !!j?.paid; open = !!j?.open; ref = j?.ref || ""; email = j?.email || null; held = !!j?.reserved;
     }
   } catch {}
   if (!paid) redirect(open ? "/checkout" : "/");
@@ -36,5 +36,5 @@ export default async function Thanks({ searchParams }: P) {
     } catch {}
   }
   const [doc, start] = await Promise.all([loadDoc(), visitorQuote()]);
-  return <RegionProvider start={start}><Site doc={doc} thanks={{ ref, email }} /></RegionProvider>;
+  return <RegionProvider start={start}><Site doc={doc} thanks={{ ref, email, held }} /></RegionProvider>;
 }

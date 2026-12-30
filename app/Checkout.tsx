@@ -4,14 +4,14 @@ import Logo from "./Logo";
 import { COUNTRIES } from "@/lib/countries";
 import { REGIONS } from "@/lib/regions";
 import { track } from "@/lib/track";
-import { isAdult } from "@/lib/adult";
+import { isAdult, setAdult } from "@/lib/adult";
 
 // Checkout on Eveholm's own page. Stripe supplies only the secure input fields and takes the payment.
 // If those can't load for any reason, the shopper is sent to Stripe's hosted page instead, so a sale is never blocked.
 
 type Way = "sea" | "air";
 // The open payment, as our server describes it. Prices only ever come from there.
-type Order = { secret: string; status: string; currency: string; total: number; price: number; sea: number | null; air: number | null; delivery: Way; pk?: string };
+type Order = { secret: string; status: string; currency: string; total: number; price: number; sea: number | null; air: number | null; delivery: Way; pk?: string; full?: number | null; deposit?: number | null };
 type Err = { message?: string };
 type El = { mount: (el: HTMLElement) => void; on: (e: string, f: (ev: never) => void) => void };
 type Elements = { create: (type: string, o: object) => El; submit: () => Promise<{ error?: Err }>; fetchUpdates: () => Promise<unknown> };
@@ -68,9 +68,22 @@ export function Resume() {
   return <main className="cko" />;
 }
 
-type Props = { home: string; slug: string; name: string; build: string; photo: string; billing: string; delivery: "sea" | "air"; plan: boolean; month: { sea: string; air: string } | null; later: boolean; airOk: boolean; swap: { where: string; sea: string; air: string } | null; eu: boolean; country: string; failed: boolean; code?: string };
+// The link to pay the rest of a reservation, once it is paid, refunded, or can't be read right now.
+export function Closed({ gone }: { gone: boolean }) {
+  return (
+    <main className="cko">
+      <section className="thanks">
+        <h1>{gone ? "This reservation is closed." : "We couldn't open your reservation."}</h1>
+        <p>{gone ? "It's already paid or was refunded. If that doesn't sound right, email" : "Please try the link again in a minute. If it still doesn't open, email"} <a href="mailto:hello@eveholm.com">hello@eveholm.com</a>.</p>
+        <a href="/#track" className="pdp-btn thanks-btn">Track your order</a>
+      </section>
+    </main>
+  );
+}
 
-export default function Checkout({ slug, name, build, photo, billing, delivery, plan, month, later, airOk, swap, eu, country, home, failed, code }: Props) {
+type Props = { reserve?: boolean; reserved?: string; home: string; slug: string; name: string; build: string; photo: string; billing: string; delivery: "sea" | "air"; plan: boolean; month: { sea: string; air: string } | null; later: boolean; airOk: boolean; swap: { where: string; sea: string; air: string } | null; eu: boolean; country: string; failed: boolean; code?: string };
+
+export default function Checkout({ slug, name, build, photo, billing, delivery, plan, month, later, airOk, swap, eu, country, home, failed, code, reserve, reserved }: Props) {
   const express = useRef<HTMLDivElement>(null), address = useRef<HTMLDivElement>(null), payment = useRef<HTMLDivElement>(null);
   const stripe = useRef<StripeObj | null>(null), elements = useRef<Elements | null>(null);
   const [ses, setSes] = useState<Order | null>(null);
@@ -82,6 +95,7 @@ export default function Checkout({ slug, name, build, photo, billing, delivery, 
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(failed ? "The payment wasn't completed and nothing was charged. You can try again or pick another way to pay." : "");
   const started = useRef(false);
+  const pay = reserve ? "reserve" : reserved ? "balance" : plan ? "plan" : "card";
 
   const money = (n: number, cur = ses?.currency || "usd") => new Intl.NumberFormat(REGIONS[country]?.locale || "en", { style: "currency", currency: cur.toUpperCase(), minimumFractionDigits: n % 100 ? 2 : 0, maximumFractionDigits: n % 100 ? 2 : 0 }).format(n / 100);
   const show = (o: Order) => { now.current = o; setSes(o); };
@@ -100,13 +114,14 @@ export default function Checkout({ slug, name, build, photo, billing, delivery, 
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    if (!isAdult()) { window.location.replace(`/shop/${slug}`); return; }
+    if (!reserved && !isAdult()) { window.location.replace(`/shop/${slug}`); return; }
 
-    const about = { model: slug, pay: plan ? "plan" : "card" };
+    if (reserved) setAdult(); // Confirmed when they reserved.
+    const about = { model: slug, pay };
     track("pageview");
     track("checkout_open", about);
-    const q = new URLSearchParams({ model: slug, build, delivery, country, ...(plan ? { plan: "1" } : {}), ...(eu ? { eu: "1" } : {}), ...(code ? { code } : {}) }).toString();
-    const post = (page: boolean) => api({ slug, build, plan, delivery, country, page, ...(code ? { code } : {}) });
+    const q = new URLSearchParams({ ...(reserve ? { reserve: "1" } : {}), ...(reserved ? { reserved } : {}), model: slug, build, delivery, country, ...(plan ? { plan: "1" } : {}), ...(eu ? { eu: "1" } : {}), ...(code ? { code } : {}) }).toString();
+    const post = (page: boolean) => api({ slug, build, plan, delivery, country, page, ...(reserve ? { reserve: true } : {}), ...(reserved ? { reserved } : {}), ...(code ? { code } : {}) });
     let over = false;
     const hosted = async () => {
       if (over) return;
@@ -145,10 +160,11 @@ export default function Checkout({ slug, name, build, photo, billing, delivery, 
           ex.on("click", (e: Express) => {
             const o = now.current!;
             const ways = (["sea", "air"] as const).filter((w) => o[w] !== null).sort((a) => (a === o.delivery ? -1 : 1));
+            if (reserve) return e.resolve({ emailRequired: true });
             e.resolve({ emailRequired: true, phoneNumberRequired: true, shippingAddressRequired: true, allowedShippingCountries: COUNTRIES, shippingRates: ways.map((w) => ({ id: w, displayName: WAYS[w].join(", "), amount: o[w] })) });
           });
-          ex.on("shippingaddresschange", (e: Express) => e.resolve());
-          ex.on("shippingratechange", async (e: Express) => {
+          if (!reserve) ex.on("shippingaddresschange", (e: Express) => e.resolve());
+          if (!reserve) ex.on("shippingratechange", async (e: Express) => {
             try { await save({ delivery: e.shippingRate?.id === "air" ? "air" : "sea" }); e.resolve(); } catch { e.reject(); }
           });
           ex.on("confirm", async (e: Express) => {
@@ -156,19 +172,19 @@ export default function Checkout({ slug, name, build, photo, billing, delivery, 
             const b = e.billingDetails, a = e.shippingAddress;
             try {
               track("pay_click", { model: slug, pay: "wallet" });
-              await save({ email: b?.email, ...(now.current ? { delivery: now.current.delivery } : {}) });
+              await save({ email: b?.email, ...(now.current && !reserve ? { delivery: now.current.delivery } : {}) });
               const r = await st.confirmPayment({ elements: el, confirmParams: { return_url: back(), ...(a ? { shipping: { name: a.name, phone: b?.phone, address: Object.fromEntries(Object.entries(a.address).filter(([, v]) => v)) } } : {}) } });
               if (r.error) setErr(r.error.message || "The payment didn't go through. Please try again.");
             } catch { e.paymentFailed(); setErr("Something went wrong and the payment didn't go through. Please try again."); }
           });
           ex.mount(express.current!);
         }
-        const ad = el.create("address", { mode: "shipping", allowedCountries: COUNTRIES, ...(COUNTRIES.includes(home) ? { defaultValues: { address: { country: home } } } : {}), fields: { phone: "always" }, validation: { phone: { required: "always" } } });
-        ad.mount(address.current!);
-        const pay = el.create("payment", { layout: { type: "accordion", radios: "always", spacedAccordionItems: false, defaultCollapsed: false }, paymentMethodOrder: ["card", "klarna"], wallets: { applePay: "never", googlePay: "never", link: "never" }, terms: { card: "never" }, fields: { billingDetails: { email: "never" } } });
-        pay.on("ready", () => { over = true; clearTimeout(slow); setReady(true); track("checkout_ready", about); });
-        pay.on("loaderror", (e: { error?: { message?: string } }) => { console.error("checkout fields", e?.error?.message); clearTimeout(slow); hosted(); });
-        pay.mount(payment.current!);
+        const ad = reserve ? null : el.create("address", { mode: "shipping", allowedCountries: COUNTRIES, ...(COUNTRIES.includes(home) ? { defaultValues: { address: { country: home } } } : {}), fields: { phone: "always" }, validation: { phone: { required: "always" } } });
+        ad?.mount(address.current!);
+        const card = el.create("payment", { layout: { type: "accordion", radios: "always", spacedAccordionItems: false, defaultCollapsed: false }, paymentMethodOrder: ["card", "klarna"], wallets: { applePay: "never", googlePay: "never", link: "never" }, terms: { card: "never" }, fields: { billingDetails: { email: "never" } } });
+        card.on("ready", () => { over = true; clearTimeout(slow); setReady(true); track("checkout_ready", about); });
+        card.on("loaderror", (e: { error?: { message?: string } }) => { console.error("checkout fields", e?.error?.message); clearTimeout(slow); hosted(); });
+        card.mount(payment.current!);
       };
       await open(!reuse);
     })().catch((e) => { console.error("checkout", e?.message); clearTimeout(slow); hosted(); });
@@ -181,7 +197,7 @@ export default function Checkout({ slug, name, build, photo, billing, delivery, 
     return EMAIL.test(v);
   }
 
-  async function pay(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
     const st = stripe.current, el = elements.current;
     if (!st || !el || busy) return;
@@ -193,7 +209,7 @@ export default function Checkout({ slug, name, build, photo, billing, delivery, 
         if (!mail) document.getElementById("cko-email")?.focus();
         setErr("Please check the fields marked above."); setBusy(false); return;
       }
-      track("pay_click", { model: slug, pay: plan ? "plan" : "card" });
+      track("pay_click", { model: slug, pay });
       await save({ email: email.trim() });
       // Goes on to the thank-you page by itself; it only comes back here if the payment failed.
       const r = await st.confirmPayment({ elements: el, confirmParams: { return_url: back(), payment_method_data: { billing_details: { email: email.trim() } } } });
@@ -222,19 +238,20 @@ export default function Checkout({ slug, name, build, photo, billing, delivery, 
           <div className="cko-item">
             {photo && <img src={photo} alt={name} />}
             <div><p className="cko-n">{name}</p><p>{build}</p></div>
-            <p className="cko-n">{ses ? money(ses.price) : ""}</p>
+            <p className="cko-n">{ses ? money(ses.full || ses.price) : ""}</p>
           </div>
           <dl>
-            <div><dt>Delivery</dt><dd>{ses ? (ship ? money(ship) : "Free") : ""}</dd></div>
-            <div className="cko-tot"><dt>Total</dt><dd>{ses ? money(ses.total) : ""}</dd></div>
+            {!!ses?.deposit && <div><dt>Already paid</dt><dd>−{money(ses.deposit)}</dd></div>}
+            {reserve ? <div><dt>Left to pay later</dt><dd>{ses?.full ? money(ses.full - ses.total) : ""}</dd></div> : <div><dt>Delivery</dt><dd>{ses ? (ship ? money(ship) : "Free") : ""}</dd></div>}
+            <div className="cko-tot"><dt>{reserve ? "Pay today" : "Total"}</dt><dd>{ses ? money(ses.total) : ""}</dd></div>
           </dl>
           <ul>
             <li>Card statement shows only {billing}</li>
-            <li>One plain, unmarked box</li>
-            <li>14-day returns</li>
+            <li>{reserve ? "Pay the rest whenever you're ready" : "One plain, unmarked box"}</li>
+            <li>{reserve ? "Refundable until you pay the rest" : "14-day returns"}</li>
           </ul>
         </aside>
-        <form className="cko-f" onSubmit={pay} noValidate>
+        <form className="cko-f" onSubmit={submit} noValidate>
           {plan && (
             <div className="cko-kl">
               <span className="cko-k" aria-hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M4.592 2v20H0V2h4.592zm11.46 0c0 4.194-1.583 8.105-4.415 11.068l-.278.283L17.702 22h-5.668l-6.893-9.4 1.779-1.332c2.858-2.14 4.535-5.378 4.637-8.924L11.562 2h4.49zM21.5 17a2.5 2.5 0 110 5 2.5 2.5 0 010-5z" /></svg></span>
@@ -251,11 +268,11 @@ export default function Checkout({ slug, name, build, photo, billing, delivery, 
             <input id="cko-email" className={mailErr ? "bad" : ""} type="email" autoComplete="email" inputMode="email" placeholder="Email" aria-label="Email" aria-invalid={!!mailErr} value={email} onChange={(e) => { setEmail(e.target.value); setMailErr(""); }} onBlur={() => { if (email.trim() && checkMail()) save({ email: email.trim() }).catch(() => {}); }} />
             {mailErr && <p className="cko-e" role="alert">{mailErr}</p>}
           </section>
-          <section>
+          {!reserve && <section>
             <h2>Where should we send it?</h2>
             <div ref={address} className={ready ? "" : "cko-wait"} />
-          </section>
-          {ses && (
+          </section>}
+          {ses && !reserve && (
             <section>
               <h2>Delivery</h2>
               <div className="ship" role="radiogroup" aria-label="Delivery">
@@ -271,7 +288,7 @@ export default function Checkout({ slug, name, build, photo, billing, delivery, 
           </section>
           {err && <p className="cko-e cko-err" role="alert">{err}</p>}
           <p className="cko-note cko-agree">By paying you confirm you are 18 or older and agree to our <a href="/terms" target="_blank">terms of sale</a>. See how we handle your data in our <a href="/privacy" target="_blank">privacy policy</a>.</p>
-          <button className="pdp-btn cko-pay" disabled={!ready || busy}>{busy ? (plan ? "Opening Klarna…" : "Processing…") : plan && ready ? "Continue to Klarna" : ses && ready ? `Pay ${money(ses.total)}` : "Loading secure payment…"}</button>
+          <button className="pdp-btn cko-pay" disabled={!ready || busy}>{busy ? (plan ? "Opening Klarna…" : "Processing…") : plan && ready ? "Continue to Klarna" : ses && ready ? `${reserve ? "Reserve for" : "Pay"} ${money(ses.total)}` : "Loading secure payment…"}</button>
           <p className="cko-note">{plan ? "Klarna decides who is approved and shows the exact cost and terms before you agree to anything." : "Payments are processed securely by Stripe. We never see your card number."}</p>
           <p className="cko-note">Questions? <a href="mailto:hello@eveholm.com">hello@eveholm.com</a></p>
         </form>

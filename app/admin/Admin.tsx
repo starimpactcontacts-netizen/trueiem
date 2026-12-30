@@ -162,7 +162,7 @@ export default function Admin({ initial }: { initial: Doc }) {
                   if (st === "paid" && o.method !== "card" && !confirm(`Mark ${o.ref} as paid? The buyer gets an email that ${Number(o.amount).toFixed(2)} USDT arrived.`)) return;
                   try { await rpc("eve_order_status", { pw, order_ref: o.ref, new_status: st }); setOrders((l) => l!.map((x) => x.ref === o.ref ? { ...x, status: st } : x)); } catch (err: any) { setMsg(err.message); }
                 }}>
-                  {["awaiting_payment", "paid", "shipped", "out_for_delivery", "delivered", "cancelled"].map((x) => <option key={x} value={x}>{x.replace(/_/g, " ")}</option>)}
+                  {["awaiting_payment", "reserved", "paid", "shipped", "out_for_delivery", "delivered", "cancelled"].map((x) => <option key={x} value={x}>{x.replace(/_/g, " ")}</option>)}
                 </select>
                 <form className="adm-ship" onSubmit={async (e) => {
                   e.preventDefault();

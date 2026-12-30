@@ -39,6 +39,8 @@ export default async function TermsRoute() {
                 <li>Klarna payment plans are an agreement between you and Klarna, under Klarna’s own terms. Klarna decides who is approved.</li>
                 {s.crypto?.address && <li>{s.crypto.coin || "USDT"} payments must be sent on {s.crypto.network || "Solana"}, for the amount and to the address shown. A transfer sent to another address or network usually cannot be recovered.</li>}
               </ul>
+              <h2>Reservations</h2>
+              <p>On some models you can pay a small amount to reserve. It holds your place and the price shown that day, with no end date, and comes off the total. Import duties and air freight are not part of that price. You can cancel and get the amount back in full any time before you pay the rest. If we can no longer supply the model, we refund it.</p>
               <h2>The product</h2>
               <p>Series 1 is a limited first run for the first 250 customers. Height can be customized from 160 to 170 cm if you agree it with us by email before you order. Weight and measurements can vary slightly by build. Series 1 does not talk or move by itself unless you add an AI add-on that does so, and it does not walk.</p>
               <h2>Delivery</h2>

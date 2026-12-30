@@ -7,6 +7,7 @@ import { MAP_W, MAP_H, MAP_DOTS, MAP_PINS } from "@/lib/worldmap";
 const STEPS = ["Ordered", "Confirmed", "Shipped", "Delivered"];
 const STATUS: Record<string, { h: string; step: number; s: string }> = {
   awaiting_payment: { h: "Awaiting payment", step: 0, s: "Your order is reserved. It is confirmed as soon as your payment arrives." },
+  reserved: { h: "Reserved for you", step: 0, s: "Your spot and price are held. Pay the rest whenever you're ready." },
   paid: { h: "Preparing your order", step: 1, s: "Payment confirmed. Your order is being prepared for shipping." },
   shipped: { h: "On its way", step: 2, s: "Your order has shipped in one plain, unmarked box." },
   out_for_delivery: { h: "Out for delivery", step: 2.6, s: "Your order is with the local courier and arrives soon." },
@@ -74,6 +75,9 @@ function Result({ o, again }: { o: Extract<TrackResult, { ok: true }>["order"]; 
           </>
         )}
       </div>
+      {o.status === "reserved" && o.pay && (
+        <a className="pdp-btn" href={`/checkout?reserved=${o.pay}`}>Pay the rest{o.left ? ` · ${new Intl.NumberFormat("en", { style: "currency", currency: (o.currency || "usd").toUpperCase() }).format(Number(o.left))}` : ""}</a>
+      )}
       {o.tracking_url && <a className="pdp-btn" href={o.tracking_url} target="_blank" rel="noopener noreferrer">Track with {o.carrier || "carrier"}</a>}
       <button type="button" className="tagain" onClick={again}>Track another order</button>
     </div>

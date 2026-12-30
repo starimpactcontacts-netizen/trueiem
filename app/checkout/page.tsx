@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { loadDoc, modelsOf } from "@/lib/content";
-import Checkout, { Resume } from "../Checkout";
+import Checkout, { Closed, Resume } from "../Checkout";
 import CryptoCheckout from "../CryptoCheckout";
 import { headers } from "next/headers";
 import { REGIONS, money, payLater, planAir, type Quote } from "@/lib/regions";
@@ -16,6 +16,17 @@ export default async function CheckoutPage({ searchParams }: P) {
   const q = await searchParams;
   const one = (k: string) => (typeof q[k] === "string" ? (q[k] as string) : "");
   const doc = await loadDoc();
+  // The "pay the rest" link from a reservation email. What was reserved comes from the payment itself.
+  const reserved = /^pi_[A-Za-z0-9]{10,60}$/.test(one("reserved")) ? one("reserved") : "";
+  if (reserved) {
+    const r = await fetch(`${process.env.EVE_CHECKOUT_BRIDGE || "https://itflew.com/api/eve"}?reserved=${reserved}`, { cache: "no-store" }).then((x) => (x.ok || x.status === 404 ? x.json() : null)).catch(() => null) as { model?: string | null; build?: string; country?: string } | null;
+    const held = modelsOf(doc).find((x) => x.slug === r?.model);
+    if (!held) return <Closed gone={!!r} />;
+    const at = REGIONS[r?.country || ""] ? r!.country! : "US";
+    const here = ((await headers()).get("x-vercel-ip-country") || "").toUpperCase();
+    return <Checkout slug={held.slug} name={held.name} build={r?.build || ""} photo={held.photos.find((x) => x?.kind === "image")?.url || ""} billing={doc.shop.billingName || "EVEHOLM"}
+      delivery="sea" plan={false} month={null} later={false} airOk swap={null} eu={false} country={at} home={at === "US" || at === "EU" ? here || at : at} failed={one("failed") === "1"} reserved={reserved} />;
+  }
   const m = modelsOf(doc).find((x) => x.slug === one("model"));
   const item = m && priced(doc, m.slug, one("build"));
   if (!m || !item?.total) return <Resume />;
@@ -31,7 +42,8 @@ export default async function CheckoutPage({ searchParams }: P) {
     <CryptoCheckout slug={m.slug} name={m.name} build={build} photo={photo} delivery={delivery} country={home}
       price={item.total / 100} sea={Number(doc.shop.shipCents || 0) / 100} coin={c.coin || "USDT"} network={c.network || "Solana"} address={c.address} />
   );
-  const plan = one("plan") === "1";
+  const reserve = one("reserve") === "1" && !!doc.products?.[m.slug]?.reserve;
+  const plan = one("plan") === "1" && !reserve;
   // Buyers who picked EU can come from any country; Klarna's plans depend on which one.
   const from = plan ? seen : "";
   const eu = plan && one("eu") === "1" && country !== "EU";
@@ -51,7 +63,7 @@ export default async function CheckoutPage({ searchParams }: P) {
       delivery={plan && !planAir(quote) ? "sea" : delivery}
       plan={plan} month={month} later={payLater(quote)} airOk={!plan || planAir(quote)} swap={swap} eu={eu}
       country={country} home={home}
-      failed={one("failed") === "1"} code={one("code").slice(0, 80)}
+      failed={one("failed") === "1"} code={one("code").slice(0, 80)} reserve={reserve}
     />
   );
 }

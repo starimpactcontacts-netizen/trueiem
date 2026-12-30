@@ -32,7 +32,7 @@ export async function cryptoOrder(_: unknown, form: FormData): Promise<CryptoRes
   return { ok: true, ref: data.ref, amount: Number(data.amount), network: data.network, address: data.address };
 }
 
-export type TrackedOrder = { ref: string; status: string; method: string; model: string; build: string | null; created_at: string; shipped_at: string | null; carrier: string | null; tracking_number: string | null; tracking_url: string | null; city: string | null; country: string | null; amount: number | null; network: string | null; wallet: string | null };
+export type TrackedOrder = { ref: string; status: string; method: string; model: string; build: string | null; created_at: string; shipped_at: string | null; carrier: string | null; tracking_number: string | null; tracking_url: string | null; city: string | null; country: string | null; amount: number | null; network: string | null; wallet: string | null; left?: number | null; currency?: string | null; pay?: string | null };
 export type TrackResult = { ok: true; order: TrackedOrder } | { ok: false; msg: string };
 
 export async function trackOrder(_: unknown, form: FormData): Promise<TrackResult> {
