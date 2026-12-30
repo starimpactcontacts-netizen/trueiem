@@ -10,7 +10,9 @@ export type Product = { summary: string; buildsTitle: string; builds: { name: st
   // Name of a video in /public, with a .jpg still next to it. Sits at the top of the model's page, after the YouTube one if set.
   film?: string; youtube?: string;
   // What it costs, in USD, to reserve this model at today's price. It comes off the total. Leave out for no reservations.
-  reserve?: number };
+  reserve?: number;
+  // A short line on who makes this model, shown under its details.
+  maker?: string };
 export type Option = { title: string; choices: { label: string; add?: string; usd?: number; iris?: string; slit?: boolean }[] };
 export type Doc = {
   announce: string;

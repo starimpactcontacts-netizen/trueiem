@@ -769,6 +769,7 @@ function ProductPage({ doc, slug, canBuy, onBag }: { doc: Doc; slug: string; can
             <p><a href="/specs-safety">Read the full specs and safety page</a></p>
           </Acc>
         </div>
+        {p?.maker && <p className="pdp-note">{p.maker}</p>}
         <div className="pdp-faq">
           <h2>Questions about {m.short}</h2>
           <FaqList items={faqs(doc).flatMap((g) => g.items).filter((x) => x.product && !(item.own && x.series))} />
