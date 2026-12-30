@@ -8,6 +8,7 @@ import Made, { Skin } from "./Made";
 import Film from "./Film";
 import { SOCIALS } from "@/lib/social";
 import Assist, { AssistBar } from "./Assist";
+import { setBy } from "@/lib/by";
 import Cookies from "./Cookies";
 import Trust, { TrustStrip } from "./Trust";
 import Value from "./Value";
@@ -882,6 +883,9 @@ export default function Site({ doc: source, editing, onEdit, product, canBuy, fa
   useEffect(() => {
     if (editing) return;
     trackEvent("pageview");
+    // Arrived through a creator's link. The address is tidied so the code isn't shared on by accident.
+    const at = new URL(location.href), by = at.searchParams.get("by") || "";
+    if (/^[A-Z0-9]{3,20}$/.test(by)) { setBy(by); trackEvent("creator_visit", { code: by }); at.searchParams.delete("by"); history.replaceState(null, "", at.pathname + at.search + at.hash); }
     if (product) trackEvent("product_view", { model: product });
     if (thanks) { try { sessionStorage.removeItem("eve_checkout"); } catch {} trackEvent(thanks.held ? "reserve_paid" : "purchase", { ref: thanks.ref }); bought(); }
   }, [editing, product, thanks]);

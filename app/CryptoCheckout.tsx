@@ -3,6 +3,7 @@ import { startTransition, useActionState, useEffect, useState } from "react";
 import qrcode from "qrcode-generator";
 import Logo from "./Logo";
 import { Back, Lock } from "./Checkout";
+import CreatorCode from "./CreatorCode";
 import { cryptoOrder, type CryptoResult } from "./actions";
 import { COUNTRY_NAMES } from "@/lib/countries";
 import { track } from "@/lib/track";
@@ -152,6 +153,7 @@ export default function CryptoCheckout({ slug, name, build, photo, delivery, cou
                   <input {...f("phone")} type="tel" placeholder="Phone (for the courier)" aria-label="Phone (for the courier)" autoComplete="tel" />
                 </div>
               </section>
+              <CreatorCode />
               {(bad.length > 0 || (state && !state.ok && !pending)) && <p className="cko-e cko-err" role="alert">{bad.length ? `Still needed: ${bad.map((k) => NEED[k]).join(", ")}.` : state && !state.ok ? state.msg : ""}</p>}
               <p className="cko-note cko-agree">By ordering you confirm you are 18 or older and agree to our <a href="/terms" target="_blank">terms of sale</a>. See how we handle your data in our <a href="/privacy" target="_blank">privacy policy</a>.</p>
               <button className="pdp-btn cko-pay" disabled={pending}>{pending ? "Confirming…" : "Confirm order"}</button>

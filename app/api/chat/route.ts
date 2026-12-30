@@ -65,6 +65,7 @@ function fallback(msgs: Msg[], doc: Awaited<ReturnType<typeof loadDoc>>) {
     const [slug, p] = Object.entries(doc.products || {}).find(([, x]) => x.reserve) || [];
     if (slug && p?.reserve) return `You can reserve ${cap(slug)} for ${money(p.reserve)} on her page. It holds your spot and today's price for as long as you need, comes off the total, and is refundable until you pay the rest.`;
   }
+  if (/\b(creators?|affiliates?|commission|referral|partner program|promote you|influencers?)\b/.test(t)) return "Creators earn 10% of every order placed with their code. Join at eveholm.com/creators with just your email, and you get your own link.";
   if (/return|refund|money back|send (it|her) back/.test(t)) return "You have 14 days from the day your order arrives to return it. Email hello@eveholm.com with your order number and we send you the return details.";
   if (her && /price|cost|how much|\$|total/.test(t) && !/weigh|heavy/.test(t)) {
     const asked = /\b(without|no|not)\b/.test(t) ? [] : her.options.filter((o) => WORDS.some(([a, b]) => a.test(o.title) && b.test(t)));

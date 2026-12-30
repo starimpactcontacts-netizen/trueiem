@@ -12,6 +12,16 @@ export async function joinWaitlist(_: unknown, form: FormData): Promise<{ ok: bo
   return { ok: true, msg: "You're on the list. We will email you first." };
 }
 
+// The code as it is saved, "" when there is no such code.
+export async function checkCode(raw: string): Promise<string> {
+  const c = String(raw).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 20);
+  if (c.length < 3) return "";
+  const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!);
+  const { data, error } = await sb.rpc("eve_code_ok", { c });
+  if (error) throw new Error("code");
+  return typeof data === "string" ? data : "";
+}
+
 export type CryptoResult = { ok: true; ref: string; amount: number; network: string; address: string } | { ok: false; msg: string };
 
 export async function cryptoOrder(_: unknown, form: FormData): Promise<CryptoResult> {
@@ -27,6 +37,7 @@ export async function cryptoOrder(_: unknown, form: FormData): Promise<CryptoRes
     address: { line1: g("line1"), line2: g("line2"), city: g("city"), state: g("state"), postal_code: g("postal_code"), country: g("country") },
     delivery: g("delivery") === "air" ? "air" : "sea",
     cents: Number(g("cents")) || null,
+    ...(/^[A-Z0-9]{3,20}$/.test(g("creator")) ? { creator: g("creator") } : {}),
   });
   if (error || !data?.ref) return { ok: false, msg: error?.message && error.message.length < 120 ? error.message : "Something went wrong. Try again." };
   return { ok: true, ref: data.ref, amount: Number(data.amount), network: data.network, address: data.address };

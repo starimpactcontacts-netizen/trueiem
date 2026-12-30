@@ -24,7 +24,7 @@ export default async function TermsRoute() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(crumbsLd("Terms of sale", PATH)) }} />
       <RegionProvider start={start}>
         <Site doc={doc} article={
-          <Guide title="Terms of sale" dek="The terms that apply when you use eveholm.com or buy from us, in plain language." by={<>Last updated <time dateTime="2026-12-25">25 December 2026</time>.</>}>
+          <Guide title="Terms of sale" dek="The terms that apply when you use eveholm.com or buy from us, in plain language." by={<>Last updated <time dateTime="2026-12-30">30 December 2026</time>.</>}>
             <div className="art-b">
               <h2>Who you are buying from</h2>
               <p>You are buying from Eveholm, the store at eveholm.com. You can reach us at {mail}.</p>
@@ -53,6 +53,16 @@ export default async function TermsRoute() {
               <p>Follow the care advice in our <a href="/faq">FAQ</a>. She is heavy, so plan for two people when you lift the box. We are not responsible for damage caused by using, cleaning or storing her against that advice.</p>
               <h2>The website and chat</h2>
               <p>The text, photos and design on this site belong to Eveholm or its partners, and you may not copy them to sell your own products. The chat gives automatic answers that can be wrong. For anything important, email us.</p>
+              <h2 id="creators">Creator program</h2>
+              <p>Creators share a code and earn commission on orders placed with it. By joining you agree to this:</p>
+              <ul>
+                <li>You earn 10% of the price of the order in US dollars, without freight. It is shown in your creator account.</li>
+                <li>We pay it after the order is delivered and its 14-day return period has ended. Cancelled, returned, refunded or disputed orders earn nothing, and neither do your own orders.</li>
+                <li>Say clearly in every post that you earn from sales, for example “ad” or “paid partnership”. The law requires it in most countries.</li>
+                <li>Only say things that are true. Don’t pretend to be Eveholm, send spam, or promote us to anyone under 18, and follow the rules of the platform you post on.</li>
+                <li>You are 18 or older, and you pay any tax on what you earn.</li>
+                <li>You can leave at any time. We can change or end the program, or switch off a code that breaks these rules. Commission you have already earned fairly is still paid.</li>
+              </ul>
               <h2>Our responsibility</h2>
               <p>We are responsible for loss you suffer because we broke these terms, as long as that loss was foreseeable. Nothing here limits responsibility that the law does not allow us to limit.</p>
               <h2>Your legal rights come first</h2>

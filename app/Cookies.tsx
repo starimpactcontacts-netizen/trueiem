@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { keepBy } from "@/lib/by";
 import { consent, track } from "@/lib/track";
 
 export default function Cookies({ raised }: { raised?: boolean }) {
@@ -18,6 +19,7 @@ export default function Cookies({ raised }: { raised?: boolean }) {
   const pick = (v: "yes" | "no") => {
     try { localStorage.setItem("eve_consent", v); } catch {}
     if (v === "no") document.cookie = "eve_vid=; Max-Age=0; Path=/";
+    keepBy();
     track("consent", { choice: v });
     setOn(false); setTimeout(() => setShow(false), 350);
   };

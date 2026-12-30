@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { keepBy } from "@/lib/by";
 import { consent } from "@/lib/track";
 
 // Lets a visitor change the analytics choice later, as easily as they made it.
@@ -12,6 +13,7 @@ export default function CookieChoice() {
       document.cookie = "eve_vid=; Max-Age=0; Path=/";
       try { sessionStorage.removeItem("eve_sid"); } catch {}
     }
+    keepBy();
     setV(x);
   };
   return (

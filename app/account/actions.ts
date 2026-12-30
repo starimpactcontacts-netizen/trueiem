@@ -22,6 +22,7 @@ export async function signIn(_: Step, form: FormData): Promise<Step> {
   if (!data) return { step: "code", email, msg: "That code is wrong or has expired." };
   (await cookies()).set(COOKIE, String(data), { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 90 * 86400 });
   revalidatePath("/account");
+  revalidatePath("/creators");
   return { step: "email", email: "" };
 }
 
@@ -30,4 +31,5 @@ export async function signOut() {
   if (t) await db().rpc("eve_logout", { token: t });
   (await cookies()).delete(COOKIE);
   revalidatePath("/account");
+  revalidatePath("/creators");
 }

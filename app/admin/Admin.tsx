@@ -23,6 +23,7 @@ export default function Admin({ initial }: { initial: Doc }) {
   const [busy, setBusy] = useState(false);
   const [pwSheet, setPwSheet] = useState(false);
   const [orders, setOrders] = useState<any[] | null>(null);
+  const [creators, setCreators] = useState<any[] | null>(null);
   const [stats, setStats] = useState<any | null>(null);
   const [range, setRange] = useState(7);
   const [hide, setHide] = useState(true);
@@ -99,6 +100,7 @@ export default function Admin({ initial }: { initial: Doc }) {
         <span>{msg || (dirty ? "Unpublished changes" : "Double-tap anything to edit")}</span>
         <button onClick={() => loadStats()} className="adm-ghost">Stats</button>
         <button onClick={async () => { try { setOrders(await rpc("eve_orders_list", { pw })); } catch (err: any) { setMsg(err.message); } }} className="adm-ghost">Orders</button>
+        <button onClick={async () => { try { setCreators(await rpc("eve_creators_list", { pw })); } catch (err: any) { setMsg(err.message); } }} className="adm-ghost">Creators</button>
         <button onClick={() => setPwSheet(true)} className="adm-ghost">Password</button>
         <button className="pill sm" disabled={!dirty || busy} onClick={publish}>{busy ? "…" : "Publish"}</button>
       </div>
@@ -142,6 +144,31 @@ export default function Admin({ initial }: { initial: Doc }) {
               <div key={k} className="st-l"><p>{l}</p>{stats[k].map((x: any) => <div key={x.k}><span>{x.k}</span><b>{x.n}</b></div>)}</div>
             ) : null))}
             {stats.consent && <p className="adm-on">Cookie consent: {stats.consent.yes} accepted, {stats.consent.no} without cookies (counted anonymously).</p>}
+          </div>
+        </Sheet>
+      )}
+      {creators && (
+        <Sheet onClose={() => setCreators(null)}>
+          <div className="adm-orders">
+            <p className="adm-oh">Creators ({creators.length})</p>
+            <p className="adm-on">A commission is ready to pay 14 days after you mark its order delivered. Mark returned or refunded orders as cancelled, so they aren&apos;t paid. Send the money yourself, then mark it paid here.</p>
+            {creators.length === 0 && <p className="adm-on">No creators yet.</p>}
+            {creators.map((c) => (
+              <div key={c.code} className="adm-o">
+                <p><b>{c.code}</b> · {c.email}{c.link ? ` · ${c.link}` : ""}{c.active ? "" : " · switched off"}</p>
+                <p>{c.payout_to ? `${c.payout_method === "usdt" ? "USDT on Solana" : "PayPal"}: ${c.payout_to}` : "No payout details yet"}</p>
+                {c.sales.map((s: any) => (
+                  <p key={s.ref}>{s.ref} · ${Number(s.usd).toFixed(2)} · {s.state} {s.state === "ready" && <button className="pill sm" onClick={async () => {
+                    if (!confirm(`Mark $${Number(s.usd).toFixed(2)} for ${s.ref} as paid to ${c.code}? Do this after you've sent the money.`)) return;
+                    try { if (!await rpc("eve_creator_paid", { pw, order_ref: s.ref })) throw new Error("Not changed."); setCreators(await rpc("eve_creators_list", { pw })); } catch (err: any) { setMsg(err.message); }
+                  }}>Mark paid</button>}</p>
+                ))}
+                <button className="adm-ghost" onClick={async () => {
+                  if (c.active && !confirm(`Switch off ${c.code}? New orders with it earn nothing.`)) return;
+                  try { await rpc("eve_creator_active", { pw, creator_code: c.code, is_on: !c.active }); setCreators(await rpc("eve_creators_list", { pw })); } catch (err: any) { setMsg(err.message); }
+                }}>{c.active ? "Switch off" : "Switch on"}</button>
+              </div>
+            ))}
           </div>
         </Sheet>
       )}

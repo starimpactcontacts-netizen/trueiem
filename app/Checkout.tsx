@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import CreatorCode from "./CreatorCode";
+import { getBy } from "@/lib/by";
 import Logo from "./Logo";
 import { COUNTRIES } from "@/lib/countries";
 import { REGIONS } from "@/lib/regions";
@@ -103,7 +105,7 @@ export default function Checkout({ slug, name, build, photo, billing, delivery, 
   const api = (body: object) => fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ adult: true, ...body }) }).then((r) => r.json());
 
   // Saves the delivery and email on the payment, and brings the form in line with the new total.
-  async function save(next: { delivery?: Way; email?: string }) {
+  async function save(next: { delivery?: Way; email?: string; creator?: string }) {
     const o = await api({ secret: now.current?.secret, ...next }) as Order & { error?: string };
     if (!o.secret) throw new Error(o.error || "update");
     const moved = o.total !== now.current?.total;
@@ -120,8 +122,9 @@ export default function Checkout({ slug, name, build, photo, billing, delivery, 
     const about = { model: slug, pay };
     track("pageview");
     track("checkout_open", about);
-    const q = new URLSearchParams({ ...(reserve ? { reserve: "1" } : {}), ...(reserved ? { reserved } : {}), model: slug, build, delivery, country, ...(plan ? { plan: "1" } : {}), ...(eu ? { eu: "1" } : {}), ...(code ? { code } : {}) }).toString();
-    const post = (page: boolean) => api({ slug, build, plan, delivery, country, page, ...(reserve ? { reserve: true } : {}), ...(reserved ? { reserved } : {}), ...(code ? { code } : {}) });
+    const by = reserved ? "" : getBy();
+    const q = new URLSearchParams({ ...(by ? { by } : {}), ...(reserve ? { reserve: "1" } : {}), ...(reserved ? { reserved } : {}), model: slug, build, delivery, country, ...(plan ? { plan: "1" } : {}), ...(eu ? { eu: "1" } : {}), ...(code ? { code } : {}) }).toString();
+    const post = (page: boolean) => api({ slug, build, plan, delivery, country, page, ...(by ? { creator: by } : {}), ...(reserve ? { reserve: true } : {}), ...(reserved ? { reserved } : {}), ...(code ? { code } : {}) });
     let over = false;
     const hosted = async () => {
       if (over) return;
@@ -286,6 +289,7 @@ export default function Checkout({ slug, name, build, photo, billing, delivery, 
             <h2>{later ? "Pay in 30 days" : plan ? "Payment plan" : "Payment"}</h2>
             <div ref={payment} className={ready ? "" : "cko-wait"} />
           </section>
+          {!reserved && <CreatorCode onChange={(creator) => { if (now.current) save({ creator }).catch(() => setErr("We couldn't save the creator code. Please try again.")); }} />}
           {err && <p className="cko-e cko-err" role="alert">{err}</p>}
           <p className="cko-note cko-agree">By paying you confirm you are 18 or older and agree to our <a href="/terms" target="_blank">terms of sale</a>. See how we handle your data in our <a href="/privacy" target="_blank">privacy policy</a>.</p>
           <button className="pdp-btn cko-pay" disabled={!ready || busy}>{busy ? (plan ? "Opening Klarna…" : "Processing…") : plan && ready ? "Continue to Klarna" : ses && ready ? `${reserve ? "Reserve for" : "Pay"} ${money(ses.total)}` : "Loading secure payment…"}</button>
