@@ -664,6 +664,8 @@ function ProductPage({ doc, slug, canBuy, onBag }: { doc: Doc; slug: string; can
         <div className="pdp-top">
           <div>
             <h1 className="pdp-n">{m.name}</h1>
+            {p?.listed && <p className="pdp-l">{p.listed}</p>}
+            {p?.maker && <p className="pdp-l pdp-l2">{p.maker}</p>}
             {s.price ? <Price slug={m.slug} item={item} className="pdp-p" size={16} klarna /> : <p className="pdp-p">{s.status}</p>}
           </div>
           <div className="pdp-r">
@@ -769,7 +771,6 @@ function ProductPage({ doc, slug, canBuy, onBag }: { doc: Doc; slug: string; can
             <p><a href="/specs-safety">Read the full specs and safety page</a></p>
           </Acc>
         </div>
-        {p?.maker && <p className="pdp-note">{p.maker}</p>}
         <div className="pdp-faq">
           <h2>Questions about {m.short}</h2>
           <FaqList items={faqs(doc).flatMap((g) => g.items).filter((x) => x.product && !(item.own && x.series))} />

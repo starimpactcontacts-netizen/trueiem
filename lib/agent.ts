@@ -54,7 +54,7 @@ export function productLd(doc: Doc, slug: string) {
     description: m.summary,
     image: m.images,
     url: m.url,
-    brand: { "@type": "Brand", name: "Eveholm" },
+    brand: { "@type": "Brand", name: doc.products?.[slug]?.brand || "Eveholm" },
     audience: { "@type": "PeopleAudience", suggestedMinAge: 18 },
     additionalProperty: [
       ...m.specs.map((x) => ({ "@type": "PropertyValue", name: x.label, value: x.value })),

@@ -11,8 +11,9 @@ export type Product = { summary: string; buildsTitle: string; builds: { name: st
   film?: string; youtube?: string;
   // What it costs, in USD, to reserve this model at today's price. It comes off the total. Leave out for no reservations.
   reserve?: number;
-  // A short line on who makes this model, shown under its details.
-  maker?: string };
+  // For a model made by another brand: that brand, the name other shops list it under, and who makes and sells it.
+  // The last two show under the model's name.
+  brand?: string; listed?: string; maker?: string };
 export type Option = { title: string; choices: { label: string; add?: string; usd?: number; iris?: string; slit?: boolean }[] };
 export type Doc = {
   announce: string;
