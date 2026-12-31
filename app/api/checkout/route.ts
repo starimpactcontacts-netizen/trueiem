@@ -18,7 +18,7 @@ export async function POST(req: Request) {
     try {
       // secret: read or change the payment that this checkout already opened.
       const by = typeof body.creator === "string" && /^([A-Z0-9]{3,20})?$/.test(body.creator) ? { creator: body.creator } : {};
-      const change = typeof body.secret === "string" ? { secret: body.secret, delivery: body.delivery, email: body.email, ...by } : null;
+      const change = typeof body.secret === "string" ? { secret: body.secret, delivery: body.delivery, email: body.email, ...by, ...(typeof body.build === "string" ? { build: body.build.slice(0, 200) } : {}) } : null;
       const r = await fetch(BRIDGE, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(change ?? { slug: body.slug, build: body.build, adult: true, plan: body.plan === true, ...by, page: body.page === true, ...(body.reserve === true ? { reserve: true } : {}), ...(typeof body.reserved === "string" ? { reserved: body.reserved.slice(0, 80) } : {}), ...(body.code ? { code: String(body.code).slice(0, 80) } : {}), delivery: body.delivery === "air" ? "air" : "sea", country: typeof body.country === "string" && /^[A-Z]{2}$/.test(body.country) ? body.country : req.headers.get("x-vercel-ip-country") || "" }), cache: "no-store" });
       const j = await r.json().catch(() => null);
       if (r.ok && j?.secret && (j?.pk || change)) return NextResponse.json(j);

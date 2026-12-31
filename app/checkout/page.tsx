@@ -25,7 +25,7 @@ export default async function CheckoutPage({ searchParams }: P) {
     const at = REGIONS[r?.country || ""] ? r!.country! : "US";
     const here = ((await headers()).get("x-vercel-ip-country") || "").toUpperCase();
     return <Checkout slug={held.slug} name={held.name} build={r?.build || ""} photo={held.photos.find((x) => x?.kind === "image")?.url || ""} billing={doc.shop.billingName || "EVEHOLM"}
-      delivery="sea" plan={false} month={null} later={false} airOk swap={null} eu={false} country={at} home={at === "US" || at === "EU" ? here || at : at} failed={one("failed") === "1"} reserved={reserved} />;
+      delivery="sea" plan={false} month={null} later={false} airOk swap={null} eu={false} country={at} home={at === "US" || at === "EU" ? here || at : at} failed={one("failed") === "1"} reserved={reserved} options={doc.products?.[held.slug]?.options} />;
   }
   const m = modelsOf(doc).find((x) => x.slug === one("model"));
   const item = m && priced(doc, m.slug, one("build"));

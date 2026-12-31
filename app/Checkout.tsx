@@ -5,6 +5,7 @@ import { getBy } from "@/lib/by";
 import Logo from "./Logo";
 import { COUNTRIES } from "@/lib/countries";
 import { REGIONS } from "@/lib/regions";
+import type { Option } from "@/lib/content";
 import { track } from "@/lib/track";
 import { isAdult, setAdult } from "@/lib/adult";
 
@@ -13,7 +14,7 @@ import { isAdult, setAdult } from "@/lib/adult";
 
 type Way = "sea" | "air";
 // The open payment, as our server describes it. Prices only ever come from there.
-type Order = { secret: string; status: string; currency: string; total: number; price: number; sea: number | null; air: number | null; delivery: Way; pk?: string; full?: number | null; deposit?: number | null };
+type Order = { build?: string; secret: string; status: string; currency: string; total: number; price: number; sea: number | null; air: number | null; delivery: Way; pk?: string; full?: number | null; deposit?: number | null };
 type Err = { message?: string };
 type El = { mount: (el: HTMLElement) => void; on: (e: string, f: (ev: never) => void) => void };
 type Elements = { create: (type: string, o: object) => El; submit: () => Promise<{ error?: Err }>; fetchUpdates: () => Promise<unknown> };
@@ -83,9 +84,9 @@ export function Closed({ gone }: { gone: boolean }) {
   );
 }
 
-type Props = { reserve?: boolean; reserved?: string; home: string; slug: string; name: string; build: string; photo: string; billing: string; delivery: "sea" | "air"; plan: boolean; month: { sea: string; air: string } | null; later: boolean; airOk: boolean; swap: { where: string; sea: string; air: string } | null; eu: boolean; country: string; failed: boolean; code?: string };
+type Props = { options?: Option[]; reserve?: boolean; reserved?: string; home: string; slug: string; name: string; build: string; photo: string; billing: string; delivery: "sea" | "air"; plan: boolean; month: { sea: string; air: string } | null; later: boolean; airOk: boolean; swap: { where: string; sea: string; air: string } | null; eu: boolean; country: string; failed: boolean; code?: string };
 
-export default function Checkout({ slug, name, build, photo, billing, delivery, plan, month, later, airOk, swap, eu, country, home, failed, code, reserve, reserved }: Props) {
+export default function Checkout({ slug, name, build, photo, billing, delivery, plan, month, later, airOk, swap, eu, country, home, failed, code, reserve, reserved, options }: Props) {
   const express = useRef<HTMLDivElement>(null), address = useRef<HTMLDivElement>(null), payment = useRef<HTMLDivElement>(null);
   const stripe = useRef<StripeObj | null>(null), elements = useRef<Elements | null>(null);
   const [ses, setSes] = useState<Order | null>(null);
@@ -105,7 +106,7 @@ export default function Checkout({ slug, name, build, photo, billing, delivery, 
   const api = (body: object) => fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ adult: true, ...body }) }).then((r) => r.json());
 
   // Saves the delivery and email on the payment, and brings the form in line with the new total.
-  async function save(next: { delivery?: Way; email?: string; creator?: string }) {
+  async function save(next: { delivery?: Way; email?: string; creator?: string; build?: string }) {
     const o = await api({ secret: now.current?.secret, ...next }) as Order & { error?: string };
     if (!o.secret) throw new Error(o.error || "update");
     const moved = o.total !== now.current?.total;
@@ -227,6 +228,18 @@ export default function Checkout({ slug, name, build, photo, billing, delivery, 
     setBusy(false);
   }
 
+  // Paying the rest of a reservation: the options can still be changed.
+  const made = ses?.build ?? build, parts = made.split(", ");
+  const at = (options || []).map((o) => Math.max(0, o.choices.findIndex((c) => c.add && parts.includes(c.add))));
+  async function choose(i: number, j: number) {
+    if (at[i] === j || busy) return;
+    const adds = options!.flatMap((o) => o.choices.flatMap((c) => (c.add ? [c.add] : [])));
+    const next = [...parts.filter((x) => x && !adds.includes(x)), ...options!.flatMap((o, n) => o.choices[n === i ? j : at[n]]?.add || [])].join(", ");
+    setBusy(true); setErr("");
+    try { await save({ build: next }); } catch { setErr("We couldn't change the options. Please try again."); }
+    setBusy(false);
+  }
+
   const air = (ses?.delivery ?? delivery) === "air";
   const ship = ses ? ses.total - ses.price : 0;
   return (
@@ -240,7 +253,7 @@ export default function Checkout({ slug, name, build, photo, billing, delivery, 
         <aside className="cko-sum" aria-label="Your order">
           <div className="cko-item">
             {photo && <img src={photo} alt={name} />}
-            <div><p className="cko-n">{name}</p><p>{build}</p></div>
+            <div><p className="cko-n">{name}</p><p>{made}</p></div>
             <p className="cko-n">{ses ? money(ses.full || ses.price) : ""}</p>
           </div>
           <dl>
@@ -264,6 +277,26 @@ export default function Checkout({ slug, name, build, photo, billing, delivery, 
                 {swap && <p>{swap.where} {air ? swap.air : swap.sea}</p>}
               </div>
             </div>
+          )}
+          {reserved && ses && !!options?.length && (
+            <section>
+              <h2>Your options</h2>
+              {options.map((o, i) => {
+                const on = o.choices[at[i]];
+                return (
+                  <div key={o.title} className="opt">
+                    <p className="opt-h" id={`cko-opt-${i}`}><span>{o.title}</span>{on?.add && on.usd && ses.currency === "usd" ? <span>+{money(on.usd * 100)}</span> : null}</p>
+                    <div className="pdp-opts" role="radiogroup" aria-labelledby={`cko-opt-${i}`}>
+                      {o.choices.map((c, j) => (
+                        <button key={c.label} type="button" role="radio" aria-checked={c === on} className={c === on ? "on" : ""} disabled={busy} onClick={() => choose(i, j)}>
+                          {c.iris && <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden><circle cx="8" cy="8" r="7.5" fill={c.iris} /><ellipse cx="8" cy="8" rx={c.slit ? 1.3 : 3} ry={c.slit ? 5.6 : 3} fill="#111" /></svg>}{c.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </section>
           )}
           <div className={wallets ? "cko-ex" : "cko-ex off"}><div ref={express} /><small>By paying you confirm you are 18 or older and agree to our <a href="/terms" target="_blank">terms of sale</a>. See our <a href="/privacy" target="_blank">privacy policy</a>.</small><p>Or pay another way</p></div>
           <section>
