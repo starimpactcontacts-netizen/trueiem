@@ -24,6 +24,7 @@ export default function Admin({ initial }: { initial: Doc }) {
   const [pwSheet, setPwSheet] = useState(false);
   const [orders, setOrders] = useState<any[] | null>(null);
   const [creators, setCreators] = useState<any[] | null>(null);
+  const [signups, setSignups] = useState<any[] | null>(null);
   const [stats, setStats] = useState<any | null>(null);
   const [range, setRange] = useState(7);
   const [hide, setHide] = useState(true);
@@ -101,6 +102,7 @@ export default function Admin({ initial }: { initial: Doc }) {
         <button onClick={() => loadStats()} className="adm-ghost">Stats</button>
         <button onClick={async () => { try { setOrders(await rpc("eve_orders_list", { pw })); } catch (err: any) { setMsg(err.message); } }} className="adm-ghost">Orders</button>
         <button onClick={async () => { try { setCreators(await rpc("eve_creators_list", { pw })); } catch (err: any) { setMsg(err.message); } }} className="adm-ghost">Creators</button>
+        <button onClick={async () => { try { setSignups(await rpc("eve_signups", { pw })); } catch (err: any) { setMsg(err.message); } }} className="adm-ghost">Emails</button>
         <button onClick={() => setPwSheet(true)} className="adm-ghost">Password</button>
         <button className="pill sm" disabled={!dirty || busy} onClick={publish}>{busy ? "…" : "Publish"}</button>
       </div>
@@ -145,6 +147,13 @@ export default function Admin({ initial }: { initial: Doc }) {
             ) : null))}
             {stats.consent && <p className="adm-on">Cookie consent: {stats.consent.yes} accepted, {stats.consent.no} without cookies (counted anonymously).</p>}
           </div>
+        </Sheet>
+      )}
+      {signups && (
+        <Sheet onClose={() => setSignups(null)}>
+            <p className="adm-oh">Email signups ({signups.length})</p>
+            {signups.length === 0 ? <p className="adm-on">No signups yet.</p> : <button className="adm-ghost" onClick={async () => { try { await navigator.clipboard.writeText(signups.map((x) => x.email).join("\n")); setMsg("Emails copied."); } catch { setMsg("Couldn't copy. Select them by hand."); } }}>Copy all</button>}
+            {signups.map((x) => <p key={x.email} className="adm-on">{x.email} · {String(x.source || "").replace("landing:", "")} · {new Date(x.at).toLocaleDateString("en-GB")}</p>)}
         </Sheet>
       )}
       {creators && (

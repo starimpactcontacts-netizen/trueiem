@@ -3,6 +3,7 @@ import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, u
 import { modelsOf, priceCents, type Doc, type Media, type Product } from "@/lib/content";
 import { localText, payLater, planAir, type Quote } from "@/lib/regions";
 import Waitlist from "./Waitlist";
+import Signup from "./Signup";
 import Track from "./Track";
 import Made, { Skin } from "./Made";
 import Film from "./Film";
@@ -732,6 +733,7 @@ function ProductPage({ doc, slug, canBuy, onBag }: { doc: Doc; slug: string; can
                 <p className="pdp-note">{s.note.replace(/^pick your model and join the waitlist\.\s*/i, "")}</p>
               </>}
         </div>
+        {item.own && canBuy && <Signup source={m.slug} />}
         <Privacy billing={s.billingName || "EVEHOLM"} coin={s.crypto?.address ? s.crypto.coin || "USDT" : undefined} />
         {!item.own && <Skin compact ruby={m.slug === "ruby" ? null : undefined} />}
         <Made compact name={m.short} />
