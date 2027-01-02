@@ -13,7 +13,7 @@ function facts(doc: Awaited<ReturnType<typeof loadDoc>>) {
   const s = doc.shop;
   const models = Object.entries(doc.products || {}).map(([k, p]) => {
     const pp = p as { summary?: string; builds?: { name: string; body?: string }[]; specs?: { label: string; value: string }[]; usd?: number; reserve?: number; maker?: string; listed?: string; offer?: { regular: number; first: number; note: string }; kind?: string; options?: { title: string; choices: { label: string; add?: string; usd?: number }[] }[] };
-    return `- Eveholm ${k.charAt(0).toUpperCase() + k.slice(1)}: ${pp.summary || ""}\n  Builds: ${(pp.builds || []).map((b) => b.name + (b.body ? ` (${b.body})` : "")).join("; ")}\n  Specs: ${(pp.specs || []).map((x) => `${x.label}: ${x.value}`).join("; ")}${pp.usd ? `\n  Not Series 1: a ${pp.kind}, $${pp.usd.toLocaleString("en-US")}. ${pp.offer ? `Launch offer: that is ${deal(pp.usd, pp.offer)}. ${pp.offer.note} ` : ""}${pp.reserve ? `Reserve for $${pp.reserve} on her page: it holds the shopper's spot and today's price with no deadline, comes off the total, and is refundable until the rest is paid with the link in the reservation email. ` : ""}${pp.maker ? `${pp.maker} ` : ""}${pp.listed ? `Other shops list her as "${pp.listed}". ` : ""}Only the facts listed here are known about her. Paid options on her page: ${(pp.options || []).map((o) => `${o.title} (${o.choices.filter((c) => c.add).map((c) => `${c.label} +$${c.usd}`).join(", ")})`).join("; ")}` : ""}`;
+    return `- Eveholm ${k.charAt(0).toUpperCase() + k.slice(1)}: ${pp.summary || ""}\n  Builds: ${(pp.builds || []).map((b) => b.name + (b.body ? ` (${b.body})` : "")).join("; ")}\n  Specs: ${(pp.specs || []).map((x) => `${x.label}: ${x.value}`).join("; ")}${pp.usd ? `\n  Not Series 1: a ${pp.kind}, $${pp.usd.toLocaleString("en-US")}. ${pp.offer ? `New Year pricing: that is ${deal(pp.usd, pp.offer)}. ${pp.offer.note} ` : ""}${pp.reserve ? `Reserve for $${pp.reserve} on her page: it holds the shopper's spot and today's price with no deadline, comes off the total, and is refundable until the rest is paid with the link in the reservation email. ` : ""}${pp.maker ? `${pp.maker} ` : ""}${pp.listed ? `Other shops list her as "${pp.listed}". ` : ""}Only the facts listed here are known about her. Paid options on her page: ${(pp.options || []).map((o) => `${o.title} (${o.choices.filter((c) => c.add).map((c) => `${c.label} +$${c.usd}`).join(", ")})`).join("; ")}` : ""}`;
   }).join("\n");
   return `Height: customizable from 160 to 170 cm on every Series 1 model, agreed by email with hello@eveholm.com before ordering.
 Price: ${s.price || "see site"} for any Series 1 model and build. Delivery, chosen above the Buy button: sea freight, 3-4 weeks, ${s.shipCents ? `$${(s.shipCents / 100).toFixed(2)}` : "free"}; or air freight, 2-3 weeks, about $450 extra. Customized orders can take longer than stated due to production time. Everything ships in one plain, unmarked box.
@@ -30,7 +30,7 @@ ${models}`;
 const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 const money = (n: number) => `$${n.toLocaleString("en-US")}`;
 const and = (l: string[]) => (l.length > 1 ? `${l.slice(0, -1).join(", ")} and ${l[l.length - 1]}` : l[0] || "");
-const WORDS: [RegExp, RegExp][] = [[/heat/i, /heat|warm/], [/sound/i, /sound|moan/], [/jaw/i, /jaw|mouth/], [/eye/i, /\beyes?\b/]];
+const WORDS: [RegExp, RegExp][] = [[/heat/i, /heat|warm/], [/sound/i, /sound|moan/], [/suction/i, /suction/], [/jaw/i, /jaw|mouth/], [/eye/i, /\beyes?\b/]];
 
 // Models with their own price and options, like Bonnie. Read from the shop's own data, so prices always match checkout.
 function ownModels(doc: Awaited<ReturnType<typeof loadDoc>>) {
@@ -81,7 +81,7 @@ function fallback(msgs: Msg[], doc: Awaited<ReturnType<typeof loadDoc>>) {
     const ask = `${her.name}'s page lists everything confirmed so far. For that detail, email hello@eveholm.com and we'll check it for you before you order.`;
     const say = (re: RegExp) => { const l = list(re); return l ? `Here are ${her.name}'s details. ${l}.` : ask; };
     if (/weigh|heavy|\bkg\b|lbs|pound/.test(t)) return say(/weight/i);
-    if (/anatom|vagin|genital|\banal\b|\boral\b|depth|butt|orifice|insert|hole|\bsex|nsfw|private part|nude|naked/.test(t)) return say(/depth/i);
+    if (!/suction/.test(t) && /anatom|vagin|genital|\banal\b|\boral\b|depth|butt|orifice|insert|hole|\bsex|nsfw|private part|nude|naked/.test(t)) return say(/depth/i);
     if (/measure|bust|waist|\bhips?\b|thigh|calf|calves|shoulder|\barms?\b|\blegs?\b|\bfeet\b|\bfoot\b|shoe|clothes|clothing|outfit/.test(t)) return say(/bust|waist|hip|shoulder|arm|leg|thigh|calf|feet/i);
     if (/height|tall|\bears?\b/.test(t)) return say(/height|ears|head to toe/i);
     if (/skeleton|pose|posing|bend|nipple/.test(t)) return ask;

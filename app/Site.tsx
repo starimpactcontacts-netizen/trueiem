@@ -197,8 +197,8 @@ function Offer({ p, name }: { p?: Product; name: string }) {
   const save = q?.amount && q.currency !== "usd" ? money(q, local(q, regular * 100) - local(q, p.usd * 100)) : at(regular - p.usd);
   return (
     <div className="offer">
-      <p className="offer-h">{Math.round((1 - p.usd / regular) * 100)}% off {name} for the first {first} orders</p>
-      <p>You save {save}. After that she goes to her regular price, {at(regular)}.</p>
+      <p className="offer-h">New Year pricing: {Math.round((1 - p.usd / regular) * 100)}% off {name} for the first {first} orders</p>
+      <p>You save {save} on her regular price of {at(regular)}.</p>
       <p>{note}</p>
     </div>
   );

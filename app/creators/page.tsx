@@ -11,7 +11,7 @@ import { crumbsLd, ldJson, share } from "@/lib/agent";
 export const dynamic = "force-dynamic";
 const PATH = "/creators";
 const title = "Creators: Earn 10% on Every Sale | Eveholm";
-const description = "Share Eveholm with your own code and earn 10% of every order, up to $300 on a single model. Free to join. 18+.";
+const description = "Share Eveholm with your own code and earn 10% of every order, up to $249 on a single model. Free to join. 18+.";
 export async function generateMetadata(): Promise<Metadata> {
   return { title, description, alternates: { canonical: PATH }, ...share(await loadDoc(), PATH, title, description, "https://eveholm.com/creators-earn.png") };
 }
