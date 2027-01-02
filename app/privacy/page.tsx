@@ -60,7 +60,7 @@ export default async function PrivacyRoute() {
                 <li><strong>Chat:</strong> your messages can be processed by an AI provider through Vercel. Please leave out card numbers and other sensitive details.</li>
                 <li><strong>Delivery:</strong> the suppliers and carriers that need your name, address and phone number to get the parcel to you, and customs where required.</li>
               </ul>
-              <p>We also share data when the law requires it. If you pay with USDT, the payment is public on the Solana blockchain and nobody can delete it there.</p>
+              <p>We also share data when the law requires it. If you pay with crypto, the payment is public on that coin’s blockchain and nobody can delete it there.</p>
               <p>Some of these companies work outside your country, including in the United States. Where the law requires it, transfers rely on safeguards such as the European Commission’s standard contractual clauses or an adequacy decision.</p>
               <h2 id="cookies">Cookies and storage</h2>
               <Table head={["Name", "What it does", "How long"]} rows={[

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { loadDoc, modelsOf } from "@/lib/content";
 import Checkout, { Closed, Resume } from "../Checkout";
-import CryptoCheckout from "../CryptoCheckout";
 import { headers } from "next/headers";
 import { REGIONS, money, payLater, planAir, type Quote } from "@/lib/regions";
 import { priced } from "@/lib/pricing";
@@ -37,11 +36,6 @@ export default async function CheckoutPage({ searchParams }: P) {
   // Where the parcel most likely goes: the picked country, or where the visitor is if they shop in dollars or euros.
   const seen = ((await headers()).get("x-vercel-ip-country") || "").toUpperCase();
   const home = country === "US" || country === "EU" ? seen || country : country;
-  const c = doc.shop.crypto;
-  if (one("pay") === "crypto" && c?.address) return (
-    <CryptoCheckout slug={m.slug} name={m.name} build={build} photo={photo} delivery={delivery} country={home}
-      price={item.total / 100} sea={Number(doc.shop.shipCents || 0) / 100} coin={c.coin || "USDT"} network={c.network || "Solana"} address={c.address} />
-  );
   const reserve = one("reserve") === "1" && !!doc.products?.[m.slug]?.reserve;
   const plan = one("plan") === "1" && !reserve;
   // Buyers who picked EU can come from any country; Klarna's plans depend on which one.

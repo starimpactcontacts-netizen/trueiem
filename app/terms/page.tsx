@@ -37,7 +37,7 @@ export default async function TermsRoute() {
                 <li>The total is shown before you pay. We cover import duties for some orders, but not all. Unless we have confirmed in writing that yours is covered, import duties and local taxes are not included and you pay them if they apply.</li>
                 <li>Card payments are processed by Stripe and appear on your statement as {s.billingName || "IT FLEW!"}.</li>
                 <li>Klarna payment plans are an agreement between you and Klarna, under Klarna’s own terms. Klarna decides who is approved.</li>
-                {s.crypto?.address && <li>{s.crypto.coin || "USDT"} payments must be sent on {s.crypto.network || "Solana"}, for the amount and to the address shown. A transfer sent to another address or network usually cannot be recovered.</li>}
+                <li>Crypto payments are arranged by email at <a href="mailto:hello@eveholm.com">hello@eveholm.com</a>. Send the exact amount to the address and network we confirm with you. A transfer sent to another address or network usually cannot be recovered.</li>
               </ul>
               <h2>Reservations</h2>
               <p>On some models you can pay a small amount to reserve. It holds your place and the price shown that day, with no end date, and comes off the total. Import duties and air freight are not part of that price. You can cancel and get the amount back in full any time before you pay the rest. If we can no longer supply the model, we refund it.</p>

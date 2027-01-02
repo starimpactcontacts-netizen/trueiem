@@ -521,8 +521,8 @@ function FaqPage({ doc }: { doc: Doc }) {
   );
 }
 
-type Kind = "plan" | "buy" | "crypto" | "reserve";
-function Buy({ slug, quote, build, label, delivery, crypto, onAdd, hold }: { slug: string; hold?: string; quote: Quote | null; build?: string; label: string; delivery: "sea" | "air"; crypto?: { address: string; network?: string; coin?: string }; onAdd?: () => void }) {
+type Kind = "plan" | "buy" | "reserve";
+function Buy({ slug, quote, build, label, delivery, onAdd, hold }: { slug: string; hold?: string; quote: Quote | null; build?: string; label: string; delivery: "sea" | "air"; onAdd?: () => void }) {
   const region = useRegion();
   const [busy, setBusy] = useState<"" | Kind>("");
   // Coming back from Stripe or Klarna with the browser's back button: make the buttons usable again.
@@ -540,11 +540,11 @@ function Buy({ slug, quote, build, label, delivery, crypto, onAdd, hold }: { slu
     const country = (plan && quote?.home) || region;
     if (country !== region) setRegion(country, false);
     setBusy(kind);
-    trackEvent(kind === "crypto" ? "crypto_start" : plan ? "plan_click" : kind === "reserve" ? "reserve_click" : "buy_click", { model: slug, build });
+    trackEvent(plan ? "plan_click" : kind === "reserve" ? "reserve_click" : "buy_click", { model: slug, build });
     // Keep it in the bag until it is paid for, so leaving checkout never loses it.
     addToBag({ slug, build: build || "", delivery: delivery === "air" ? "air" : "sea" });
     buying({ slug, build: build || "" });
-    window.location.href = `/checkout?${new URLSearchParams({ model: slug, build: build || "", delivery, country, ...(plan ? { plan: "1", ...(region === "EU" && country !== region ? { eu: "1" } : {}) } : kind === "crypto" ? { pay: "crypto" } : kind === "reserve" ? { reserve: "1" } : {}) })}`;
+    window.location.href = `/checkout?${new URLSearchParams({ model: slug, build: build || "", delivery, country, ...(plan ? { plan: "1", ...(region === "EU" && country !== region ? { eu: "1" } : {}) } : kind === "reserve" ? { reserve: "1" } : {}) })}`;
   }
   return (
     <div className="buy">
@@ -559,10 +559,7 @@ function Buy({ slug, quote, build, label, delivery, crypto, onAdd, hold }: { slu
       {hold && <button type="button" className="pdp-btn pdp-btn2" onClick={() => go("reserve")} disabled={!!busy}>{busy === "reserve" ? "Opening checkout…" : `Reserve for ${hold}`}</button>}
       {hold && <p className="pdp-note buy-h">Holds your spot and today&apos;s price for as long as you need. It comes off the total, and it&apos;s refundable until you pay the rest.</p>}
       {onAdd && <button type="button" className="pdp-btn pdp-btn2" onClick={onAdd} disabled={!!busy}>Add to bag</button>}
-      {crypto?.address && (
-        <button type="button" className="pdp-btn pdp-btn2" onClick={() => go("crypto")} disabled={!!busy}>{busy === "crypto" ? "Opening checkout…" : `Pay with crypto (${crypto.coin || "USDT"})`}</button>
-      )}
-      <p className="pdp-note">Secure card checkout by Stripe{crypto?.address ? `, or pay with ${crypto.coin || "USDT"} for full privacy` : ""}.</p>
+      <p className="pdp-note">Secure card checkout by Stripe. Prefer crypto? <a href={`mailto:hello@eveholm.com?subject=${encodeURIComponent("Pay with crypto")}&body=${encodeURIComponent(`Hi, I'd like to pay with crypto.\n\nModel: ${slug.charAt(0).toUpperCase() + slug.slice(1)}${build ? `\nBuild: ${build}` : ""}\nDelivery: ${delivery === "air" ? "Air freight" : "Sea freight"}\nCoin: \n`)}`} onClick={() => trackEvent("crypto_start", { model: slug, build })}>Email us</a>, we usually reply within minutes.</p>
     </div>
   );
 }
@@ -571,13 +568,12 @@ function ItemBuy({ doc, ...b }: { doc: Doc; build: string } & Omit<Parameters<ty
   return <Buy {...b} quote={useItemQuote(b.slug, priced(doc, b.slug, b.build))} />;
 }
 
-function Privacy({ billing, coin }: { billing: string; coin?: string }) {
+function Privacy({ billing }: { billing: string }) {
   const items = [
     { t: "Discreet billing", b: `Your card statement shows only ${billing}. Nothing about the product.` },
     { t: "Plain packaging", b: "One unmarked, reinforced box with no logos, product names or pictures on the outside." },
     { t: "Quiet emails", b: "Receipts and shipping emails list only the model name and your order number." },
     { t: "Your data stays yours", b: "We never sell your details. Stripe handles card payments, so we never see your card number." },
-    ...(coin ? [{ t: `Pay with ${coin}`, b: `Prefer nothing on your bank statement at all? Pay with ${coin} instead of a card.` }] : []),
   ];
   return (
     <div className="priv">
@@ -726,8 +722,8 @@ function ProductPage({ doc, slug, canBuy, onBag }: { doc: Doc; slug: string; can
                   <button type="button" role="radio" aria-checked={ship === "air"} className={ship === "air" ? "on" : ""} onClick={() => setShip("air")}><span>Air freight<small>2–3 weeks</small></span><span>+{airPrice}</span></button>
                   <p>Customized orders can take longer than stated due to production time.</p>
                 </div>
-                <Buy slug={m.slug} quote={quote} build={text} label={`Buy now${s.price ? ` · ${total}` : ""}`} delivery={ship} crypto={s.crypto} onAdd={add} hold={p?.reserve ? plus(p.reserve).slice(1) : undefined} />
-                <Trust crypto={!!s.crypto?.address} />
+                <Buy slug={m.slug} quote={quote} build={text} label={`Buy now${s.price ? ` · ${total}` : ""}`} delivery={ship} onAdd={add} hold={p?.reserve ? plus(p.reserve).slice(1) : undefined} />
+                <Trust />
               </>
             : <>
                 <Waitlist key={m.slug} label={`${s.cta} ${m.short}`} source={m.slug} block />
@@ -735,7 +731,7 @@ function ProductPage({ doc, slug, canBuy, onBag }: { doc: Doc; slug: string; can
               </>}
         </div>
         {item.own && canBuy && <Signup source={m.slug} />}
-        <Privacy billing={s.billingName || "EVEHOLM"} coin={s.crypto?.address ? s.crypto.coin || "USDT" : undefined} />
+        <Privacy billing={s.billingName || "EVEHOLM"} />
         {!item.own && <Skin compact ruby={m.slug === "ruby" ? null : undefined} />}
         <Made compact name={m.short} />
         <div className="accs">
@@ -970,7 +966,7 @@ export default function Site({ doc: source, editing, onEdit, product, canBuy, fa
       <Menu open={menu} onClose={closeMenu} doc={doc} home={!sub && !thanks} onTrack={() => { setMenu(false); setTrack(true); }} onChat={() => { setMenu(false); setChat(true); }} />
 
       <BagPanel tab={bagTab} onTab={setBagTab} onClose={closeBag} onMenu={() => { setBagTab(null); setMenu(true); }} doc={doc} icons={Icon}
-        buy={(x, total) => <ItemBuy doc={doc} slug={x.slug} build={x.build} delivery={x.delivery} label={`Check out · ${total}`} crypto={doc.shop.crypto} />} />
+        buy={(x, total) => <ItemBuy doc={doc} slug={x.slug} build={x.build} delivery={x.delivery} label={`Check out · ${total}`} />} />
 
       <main>
         {thanks ? <Thanks doc={doc} t={thanks} /> : product ? <ProductPage doc={doc} slug={product} canBuy={canBuy} onBag={() => setBagTab("bag")} /> : faq ? <FaqPage doc={source} /> : article ? article : <>

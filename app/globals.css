@@ -254,6 +254,7 @@ h2{font-size:clamp(28px,7.4vw,42px);font-weight:500;line-height:1.1;letter-spaci
 .pdp-run{margin-top:14px;font-size:14px;line-height:1.55;color:#6b6b6b}
 .pdp-run a{text-decoration:underline;text-underline-offset:3px}
 .pdp-note{font-size:13px;color:var(--mute);margin-top:10px}
+.pdp-note a{text-decoration:underline;text-underline-offset:3px}
 .accs{margin-top:36px;border-top:1px solid var(--line)}
 .acc{border-bottom:1px solid var(--line)}
 .acc-h{display:flex;justify-content:space-between;align-items:center;width:100%;padding:18px 0;font-size:15px;text-align:left}
@@ -490,7 +491,7 @@ h2{font-size:clamp(28px,7.4vw,42px);font-weight:500;line-height:1.1;letter-spaci
 .marks{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px}
 .mk{display:flex;align-items:center;justify-content:center;width:42px;height:28px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--ink)}
 .mk svg{width:28px;height:18px}
-.mk-klarna svg,.mk-tether svg{height:14px}
+.mk-klarna svg{height:14px}
 
 .faq{padding:56px var(--px) 40px;max-width:var(--w);margin:0 auto}
 .faq .center{justify-content:center;margin-top:36px}

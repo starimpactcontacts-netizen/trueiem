@@ -134,7 +134,7 @@ ${s.addon ? `\nAdd-on: AI voice module, ${s.addon.price.replace("+", "")}, ${s.a
 1. Open the product page, for example ${eg?.url}
 2. Pick a build and a delivery option. You can preselect both in the link: ${eg?.url}?build=Hybrid&delivery=air
 3. Buying confirms that the buyer is 18 or older. Only go on once the person you are buying for has confirmed it.
-4. Press "Buy now". This opens the checkout page for the address and payment, processed by Stripe.${s.crypto?.address ? ` "Pay with crypto" takes ${s.crypto.coin || "USDT"} on ${s.crypto.network || "Solana"} instead.` : ""}
+4. Press "Buy now". This opens the checkout page for the address and payment, processed by Stripe. To pay with crypto instead, email hello@eveholm.com.
 
 The cookie and location prompts are optional and can be closed.
 

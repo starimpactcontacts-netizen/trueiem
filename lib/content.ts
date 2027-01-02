@@ -34,7 +34,7 @@ export type Doc = {
 export const DEFAULT_DOC: Doc = {
   announce: "Introducing the Eveholm AI Companion | Now available to order | Discreet billing and plain packaging",
   brand: "EVEHOLM",
-  hero: { media: null, title: "COMPANION", sub: "Eveholm | Robotics", cta: "Shop now", over: { title: "Meet the Eveholm AI Companion", body: "Designed for real, everyday connection. Available now.", cta: "Shop now", note: "Discreet billing and plain packaging. Pay by card or USDT." } },
+  hero: { media: null, title: "COMPANION", sub: "Eveholm | Robotics", cta: "Shop now", over: { title: "Meet the Eveholm AI Companion", body: "Designed for real, everyday connection. Available now.", cta: "Shop now", note: "Discreet billing and plain packaging." } },
   sections: [
     {
       kicker: "Conversation",

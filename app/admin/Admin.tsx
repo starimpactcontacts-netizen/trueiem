@@ -139,7 +139,7 @@ export default function Admin({ initial }: { initial: Doc }) {
             ); })()}
             {stats.funnel && (
               <div className="st-l"><p>Funnel (visitors)</p>
-                {[["visitors", "Visited"], ["product_view", "Viewed a model"], ["buy_click", "Tapped Buy now"], ["crypto_start", "Opened crypto pay"], ["crypto_reserved", "Reserved USDT order"], ["purchase", "Paid (card)"]].map(([k, l]) => <div key={k}><span>{l}</span><b>{stats.funnel[k] ?? 0}</b></div>)}
+                {[["visitors", "Visited"], ["product_view", "Viewed a model"], ["buy_click", "Tapped Buy now"], ["crypto_start", "Asked about crypto"], ["purchase", "Paid (card)"]].map(([k, l]) => <div key={k}><span>{l}</span><b>{stats.funnel[k] ?? 0}</b></div>)}
               </div>
             )}
             {[["countries", "Countries"], ["cities", "Cities"], ["pages", "Pages"], ["refs", "Sources"], ["devices", "Devices"], ["browsers", "Browsers"], ["events", "Actions"]].map(([k, l]) => (stats[k]?.length ? (
