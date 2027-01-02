@@ -764,7 +764,7 @@ function ProductPage({ doc, slug, canBuy, onBag }: { doc: Doc; slug: string; can
             </Acc>
           )}
           <Acc title="Adult details (18+)">
-            <p>She is an adult product with anatomical detail, for buyers aged 18 and over. Sizes and adult features are listed on the <a href="/specs-safety#adult">specs and safety page</a>.</p>
+            <p>For buyers aged 18 and over only. Sizes and adult features are listed on the <a href="/specs-safety#adult">specs and safety page</a>.</p>
           </Acc>
           <Acc title="Safety and privacy">
             <ul className="acc-l">
