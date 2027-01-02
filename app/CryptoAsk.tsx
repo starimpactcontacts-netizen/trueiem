@@ -47,6 +47,7 @@ export default function CryptoAsk({ slug, build, delivery }: { slug: string; bui
       <button type="button" className="ca-b" aria-expanded={open} onClick={() => { if (!open) track("crypto_start", { model: slug, build }); setOpen(!open); }}>
         <span>Pay with crypto</span>
         <span className="ca-l">{COINS.slice(0, 5).map((c) => <Coin key={c.name} c={c} size={15} />)}</span>
+        <svg className="ca-v" viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M2 4.2l4 4 4-4" /></svg>
       </button>
       {open && (
         <form className="ca-f" onSubmit={send} noValidate>

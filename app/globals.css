@@ -258,6 +258,8 @@ h2{font-size:clamp(28px,7.4vw,42px);font-weight:500;line-height:1.1;letter-spaci
 .ca-b{display:inline-flex;align-items:center;gap:12px;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r);background:#fff;font-size:13px;color:var(--ink)}
 .ca-l{display:flex;align-items:center;gap:7px}
 .ca svg{flex:none}
+.ca-v{color:#6b6b6b;transition:transform .25s ease}
+.ca-b[aria-expanded=true] .ca-v{transform:rotate(180deg)}
 .ca-f{margin-top:12px}
 .ca-c{display:flex;flex-wrap:wrap;gap:6px}
 .ca-c button{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 11px;border:1px solid var(--line);border-radius:var(--r);background:#fff;font-size:13px;color:var(--ink)}
