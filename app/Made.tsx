@@ -28,7 +28,6 @@ export default function Made({ compact, name }: { compact?: boolean; name?: stri
         <h2>The newest in realistic AI companion figures.</h2>
         <p>{name ? `${name} is chosen for one thing: being as real as possible.` : "We choose every model for one thing: being as real as possible."} The latest materials, lifelike skin and optional AI voice and movement, all in one companion.</p>
       </div>
-      <Clip name="made" w={1280} h={720} label="A companion being built: alloy skeleton set in the mould, skin poured, seams trimmed by hand" />
       {!compact && <ul>{FACTS.map((f) => <li key={f.t}>{f.t}<small>{f.b}</small></li>)}</ul>}
     </section>
   );
