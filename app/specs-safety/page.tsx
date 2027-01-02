@@ -17,7 +17,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function SpecsSafetyRoute() {
-  const [doc, start] = await Promise.all([loadDoc(), visitorQuote()]);
+  const [doc, full, start] = await Promise.all([loadDoc(), loadDoc(true), visitorQuote()]);
+  const adult = catalog(doc).flatMap((m) => { const a = full.products?.[m.slug]?.adult; return a?.length ? [{ name: m.name, a }] : []; });
   const models = catalog(doc).filter((m) => m.series1);
   const spec = (label: string) => models.map((m) => m.specs.find((x) => x.label === label)?.value);
   const row = (label: string, values: (string | undefined)[]) => [label, ...values.map((v) => v || "")];
@@ -58,8 +59,9 @@ export default async function SpecsSafetyRoute() {
                 <li><strong>Children and pets:</strong> store her out of their reach.</li>
               </ul>
               <p>She is not a medical device or a toy. If anything looks broken or sharp, stop using her and email {mail} with photos.</p>
-              <h2>Adults only</h2>
-              <p>You must be 18 or older to buy. Every model we sell is an adult product and represents an adult. Anatomical details are in the 18+ section of each product page.</p>
+              <h2 id="adult">Adults only (18+)</h2>
+              <p>You must be 18 or older to buy. Every model we sell is an adult product and represents an adult.</p>
+              {adult.map((m) => <p key={m.name}><strong>{m.name}:</strong> {m.a.map((x) => `${x.label}: ${x.value}`).join(". ")}.</p>)}
               <h2 id="privacy">Your privacy</h2>
               <ul>
                 <li><strong>Your parcel:</strong> one plain, unmarked box.</li>

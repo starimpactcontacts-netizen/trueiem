@@ -3,7 +3,8 @@ export type Link = { label: string; href: string };
 export type Card = { media: Media; caption: string };
 export type Section = { kicker: string; title: string; cards: Card[] };
 export type Product = { summary: string; buildsTitle: string; builds: { name: string; body: string }[]; specsTitle: string; specs: { label: string; value: string }[];
-  // Anatomical details. Only shown in the closed 18+ section of the product page, and used by the chat when asked.
+  // Anatomical details. Shown in the 18+ section of /specs-safety, and used by the chat when asked.
+  // loadDoc() leaves them out, so they never travel with the other pages. loadDoc(true) has them.
   adult?: { label: string; value: string }[];
   // Only for a model that isn't Series 1: its own price in USD, paid options, what it is, and a big spot at the top of the shop.
   usd?: number; options?: Option[]; kind?: string; featured?: string;
@@ -147,7 +148,9 @@ function ownPhotos<T>(x: T): T {
 // The editor asks for the stored version, so what it saves keeps the original links.
 export async function loadDoc(stored = false): Promise<Doc> {
   const doc = await readDoc();
-  return stored ? doc : ownPhotos(doc);
+  if (stored) return doc;
+  const products = doc.products && Object.fromEntries(Object.entries(doc.products).map(([k, { adult: _, ...p }]) => [k, p]));
+  return ownPhotos({ ...doc, products });
 }
 
 // When the shop content last changed, for the sitemap.

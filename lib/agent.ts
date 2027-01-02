@@ -129,7 +129,7 @@ ${m.summary}
 - Price: ${m.price_usd ? `${usd(m.price_usd)} USD, any build${m.offer ? `. New Year price for the first ${m.offer.first_orders} orders, regular price ${usd(m.offer.regular_price_usd)}. ${m.offer.note}` : ""}` : "not on sale"}
 - Builds: ${m.builds.map((b) => b.name).join(", ")}
 ${m.options.map((o) => `- ${o.name}: ${o.choices.map((c) => (c.build_text ? `${c.label} (+${usd(c.extra_usd)}, add ", ${c.build_text}" to the build)` : c.label)).join(", ")}\n`).join("")}${m.specs.map((x) => `- ${x.label}: ${x.value}`).join("\n")}
-- Adult product: anatomical details are in the 18+ section of the product page`).join("\n\n")}
+- Adult product: anatomical details are in the 18+ section of ${SITE}/specs-safety#adult`).join("\n\n")}
 ${s.addon ? `\nAdd-on: AI voice module, ${s.addon.price.replace("+", "")}, ${s.addon.status.toLowerCase()}. The figures do not talk without a voice or AI upgrade.\n` : ""}${s.upgrade ? `\nAI upgrade: ${s.upgrade.name.replace(/^add /i, "")}, ${s.upgrade.price.replace("+", "")}, ${s.upgrade.status.toLowerCase()}. Fits every Series 1 model. ${s.upgrade.body}\n` : ""}
 ## How to buy in a browser
 

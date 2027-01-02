@@ -95,7 +95,7 @@ function fallback(msgs: Msg[], doc: Awaited<ReturnType<typeof loadDoc>>) {
   if (/series 2|next (series|batch|gen)|new (model|series|batch|doll)|coming soon|upcoming/.test(t)) return `${own.map((m) => `${m.name} is our newest model, at ${money(m.usd)}. `).join("")}A more advanced series is coming soon. Names, details and prices will be shown on the shop page first.`;
   if (/price|cost|how much|\$/.test(t) && !/weigh|heavy/.test(t)) return `Every Series 1 model is ${s.price}. ${own.map((m) => `${m.name} is ${money(m.usd)}, with paid options from ${money(Math.min(...m.options.map((o) => o.usd)))}. `).join("")}Sea freight is ${s.shipCents ? `$${(s.shipCents / 100).toFixed(2)}` : "free"}, and air freight is about $450 extra.`;
   if (/ship|country|countries|international/.test(t)) return "We ship worldwide, in one plain, unmarked box. Pick your country at checkout. We cover import duties for some orders, so email hello@eveholm.com before you order to check yours.";
-  if (/anatom|vagin|genital|breast|boob|nipple|butt|orifice|insert|hole|intimate|sex|nsfw|private part|realistic body|nude|naked|function/.test(t)) return "Yes. Every Series 1 model (Ruby, Onyx and Pearl) has complete anatomical detail, with lifelike skin texture and an articulated alloy skeleton. The details are in the 18+ section of each product page. For anything not listed there, email hello@eveholm.com.";
+  if (/anatom|vagin|genital|breast|boob|nipple|butt|orifice|insert|hole|intimate|sex|nsfw|private part|realistic body|nude|naked|function/.test(t)) return "Yes. Every Series 1 model (Ruby, Onyx and Pearl) has complete anatomical detail, with lifelike skin texture and an articulated alloy skeleton. The details are in the 18+ section of our specs and safety page. For anything not listed there, email hello@eveholm.com.";
   if (/heat|warm|motion|module|vibrat/.test(t)) return "Optional modules are internal heating, a motion module, AI voice and AI movement.";
   if (/clean|wash|water|shower|care/.test(t)) return "The exterior is waterproof and hand-washable.";
   if (/weigh|heavy|kg|lbs|pound/.test(t)) return "Ruby weighs about 30 kg packed. Height can be customized from 160 to 170 cm. All three models have an articulated alloy skeleton, and the Full silicone, Hybrid and TPE builds differ in feel and weight.";
@@ -120,7 +120,7 @@ export async function POST(req: Request) {
     .slice(-12)
     .map((m) => ({ role: m.role, content: m.content.slice(0, 800) }));
   if (!msgs.length || msgs[msgs.length - 1].role !== "user") return NextResponse.json({ error: "Bad request" }, { status: 400 });
-  const doc = await loadDoc();
+  const doc = await loadDoc(true);
 
   const token = process.env.AI_GATEWAY_API_KEY || req.headers.get("x-vercel-oidc-token") || process.env.VERCEL_OIDC_TOKEN;
   if (token) {
@@ -135,7 +135,7 @@ export async function POST(req: Request) {
             { role: "system", content: `You are Eveholm Assist, the customer help chat on eveholm.com. Eveholm sells full-size, lifelike AI companion figures (adult products, 18+) with optional AI voice and AI movement add-ons. Series 1 (Ruby, Onyx, Pearl) is on sale now, a first run limited to the first 250 customers so their feedback can shape what comes next. You do not know how many are left. A more advanced series is coming soon, with no names, details, dates or prices announced yet.
 Answer only questions about Eveholm's products, ordering, payment, privacy, shipping and order tracking, using the facts below. Be warm, brief and plain: two to four short sentences, no markdown, no lists, no emojis.
 Never invent facts, prices, delivery times, discounts, policies or features that are not listed. If you don't know, say so and point to hello@eveholm.com.
-Customers are adults shopping for an adult product, so answer questions about anatomy and adult features honestly and briefly when asked: confirm what the facts say and point to the 18+ section of the product page. Don't bring these details up yourself. Suction is not offered on any model. Use plain, factual product language, never erotic or graphic description. If they ask about a detail the facts don't cover (for example sizes or whether a part is removable), say it isn't listed yet and point them to hello@eveholm.com. Don't discuss anything unrelated to Eveholm.
+Customers are adults shopping for an adult product, so answer questions about anatomy and adult features honestly and briefly when asked: confirm what the facts say and point to the 18+ section of the specs and safety page. Don't bring these details up yourself. Suction is not offered on any model. Use plain, factual product language, never erotic or graphic description. If they ask about a detail the facts don't cover (for example sizes or whether a part is removable), say it isn't listed yet and point them to hello@eveholm.com. Don't discuss anything unrelated to Eveholm.
 Facts:
 ${facts(doc)}` },
             ...msgs,

@@ -763,19 +763,14 @@ function ProductPage({ doc, slug, canBuy, onBag }: { doc: Doc; slug: string; can
               </dl>
             </Acc>
           )}
-          {!!p?.adult?.length && (
-            <Acc title="Adult details (18+)">
-              <p>For adults aged 18 and over.</p>
-              <dl className="pspecs">
-                {p.adult.map((x, i) => <div key={i}><dt>{x.label}</dt><dd>{x.value}</dd></div>)}
-              </dl>
-            </Acc>
-          )}
+          <Acc title="Adult details (18+)">
+            <p>She is an adult product with anatomical detail, for buyers aged 18 and over. Sizes and adult features are listed on the <a href="/specs-safety#adult">specs and safety page</a>.</p>
+          </Acc>
           <Acc title="Safety and privacy">
             <ul className="acc-l">
               <li><b>Lifting.</b> She is heavy. Plan for two people to lift the parcel.</li>
               <li><b>Cleaning.</b> Wash before first use and after every use, and dry her fully.</li>
-              <li><b>Materials.</b> Use water-based products only. Oil can damage TPE, and silicone-based lubricants can damage silicone.</li>
+              <li><b>Materials.</b> Use water-based products only. Oil can damage TPE, and silicone-based products can damage silicone.</li>
               <li><b>Privacy.</b> Plain box, neutral card statement, and we never sell your data.</li>
             </ul>
             <p><a href="/specs-safety">Read the full specs and safety page</a></p>
