@@ -125,7 +125,7 @@ export const DEFAULT_DOC: Doc = {
     ],
     socialNote: "",
     socials: [],
-    copy: "Eveholm © 2026",
+    copy: "© 2027 Eveholm LLC",
   },
 };
 
