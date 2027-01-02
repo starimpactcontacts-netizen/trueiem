@@ -513,7 +513,7 @@ function FaqHome({ doc }: { doc: Doc }) {
 function FaqPage({ doc }: { doc: Doc }) {
   return (
     <section className="faq faq-p">
-      <h1>AI companion dolls: your questions, answered</h1>
+      <h1>AI companion figures: your questions, answered</h1>
       <p className="faq-in">What they are, what they cost, how they arrive and how to look after one.</p>
       <TrustStrip />
       {faqs(doc).map((g) => <div key={g.title} className="faq-g"><h2>{g.title}</h2><FaqList items={g.items} /></div>)}
@@ -652,7 +652,7 @@ function ProductPage({ doc, slug, canBuy, onBag }: { doc: Doc; slug: string; can
       {p?.film && <ModelFilm name={p.film} yt={p.youtube} label={m.name} />}
       <div className="pdp-g" ref={rail}>
         {photos.map((ph, i) => (
-          <div key={i} className="pdp-s">{ph.kind === "image" ? <img src={ph.url} alt={`${m.name}, ${p?.kind || "life-size companion doll"}, photo ${i + 1}`} /> : <video src={ph.url} muted playsInline autoPlay loop />}</div>
+          <div key={i} className="pdp-s">{ph.kind === "image" ? <img src={ph.url} alt={`${m.name}, ${p?.kind || "life-size companion figure"}, photo ${i + 1}`} /> : <video src={ph.url} muted playsInline autoPlay loop />}</div>
         ))}
       </div>
       {photos.length > 1 && (
@@ -763,11 +763,19 @@ function ProductPage({ doc, slug, canBuy, onBag }: { doc: Doc; slug: string; can
               </dl>
             </Acc>
           )}
+          {!!p?.adult?.length && (
+            <Acc title="Adult details (18+)">
+              <p>For adults aged 18 and over.</p>
+              <dl className="pspecs">
+                {p.adult.map((x, i) => <div key={i}><dt>{x.label}</dt><dd>{x.value}</dd></div>)}
+              </dl>
+            </Acc>
+          )}
           <Acc title="Safety and privacy">
             <ul className="acc-l">
               <li><b>Lifting.</b> She is heavy. Plan for two people to lift the parcel.</li>
               <li><b>Cleaning.</b> Wash before first use and after every use, and dry her fully.</li>
-              <li><b>Lubricant.</b> Water-based only.</li>
+              <li><b>Materials.</b> Use water-based products only. Oil can damage TPE, and silicone-based lubricants can damage silicone.</li>
               <li><b>Privacy.</b> Plain box, neutral card statement, and we never sell your data.</li>
             </ul>
             <p><a href="/specs-safety">Read the full specs and safety page</a></p>
@@ -980,7 +988,7 @@ export default function Site({ doc: source, editing, onEdit, product, canBuy, fa
             </div>
           ) : (
             <div className="hero-m" {...ed(editing, "hero.media", "media")}>
-              <MediaView alt="Eveholm AI companion doll" m={doc.hero.media} editing={editing} className="fill" />
+              <MediaView alt="Eveholm AI companion figure" m={doc.hero.media} editing={editing} className="fill" />
               <HeroOver doc={doc} editing={editing} />
             </div>
           )}

@@ -1,4 +1,5 @@
 "use client";
+import { showBuild } from "@/lib/pricing";
 import { useActionState, useEffect, useMemo, useState } from "react";
 import { trackOrder, type TrackResult } from "./actions";
 import { track } from "@/lib/track";
@@ -60,7 +61,7 @@ function Result({ o, again }: { o: Extract<TrackResult, { ok: true }>["order"]; 
         </div>
       )}
       <div className="trows">
-        <div><small>Model</small><span>{o.model}{o.build ? `, ${o.build}` : ""}</span></div>
+        <div><small>Model</small><span>{o.model}{o.build ? `, ${showBuild(o.build)}` : ""}</span></div>
         <div><small>Placed</small><span>{fmt(o.created_at)}</span></div>
         {o.shipped_at && <div><small>Shipped</small><span>{fmt(o.shipped_at)}</span></div>}
         {(o.city || o.country) && <div><small>Delivering to</small><span>{[o.city, o.country].filter(Boolean).join(", ")}</span></div>}

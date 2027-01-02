@@ -7,8 +7,8 @@ import { crumbsLd, ldJson, share, SITE } from "@/lib/agent";
 import { faqLd } from "@/lib/faq";
 
 export const dynamic = "force-dynamic";
-const title = "AI Companion Doll FAQ: Price, Silicone vs TPE, Privacy | Eveholm";
-const description = "Straight answers about AI companion dolls and realistic sex dolls: what they are, AI voice, silicone or TPE, price, discreet delivery, care and returns.";
+const title = "AI Companion Figure FAQ: Price, Silicone vs TPE, Privacy | Eveholm";
+const description = "Straight answers about AI companion figures for adults: what they are, AI voice, silicone or TPE, price, discreet delivery, care and returns.";
 export async function generateMetadata(): Promise<Metadata> {
   return { title, description, alternates: { canonical: "/faq", types: { "text/plain": "/llms.txt" } }, ...share(await loadDoc(), "/faq", title, description) };
 }

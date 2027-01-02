@@ -1,4 +1,5 @@
 "use client";
+import { showBuild } from "@/lib/pricing";
 import { useEffect, useRef, useState } from "react";
 import CreatorCode from "./CreatorCode";
 import { getBy } from "@/lib/by";
@@ -253,7 +254,7 @@ export default function Checkout({ slug, name, build, photo, billing, delivery, 
         <aside className="cko-sum" aria-label="Your order">
           <div className="cko-item">
             {photo && <img src={photo} alt={name} />}
-            <div><p className="cko-n">{name}</p><p>{made}</p></div>
+            <div><p className="cko-n">{name}</p><p>{showBuild(made)}</p></div>
             <p className="cko-n">{ses ? money(ses.full || ses.price) : ""}</p>
           </div>
           <dl>

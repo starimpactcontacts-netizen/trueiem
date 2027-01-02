@@ -3,6 +3,8 @@ export type Link = { label: string; href: string };
 export type Card = { media: Media; caption: string };
 export type Section = { kicker: string; title: string; cards: Card[] };
 export type Product = { summary: string; buildsTitle: string; builds: { name: string; body: string }[]; specsTitle: string; specs: { label: string; value: string }[];
+  // Anatomical details. Only shown in the closed 18+ section of the product page, and used by the chat when asked.
+  adult?: { label: string; value: string }[];
   // Only for a model that isn't Series 1: its own price in USD, paid options, what it is, and a big spot at the top of the shop.
   usd?: number; options?: Option[]; kind?: string; featured?: string;
   // A launch offer on that price: the regular price it goes back to after the first orders. Raise usd to regular once they are gone.

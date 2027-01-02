@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { loadDoc, modelsOf } from "@/lib/content";
 import { COUNTRIES } from "@/lib/countries";
-import { priced } from "@/lib/pricing";
+import { keyBuild, priced } from "@/lib/pricing";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +12,7 @@ export async function POST(req: Request) {
   const key = process.env.STRIPE_SECRET_KEY;
   let body: { slug?: unknown; build?: unknown; adult?: unknown; country?: unknown; plan?: unknown; delivery?: unknown; page?: unknown; secret?: unknown; email?: unknown; code?: unknown; reserve?: unknown; reserved?: unknown; creator?: unknown };
   try { body = await req.json(); } catch { return NextResponse.json({ error: "Bad request." }, { status: 400 }); }
+  if (typeof body.build === "string") body.build = keyBuild(body.build);
   if (body.adult !== true) return NextResponse.json({ error: "Please confirm you are 18 or older." }, { status: 400 });
   if (!key) {
     // No Stripe key on this project: checkout runs through the shared Stripe account's bridge.

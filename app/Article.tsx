@@ -24,7 +24,7 @@ function Shop({ shots, title, text }: { shots: Shot[]; title: string; text: stri
       <h2>{title}</h2>
       <p>{text}</p>
       <div className="art-shots">
-        {shots.map((s) => <a key={s.href} href={s.href}><img src={s.url} alt={`${s.name}, life-size AI companion doll`} loading="lazy" /><span>{s.name}</span></a>)}
+        {shots.map((s) => <a key={s.href} href={s.href}><img src={s.url} alt={`${s.name}, life-size AI companion figure`} loading="lazy" /><span>{s.name}</span></a>)}
       </div>
       <a className="pdp-btn" href="/#shop">Shop Series 1</a>
     </aside>
@@ -42,7 +42,7 @@ export default function Article({ shots, lead }: { shots: Shot[]; lead?: Shot })
         <p className="art-by">By Eveholm. <time dateTime={ARTICLE.date}>{ARTICLE.dateText}</time>. {Math.round(WORDS / 230)} minute read.</p>
         <p className="art-skip">Just here to buy? <a href="/#shop">See Series 1</a></p>
       </header>
-      {lead && <figure className="art-lead"><img src={lead.url} alt={`${lead.name}, a life-size realistic companion doll`} /><figcaption>{lead.name}, a companion doll sold by Eveholm.</figcaption></figure>}
+      {lead && <figure className="art-lead"><img src={lead.url} alt={`${lead.name}, a life-size realistic companion figure`} /><figcaption>{lead.name}, a companion figure sold by Eveholm.</figcaption></figure>}
       <div className="art-b">
         <section className="art-key"><h2>In short</h2><ul>{KEY_POINTS.map((k) => <li key={k}>{k}</li>)}</ul></section>
         {BODY.map((b, i) => {
@@ -64,10 +64,10 @@ export default function Article({ shots, lead }: { shots: Shot[]; lead?: Shot })
         <h2 id="questions">Common questions</h2>
         <div className="art-qa">{QA.map((x) => <details key={x.q}><summary>{x.q}</summary><p>{x.a}</p></details>)}</div>
       </div>
-      <Shop shots={shots} title="The part that already exists" text="Life-size companion dolls in silicone, TPE or both. Plain box, discreet billing, 14-day returns. For adults 18 and over." />
+      <Shop shots={shots} title="The part that already exists" text="Life-size companion figures in silicone, TPE or both. Plain box, discreet billing, 14-day returns. For adults 18 and over." />
       <section className="art-src">
         <h2 id="sources">Sources</h2>
-        <p>The numbers in the article match this list. Eveholm sells companion dolls and wrote this article. For some studies we used the published summary, not the full paper. Product details change, so check the maker’s page before you buy. Found a mistake? Write to <a href="mailto:hello@eveholm.com">hello@eveholm.com</a> and we will correct it.</p>
+        <p>The numbers in the article match this list. Eveholm sells companion figures and wrote this article. For some studies we used the published summary, not the full paper. Product details change, so check the maker’s page before you buy. Found a mistake? Write to <a href="mailto:hello@eveholm.com">hello@eveholm.com</a> and we will correct it.</p>
         <ol>{CITED.map((k, i) => { const [pub, title, url, note] = REFS[k]; return <li key={k} id={`s-${i + 1}`}>{pub}. <a href={url} {...out}>{title}</a>{note ? `. ${note}` : ""}</li>; })}</ol>
         <details className="art-read">
           <summary>Further reading: {papers} academic papers and books</summary>

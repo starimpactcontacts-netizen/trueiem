@@ -18,9 +18,9 @@ export default async function Home() {
   const ld = {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "OnlineStore", "@id": `${SITE}/#org`, name: "Eveholm", description: "Online store for life-size, realistic AI companion dolls.", url: SITE, logo: `${SITE}/icon.png`, email: "hello@eveholm.com", contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: "hello@eveholm.com" }, sameAs: SOCIALS.map((s) => s.href) },
+      { "@type": "OnlineStore", "@id": `${SITE}/#org`, name: "Eveholm", description: "Online store for life-size, realistic AI companion figures.", url: SITE, logo: `${SITE}/icon.png`, email: "hello@eveholm.com", contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: "hello@eveholm.com" }, sameAs: SOCIALS.map((s) => s.href) },
       { "@type": "WebSite", "@id": `${SITE}/#site`, name: "Eveholm", url: SITE, publisher: { "@id": `${SITE}/#org` } },
-      { "@type": "VideoObject", name: FILM.title, description: "Introducing Eveholm. Life-size, realistic AI companion dolls.", thumbnailUrl: `${SITE}/film.jpg`, uploadDate: FILM.date, duration: FILM.length, embedUrl: `https://www.youtube.com/embed/${FILM.id}`, publisher: { "@id": `${SITE}/#org` } },
+      { "@type": "VideoObject", name: FILM.title, description: "Introducing Eveholm. Life-size, realistic AI companion figures.", thumbnailUrl: `${SITE}/film.jpg`, uploadDate: FILM.date, duration: FILM.length, embedUrl: `https://www.youtube.com/embed/${FILM.id}`, publisher: { "@id": `${SITE}/#org` } },
       { "@type": "ItemList", name: doc.shop.title, itemListElement: catalog(doc).map((m, i) => ({ "@type": "ListItem", position: i + 1, name: m.name, url: m.url })) },
     ],
   };

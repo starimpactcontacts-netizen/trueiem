@@ -1,4 +1,5 @@
 "use client";
+import { showBuild } from "@/lib/pricing";
 import { useActionState } from "react";
 import { signIn, signOut, type Step } from "./account/actions";
 import type { Account } from "@/lib/account";
@@ -56,7 +57,7 @@ export default function AccountView({ account: a, google, failed }: { account: A
         <ul className="acct-orders">
           {a.orders.map((o) => (
             <li key={o.ref}>
-              <span>Eveholm {nice(o.model)}{o.build ? `, ${o.build}` : ""}<small>{o.ref}</small></span>
+              <span>Eveholm {nice(o.model)}{o.build ? `, ${showBuild(o.build)}` : ""}<small>{o.ref}</small></span>
               <span>{STATUS[o.status] || "Preparing"}{o.tracking_url && <a href={o.tracking_url} target="_blank" rel="noopener noreferrer">Track</a>}</span>
             </li>
           ))}

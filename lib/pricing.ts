@@ -4,10 +4,16 @@ import { STEP, type Quote } from "./regions";
 // Most models cost shop.price. One can have its own price (usd) and paid options.
 // The picked options travel inside the build text, "Full silicone, Body heating", through the bag, checkout and orders.
 // itflew.com/api/eve and the eve_crypto_order function in the database price it by the same rules.
+// The sound option is shown as "Sound module". Its stored name stays the same, because checkout, open reservations
+// and saved bags all match options by that name.
+const SOUND = "Intimate sound", SOUND_SHOWN = "Sound module";
+export const showBuild = (b: string) => b.replace(SOUND, SOUND_SHOWN);
+export const keyBuild = (b: string) => b.replace(/sound module/i, SOUND);
+
 export function priced(doc: Doc, slug: string, raw = "") {
   const p = doc.products?.[slug];
   const own = (p?.usd || 0) >= 1;
-  const parts = raw.toLowerCase().split(",").map((x) => x.trim());
+  const parts = keyBuild(raw).toLowerCase().split(",").map((x) => x.trim());
   const has = (x?: string) => !!x && parts.includes(x.toLowerCase());
   const names = p?.builds?.map((b) => b.name) || [];
   const picks = (p?.options || []).map((o) => Math.max(0, o.choices.findIndex((c) => has(c.add))));
@@ -25,7 +31,7 @@ export const AIR = 45000; // Air freight in USD cents.
 export const usd = (cents: number) => `$${(cents / 100).toLocaleString("en-US")}`;
 
 // What a photo shows, for its description.
-export const kindOf = (doc: Doc, slug: string) => doc.products?.[slug]?.kind || "life-size realistic AI companion doll";
+export const kindOf = (doc: Doc, slug: string) => doc.products?.[slug]?.kind || "life-size realistic AI companion figure";
 
 // An amount in the shopper's currency (minor units), rounded down exactly like checkout does.
 export function local(q: Quote, cents: number) {

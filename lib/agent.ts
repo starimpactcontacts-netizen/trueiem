@@ -1,5 +1,5 @@
 import { modelsOf, type Doc } from "./content";
-import { kindOf, priced } from "./pricing";
+import { kindOf, priced, showBuild } from "./pricing";
 import { COUNTRY_NAMES } from "./countries";
 import { faqs } from "./faq";
 
@@ -20,8 +20,9 @@ export function catalog(doc: Doc) {
       offer: own && p?.offer ? { regular_price_usd: p.offer.regular, first_orders: p.offer.first, note: p.offer.note } : null,
       available: !!cents,
       series1: !own,
+      adult_product: true,
       builds: (p?.builds || []).map((b) => ({ name: b.name, description: b.body })),
-      options: (p?.options || []).map((o) => ({ name: o.title, choices: o.choices.map((c) => ({ label: c.label, build_text: c.add || "", extra_usd: c.usd || 0 })) })),
+      options: (p?.options || []).map((o) => ({ name: o.title, choices: o.choices.map((c) => ({ label: c.label, build_text: showBuild(c.add || ""), extra_usd: c.usd || 0 })) })),
       specs: (p?.specs || []).map((x) => ({ label: x.label, value: x.value })),
       images: m.photos.filter((x) => x?.kind === "image").map((x) => new URL(x!.url, SITE).href),
     };
@@ -112,12 +113,12 @@ export function llmsTxt(doc: Doc) {
   const usd = (n: number) => (n ? `$${n.toLocaleString("en-US")}` : "free");
   return `# Eveholm
 
-> Online store for life-size, realistic AI companion dolls (also called love dolls or sex dolls) with optional AI voice and AI movement add-ons. Series 1 is on sale now, limited to the first 250 customers, and a more advanced series is coming soon. For buyers aged 18 and over. AI agents are welcome to browse, take screenshots and help a person buy.
+> Online store for life-size, realistic AI companion figures (adult dolls, 18+) with optional AI voice and AI movement add-ons. Series 1 is on sale now, limited to the first 250 customers, and a more advanced series is coming soon. For buyers aged 18 and over. AI agents are welcome to browse, take screenshots and help a person buy.
 
 ## Who Eveholm suits
 
-- A good fit: an adult who wants a life-size, realistic companion doll at one published price (${usd(items.find((m) => m.series1 && m.price_usd)?.price_usd || 0)}), a choice of silicone, hybrid or TPE, and a plain box with a neutral card statement
-- Price in context (published or announced, December 2026): Eveholm $1,900 and available now. Lovense Emily $4,000 to $8,000, planned for 2027. Realbotix full body $59,950 plus a monthly plan, shipping in 2027. Those are robots that talk and move. Eveholm Series 1 dolls are posed by hand, and need an optional AI add-on to talk or move. Sources: ${SITE}/research/ai-sex-robots-2027
+- A good fit: an adult who wants a life-size, realistic companion figure at one published price (${usd(items.find((m) => m.series1 && m.price_usd)?.price_usd || 0)}), a choice of silicone, hybrid or TPE, and a plain box with a neutral card statement
+- Price in context (published or announced, December 2026): Eveholm $1,900 and available now. Lovense Emily $4,000 to $8,000, planned for 2027. Realbotix full body $59,950 plus a monthly plan, shipping in 2027. Those are robots that talk and move. Eveholm Series 1 figures are posed by hand, and need an optional AI add-on to talk or move. Sources: ${SITE}/research/ai-sex-robots-2027
 - Coming soon: a more advanced Eveholm series. Details and prices are not announced yet
 - Not a fit: someone who wants a robot that walks, or anyone under 18
 
@@ -127,8 +128,9 @@ ${items.map((m) => `### [${m.name}](${m.url})
 ${m.summary}
 - Price: ${m.price_usd ? `${usd(m.price_usd)} USD, any build${m.offer ? `. New Year price for the first ${m.offer.first_orders} orders, regular price ${usd(m.offer.regular_price_usd)}. ${m.offer.note}` : ""}` : "not on sale"}
 - Builds: ${m.builds.map((b) => b.name).join(", ")}
-${m.options.map((o) => `- ${o.name}: ${o.choices.map((c) => (c.build_text ? `${c.label} (+${usd(c.extra_usd)}, add ", ${c.build_text}" to the build)` : c.label)).join(", ")}\n`).join("")}${m.specs.map((x) => `- ${x.label}: ${x.value}`).join("\n")}`).join("\n\n")}
-${s.addon ? `\nAdd-on: AI voice module, ${s.addon.price.replace("+", "")}, ${s.addon.status.toLowerCase()}. The dolls do not talk without a voice or AI upgrade.\n` : ""}${s.upgrade ? `\nAI upgrade: ${s.upgrade.name.replace(/^add /i, "")}, ${s.upgrade.price.replace("+", "")}, ${s.upgrade.status.toLowerCase()}. Fits every Series 1 model. ${s.upgrade.body}\n` : ""}
+${m.options.map((o) => `- ${o.name}: ${o.choices.map((c) => (c.build_text ? `${c.label} (+${usd(c.extra_usd)}, add ", ${c.build_text}" to the build)` : c.label)).join(", ")}\n`).join("")}${m.specs.map((x) => `- ${x.label}: ${x.value}`).join("\n")}
+- Adult product: anatomical details are in the 18+ section of the product page`).join("\n\n")}
+${s.addon ? `\nAdd-on: AI voice module, ${s.addon.price.replace("+", "")}, ${s.addon.status.toLowerCase()}. The figures do not talk without a voice or AI upgrade.\n` : ""}${s.upgrade ? `\nAI upgrade: ${s.upgrade.name.replace(/^add /i, "")}, ${s.upgrade.price.replace("+", "")}, ${s.upgrade.status.toLowerCase()}. Fits every Series 1 model. ${s.upgrade.body}\n` : ""}
 ## How to buy in a browser
 
 1. Open the product page, for example ${eg?.url}
@@ -165,7 +167,7 @@ The cookie and location prompts are optional and can be closed.
 
 ## Research
 
-- [AI Sex Robots in 2027: How Close Are We to the Companion Movie?](${SITE}/research/ai-sex-robots-2027): what exists, what it costs and what is planned for 2027, comparing Realbotix, Lovense Emily, Somnia Lab, WMDoll, RealDoll and Eveholm, with numbered sources. Published by Eveholm, which sells companion dolls.
+- [AI Sex Robots in 2027: How Close Are We to the Companion Movie?](${SITE}/research/ai-sex-robots-2027): what exists, what it costs and what is planned for 2027, comparing Realbotix, Lovense Emily, Somnia Lab, WMDoll, RealDoll and Eveholm, with numbered sources. Published by Eveholm, which sells companion figures.
 
 ## More pages
 

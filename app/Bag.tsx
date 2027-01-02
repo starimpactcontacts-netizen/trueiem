@@ -4,7 +4,7 @@ import { modelsOf, type Doc } from "@/lib/content";
 import { money } from "@/lib/regions";
 import { removeFromBag, toggleWish, useBag, type BagItem } from "@/lib/bag";
 import { fmt, useItemQuote } from "./Region";
-import { AIR, priced, usd } from "@/lib/pricing";
+import { AIR, priced, showBuild, usd } from "@/lib/pricing";
 import Logo from "./Logo";
 
 export type BagTab = "bag" | "wish";
@@ -79,17 +79,19 @@ export default function BagPanel({ tab, onTab, onClose, onMenu, doc, icons, buy 
               <ul className="bg-l">
                 {items.map((x) => {
                   const m = find(x.slug)!, on = x === chosen;
+                  // Options that are no longer sold drop out here, as they do from the price.
+                  const shown = showBuild(priced(doc, x.slug, x.build).build);
                   const href = `/shop/${x.slug}?${new URLSearchParams({ build: x.build, delivery: x.delivery })}`;
                   return (
                     <li key={key(x)} className={items.length > 1 && on ? "on" : ""}>
                       <a href={href} className="bg-i" tabIndex={-1} aria-hidden>{photo(x.slug) && <img src={photo(x.slug)} alt="" />}</a>
                       <div className="bg-t">
                         <p className="bg-n"><a href={href}>{m.name}</a><span><Total doc={doc} x={x} /></span></p>
-                        {x.build && <p>{x.build}</p>}
+                        {shown && <p>{shown}</p>}
                         <p>{x.delivery === "air" ? "Air freight, 2–3 weeks" : "Sea freight, 3–4 weeks, free"}</p>
                         <p className="bg-a">
                           <a href={href}>Edit</a>
-                          <button type="button" onClick={() => removeFromBag(x)} aria-label={`Remove ${m.name}${x.build ? `, ${x.build}` : ""}`}>Remove</button>
+                          <button type="button" onClick={() => removeFromBag(x)} aria-label={`Remove ${m.name}${shown ? `, ${shown}` : ""}`}>Remove</button>
                           {items.length > 1 && <label><input type="radio" name="bag-pick" checked={on} onChange={() => setPick(key(x))} />{on ? "Checking out" : "Check out this one"}</label>}
                         </p>
                       </div>

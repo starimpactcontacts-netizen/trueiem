@@ -11,7 +11,7 @@ import { crumbsLd, delivery, ldJson, share, SITE } from "@/lib/agent";
 export const dynamic = "force-dynamic";
 const PATH = "/delivery-returns";
 const title = "Discreet Delivery and Returns: Plain Box, 14 Days | Eveholm";
-const description = "How Eveholm delivers AI companion dolls: free sea freight in 3 to 4 weeks or air in 2 to 3, one plain box, a neutral card statement, tracking and 14-day returns.";
+const description = "How Eveholm delivers AI companion figures: free sea freight in 3 to 4 weeks or air in 2 to 3, one plain box, a neutral card statement, tracking and 14-day returns.";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title, description, alternates: { canonical: PATH, types: { "text/plain": "/llms.txt" } }, ...share(await loadDoc(), PATH, title, description) };
@@ -34,7 +34,7 @@ export default async function DeliveryRoute() {
               <h2>What other people see</h2>
               <ul>
                 <li><strong>The box:</strong> one plain, unmarked, reinforced box. Nothing on the outside says what is inside.</li>
-                <li><strong>Your card statement:</strong> only {doc.shop.billingName || "IT FLEW!"}. Nothing about dolls or what you bought.</li>
+                <li><strong>Your card statement:</strong> only {doc.shop.billingName || "IT FLEW!"}. Nothing about what you bought.</li>
               </ul>
               <h2>Where we deliver</h2>
               <p>{WORLDWIDE}</p>
@@ -45,7 +45,7 @@ export default async function DeliveryRoute() {
               <p>You have 14 days from the day your order arrives. Email <a href="mailto:hello@eveholm.com">hello@eveholm.com</a> with your order number, which starts with EH, and we send you the return details.</p>
               <h2>If something arrives damaged</h2>
               <p>Keep the packaging, take photos of the box and the damage, and email us your order number as soon as you can.</p>
-              <p><a href="/shop">Shop AI companion dolls</a></p>
+              <p><a href="/shop">Shop AI companion figures</a></p>
             </div>
           </Guide>
         } />

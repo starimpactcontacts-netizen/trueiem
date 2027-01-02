@@ -12,8 +12,8 @@ const PATH = "/shop";
 
 export async function generateMetadata(): Promise<Metadata> {
   const doc = await loadDoc();
-  const title = "Shop AI Companion Dolls: Life-Size, Silicone or TPE | Eveholm";
-  const description = `Compare all Eveholm AI companion dolls by height, material and build. Every Series 1 model is ${doc.shop.price}, with free sea freight, a plain box and 14-day returns. 18+.`;
+  const title = "Shop AI Companion Figures: Life-Size, Silicone or TPE | Eveholm";
+  const description = `Compare all Eveholm AI companion figures by height, material and build. Every Series 1 model is ${doc.shop.price}, with free sea freight, a plain box and 14-day returns. 18+.`;
   return { title, description, alternates: { canonical: PATH, types: { "text/plain": "/llms.txt" } }, ...share(doc, PATH, title, description) };
 }
 
@@ -25,7 +25,7 @@ export default async function ShopRoute() {
   const builds = items.find((m) => m.series1)?.builds || [];
   const ld = [
     {
-      "@context": "https://schema.org", "@type": "CollectionPage", "@id": `${SITE}${PATH}#page`, url: SITE + PATH, name: "Shop AI companion dolls",
+      "@context": "https://schema.org", "@type": "CollectionPage", "@id": `${SITE}${PATH}#page`, url: SITE + PATH, name: "Shop AI companion figures",
       mainEntity: { "@type": "ItemList", itemListElement: items.map((m, i) => ({ "@type": "ListItem", position: i + 1, name: m.name, url: m.url })) },
     },
     crumbsLd("Shop", PATH),
@@ -35,7 +35,7 @@ export default async function ShopRoute() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(ld) }} />
       <RegionProvider start={start}>
         <Site doc={doc} article={
-          <Guide title="Shop AI companion dolls" dek={<>Life-size, realistic companions in silicone, hybrid or TPE. Every Series 1 model is <Local usd={price} />, whichever build you choose. Limited to the first 250 customers.</>}>
+          <Guide title="Shop AI companion figures" dek={<>Life-size, realistic companions in silicone, hybrid or TPE. Every Series 1 model is <Local usd={price} />, whichever build you choose. Limited to the first 250 customers.</>}>
             <Models shots={shots(doc)} />
             <div className="art-b">
               <h2>Compare the models</h2>

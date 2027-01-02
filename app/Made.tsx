@@ -25,7 +25,7 @@ export default function Made({ compact, name }: { compact?: boolean; name?: stri
   return (
     <section className={compact ? "made made-c" : "made"} aria-label="Newest models and technology">
       <div className="made-h">
-        <h2>The newest in realistic AI companion dolls.</h2>
+        <h2>The newest in realistic AI companion figures.</h2>
         <p>{name ? `${name} is chosen for one thing: being as real as possible.` : "We choose every model for one thing: being as real as possible."} The latest materials, lifelike skin and optional AI voice and movement, all in one companion.</p>
       </div>
       <Clip name="made" w={1280} h={720} label="A companion being built: alloy skeleton set in the mould, skin poured, seams trimmed by hand" />
