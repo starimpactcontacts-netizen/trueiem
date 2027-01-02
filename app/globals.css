@@ -468,6 +468,7 @@ h2{font-size:clamp(28px,7.4vw,42px);font-weight:500;line-height:1.1;letter-spaci
 .ship{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
 .ship button{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);font-size:15px;text-align:left;background:transparent;transition:border-color .2s}
 .ship button.on{border-color:var(--ink)}
+.ship p{font-size:13px;line-height:1.5;color:#6b6b6b}
 .ship small{display:block;margin-top:2px;font-size:13px;color:#6b6b6b}
 .sup{margin-top:28px;padding-top:24px;border-top:1px solid var(--line)}
 .sup h2{font-size:15px;font-weight:500}

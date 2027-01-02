@@ -315,6 +315,7 @@ export default function Checkout({ slug, name, build, photo, billing, delivery, 
                 {(["sea", "air"] as const).filter((w) => ses[w] !== null && (airOk || w === "sea")).sort((a, b) => ses[a]! - ses[b]!).map((w) => (
                   <button key={w} type="button" role="radio" aria-checked={w === ses.delivery} className={w === ses.delivery ? "on" : ""} disabled={busy} onClick={() => pick(w)}><span>{WAYS[w][0]}<small>{WAYS[w][1].replace("-", "–")}</small></span><span>{ses[w] ? money(ses[w]!) : "Free"}</span></button>
                 ))}
+                <p>Customized orders can take longer than stated due to production time.</p>
               </div>
             </section>
           )}

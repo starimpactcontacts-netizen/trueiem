@@ -724,6 +724,7 @@ function ProductPage({ doc, slug, canBuy, onBag }: { doc: Doc; slug: string; can
                 <div className="ship" role="radiogroup" aria-label="Delivery">
                   <button type="button" role="radio" aria-checked={ship === "sea"} className={ship === "sea" ? "on" : ""} onClick={() => setShip("sea")}><span>By sea<small>3–4 weeks</small></span><span>Free</span></button>
                   <button type="button" role="radio" aria-checked={ship === "air"} className={ship === "air" ? "on" : ""} onClick={() => setShip("air")}><span>Air freight<small>2–3 weeks</small></span><span>+{airPrice}</span></button>
+                  <p>Customized orders can take longer than stated due to production time.</p>
                 </div>
                 <Buy slug={m.slug} quote={quote} build={text} label={`Buy now${s.price ? ` · ${total}` : ""}`} delivery={ship} crypto={s.crypto} onAdd={add} hold={p?.reserve ? plus(p.reserve).slice(1) : undefined} />
                 <Trust crypto={!!s.crypto?.address} />
