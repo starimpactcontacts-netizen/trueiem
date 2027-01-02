@@ -26,7 +26,7 @@ export default async function PrivacyRoute() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(crumbsLd("Privacy policy", PATH)) }} />
       <RegionProvider start={start}>
         <Site doc={doc} article={
-          <Guide title="Privacy policy" dek="What you buy here is your business. This page says what we collect, why, and who sees it." by={<>Last updated <time dateTime="2026-12-31">31 December 2026</time>.</>}>
+          <Guide title="Privacy policy" dek="What you buy here is your business. This page says what we collect, why, and who sees it." by={<>Last updated <time dateTime="2027-01-02">2 January 2027</time>.</>}>
             <div className="art-b">
               <section className="art-key">
                 <h2>In short</h2>
@@ -37,7 +37,7 @@ export default async function PrivacyRoute() {
                 </ul>
               </section>
               <h2>Who is responsible</h2>
-              <p>Eveholm, the store at eveholm.com, decides how your data is used. For any privacy question or request, email {mail}.</p>
+              <p>Eveholm LLC, a Wyoming limited liability company that operates eveholm.com, decides how your data is used. For any privacy question or request, email {mail}.</p>
               <h2>What we collect and why</h2>
               <Table head={["When", "What", "Why"]} rows={[
                 ["You order", "Name, email, phone, delivery address, what you bought, the amount and the order status", "To take payment, deliver, send updates and handle returns. Needed for our contract with you, and for tax and accounting law"],

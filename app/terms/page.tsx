@@ -24,10 +24,10 @@ export default async function TermsRoute() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(crumbsLd("Terms of sale", PATH)) }} />
       <RegionProvider start={start}>
         <Site doc={doc} article={
-          <Guide title="Terms of sale" dek="The terms that apply when you use eveholm.com or buy from us, in plain language." by={<>Last updated <time dateTime="2026-12-30">30 December 2026</time>.</>}>
+          <Guide title="Terms of sale" dek="The terms that apply when you use eveholm.com or buy from us, in plain language." by={<>Last updated <time dateTime="2027-01-02">2 January 2027</time>.</>}>
             <div className="art-b">
               <h2>Who you are buying from</h2>
-              <p>You are buying from Eveholm, the store at eveholm.com. You can reach us at {mail}.</p>
+              <p>You are buying from Eveholm, the store at eveholm.com, operated by Eveholm LLC, a Wyoming limited liability company in the United States. You can reach us at {mail}.</p>
               <h2>Who can order</h2>
               <p>You must be 18 or older. Rules on adult dolls differ between countries, so check that you may own and import one where you live before you order.</p>
               <h2>Your order</h2>
