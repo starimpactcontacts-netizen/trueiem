@@ -18,7 +18,7 @@ function facts(doc: Awaited<ReturnType<typeof loadDoc>>) {
   return `Height: customizable from 160 to 170 cm on every Series 1 model, agreed by email with hello@eveholm.com before ordering.
 Price: ${s.price || "see site"} for any Series 1 model and build. Delivery, chosen above the Buy button: sea freight, 3-4 weeks, ${s.shipCents ? `$${(s.shipCents / 100).toFixed(2)}` : "free"}; or air freight, 2-3 weeks, about $450 extra. Customized orders can take longer than stated due to production time. Everything ships in one plain, unmarked box.
 Add-on: ${s.addon ? `${s.addon.name} ${s.addon.price}, currently ${s.addon.status}` : "none"}.${s.upgrade ? `\nAI upgrade: ${s.upgrade.name.replace(/^add /i, "")} ${s.upgrade.price}, currently ${s.upgrade.status}. Fits every Series 1 model. ${s.upgrade.body}` : ""}
-Payment: card through Stripe checkout (card statement shows ${s.billingName || "EVEHOLM"}, nothing about the product), or crypto by request: the shopper emails hello@eveholm.com with the model and the coin they want to use, and Eveholm usually replies within minutes with how to pay.
+Payment: card through Stripe checkout (card statement shows ${s.billingName || "EVEHOLM"}, nothing about the product), or crypto by request: the shopper taps "Pay with crypto" on a product page, picks a coin and leaves an email, and Eveholm usually replies within minutes with how to pay.
 Ships worldwide. Eveholm covers import duties for some orders, not all, depending on the country. Never promise that duties are covered: tell the shopper to email hello@eveholm.com before ordering to confirm. Unless confirmed, import duties and local taxes are not included.
 Order tracking: tap the person icon at the top of the site, enter the order number (starts with EH) and the email used.
 Returns: 14 days from the day the order arrives. Email hello@eveholm.com with the order number to start one.
@@ -74,7 +74,7 @@ function fallback(msgs: Msg[], doc: Awaited<ReturnType<typeof loadDoc>>) {
   }
   if (/how long|how fast|weeks|days|\bsea\b|\bair\b|freight|delivery time|shipping (time|cost|option)|express/.test(t)) return `Sea freight takes 3-4 weeks and is ${s.shipCents ? `$${(s.shipCents / 100).toFixed(2)}` : "free"}. Air freight takes 2-3 weeks for about $450 extra. Customized orders can take longer than stated due to production time. Pick one above the Buy button on any product page.`;
   if (/track|where.*order|status|shipped|deliver/.test(t)) return "Tap the person icon at the top of the page, then enter your order number (it starts with EH) and the email you used. You'll see the live status and tracking.";
-  if (/pay|card|crypto|usdt|bitcoin|klarna|stripe/.test(t)) return `You can pay by card through Stripe, and crypto works too: email hello@eveholm.com with the model and the coin you want to use. We usually reply within minutes.`;
+  if (/pay|card|crypto|usdt|bitcoin|klarna|stripe/.test(t)) return `You can pay by card through Stripe, and crypto works too: tap "Pay with crypto" on a product page, pick your coin and leave your email. We usually reply within minutes.`;
   if (/statement|bank|billing|discreet|privacy|private|package|box/.test(t)) return `Your card statement shows only ${s.billingName || "EVEHOLM"}, nothing about the product. Orders ship in one plain, unmarked box, and our emails never describe what's inside.`;
   if (her) {
     const list = (re: RegExp) => her.specs.filter((x) => re.test(x.label)).map((x) => `${x.label}: ${x.value}`).join(". ");

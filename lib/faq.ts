@@ -41,7 +41,7 @@ export function faqs(doc: Doc): FaqGroup[] {
     group("Price and payment", [
       !!cents && { home: true, q: "How much does an AI companion doll cost at Eveholm?", a: `Every Series 1 model is ${price}, whichever build you choose, and delivery by sea is free.${voice ? ` The optional AI voice module is ${voice}.` : ""}${move ? ` The AI movement upgrade is ${move}, plus a yearly AI subscription.` : ""}${extra}` },
       { product: true, q: "Can I pay monthly?", a: "Yes, with Klarna in some countries. Longer monthly plans are offered in Sweden, Norway, Germany, Austria and Finland. Three payments are offered in the UK, Ireland, France, the Netherlands, Spain, Italy, Portugal, Denmark, Poland, Czechia and Romania. Klarna decides whether to approve each order. If a plan is available to you, a Payment plan button shows on the product page." },
-      { q: "Which payment methods do you take?", a: `You can pay by card, processed by Stripe. Klarna is offered in some European countries. To pay with crypto, email hello@eveholm.com and we usually reply within minutes.` },
+      { q: "Which payment methods do you take?", a: `You can pay by card, processed by Stripe. Klarna is offered in some European countries. To pay with crypto, tap Pay with crypto on the product page, pick your coin and leave your email. We usually reply within minutes.` },
       { home: true, product: true, q: "What shows on my bank statement?", a: `The card statement shows ${statement}. It says nothing about dolls or what you bought.` },
       { q: "Do you show prices in my currency?", a: "Yes, for the currencies we support. Prices follow your location, and you can change it at the bottom of any page. Everywhere else you see US dollars." },
     ]),

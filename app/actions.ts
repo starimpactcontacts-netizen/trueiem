@@ -22,6 +22,14 @@ export async function checkCode(raw: string): Promise<string> {
   return typeof data === "string" ? data : "";
 }
 
+// A shopper wants to pay with crypto. The database saves it and emails the shop.
+export async function cryptoAsk(a: { slug: string; build: string; delivery: string; coin: string; email: string }): Promise<{ ok: boolean; msg: string }> {
+  const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!);
+  const { error } = await sb.rpc("eve_crypto_ask", { model: String(a.slug), build: String(a.build).slice(0, 200), delivery: a.delivery === "air" ? "air" : "sea", coin: String(a.coin).slice(0, 20), email: String(a.email).slice(0, 255) });
+  if (!error) return { ok: true, msg: "" };
+  return { ok: false, msg: error.code === "P0001" ? error.message : "" };
+}
+
 export type TrackedOrder = { ref: string; status: string; method: string; model: string; build: string | null; created_at: string; shipped_at: string | null; carrier: string | null; tracking_number: string | null; tracking_url: string | null; city: string | null; country: string | null; amount: number | null; network: string | null; wallet: string | null; left?: number | null; currency?: string | null; pay?: string | null };
 export type TrackResult = { ok: true; order: TrackedOrder } | { ok: false; msg: string };
 

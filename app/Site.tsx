@@ -4,6 +4,7 @@ import { modelsOf, priceCents, type Doc, type Media, type Product } from "@/lib/
 import { localText, payLater, planAir, type Quote } from "@/lib/regions";
 import Waitlist from "./Waitlist";
 import Signup from "./Signup";
+import CryptoAsk from "./CryptoAsk";
 import Track from "./Track";
 import Made, { Skin } from "./Made";
 import Film from "./Film";
@@ -559,7 +560,8 @@ function Buy({ slug, quote, build, label, delivery, onAdd, hold }: { slug: strin
       {hold && <button type="button" className="pdp-btn pdp-btn2" onClick={() => go("reserve")} disabled={!!busy}>{busy === "reserve" ? "Opening checkout…" : `Reserve for ${hold}`}</button>}
       {hold && <p className="pdp-note buy-h">Holds your spot and today&apos;s price for as long as you need. It comes off the total, and it&apos;s refundable until you pay the rest.</p>}
       {onAdd && <button type="button" className="pdp-btn pdp-btn2" onClick={onAdd} disabled={!!busy}>Add to bag</button>}
-      <p className="pdp-note">Secure card checkout by Stripe. Prefer crypto? <a href={`mailto:hello@eveholm.com?subject=${encodeURIComponent("Pay with crypto")}&body=${encodeURIComponent(`Hi, I'd like to pay with crypto.\n\nModel: ${slug.charAt(0).toUpperCase() + slug.slice(1)}${build ? `\nBuild: ${build}` : ""}\nDelivery: ${delivery === "air" ? "Air freight" : "Sea freight"}\nCoin: \n`)}`} onClick={() => trackEvent("crypto_start", { model: slug, build })}>Email us</a>, we usually reply within minutes.</p>
+      <p className="pdp-note">Secure card checkout by Stripe.</p>
+      <CryptoAsk slug={slug} build={build || ""} delivery={delivery} />
     </div>
   );
 }
